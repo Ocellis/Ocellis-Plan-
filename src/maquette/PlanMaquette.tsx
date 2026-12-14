@@ -326,7 +326,8 @@ export default function PlanMaquette({
     if (attente) requestAnimationFrame(() => poignee.current?.focus(attente));
     let dpr = 1;
     // Écran tactile : rendu en basse définition pendant les rotations.
-    const basseDef = window.matchMedia('(pointer: coarse)').matches;
+    // Même rendu que sur ordinateur pendant les gestes (pas de basse définition sur téléphone).
+    const basseDef = false;
     let rapidePrecedent = false;
     let premiereImage = false;
     /** La couche du sol correspond à l'image complète à l'écran. */
@@ -465,12 +466,11 @@ export default function PlanMaquette({
       // Image de départ du geste : la dernière image complète, ou la dernière image allégée du geste.
       const g = !enMouvement || etatChange.current ? null : (geste.current ?? (c ? { canvas: c.canvas, cam: c.cam, dpr } : null));
       if (!enMouvement || etatChange.current) geste.current = null;
-      const ecart = g ? Math.abs(Math.atan2(Math.sin(cam.az - g.cam.az), Math.cos(cam.az - g.cam.az))) : Infinity;
       const pur = g && g.cam.az === cam.az && g.cam.el === cam.el;
-      if (g && (pur || (basseDef && ecart < 0.18 && Math.abs(cam.el - g.cam.el) < 0.07))) {
-        // Déplacement, zoom ou petite rotation : on réutilise l'image de départ, transformée pour
-        // suivre le sol (exact pour le sol, approché pour les murs le temps du geste) ;
-        // l'image détaillée est redessinée à l'arrêt.
+      if (g && pur) {
+        // Déplacement ou zoom pur : on réutilise l'image de départ, décalée et agrandie
+        // (aucune déformation) ; l'image détaillée est redessinée à l'arrêt. Une rotation est
+        // toujours redessinée, comme sur ordinateur.
         const M = passageSol(g.cam, cam);
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = PAPIER;
@@ -481,7 +481,7 @@ export default function PlanMaquette({
       } else if (enMouvement && basseDef) {
         // Rotation sur téléphone : rendu allégé en basse définition, agrandi à l'écran.
         const lr = (basse.current ??= document.createElement('canvas'));
-        const ech = 0.45;
+        const ech = 0.6;
         if (lr.width !== Math.round(w * ech) || lr.height !== Math.round(h * ech)) {
           lr.width = Math.round(w * ech);
           lr.height = Math.round(h * ech);
