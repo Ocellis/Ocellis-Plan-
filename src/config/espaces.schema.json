@@ -15,7 +15,7 @@
         "sousTitre": { "type": "string", "description": "Sous-titre affiché sous le titre." },
         "image": {
           "type": "string",
-          "description": "Plan d'architecte d'origine, relatif au dossier public/, affiché via le bouton « Original » (le plan par défaut est le dessin vectoriel de src/plan/PlanDessin.tsx)."
+          "description": "Plan d'architecte d'origine, relatif au dossier public/, superposé au dessin avec ?calque pour contrôler l'alignement (le plan affiché est le dessin vectoriel de src/plan/PlanDessin.tsx)."
         },
         "largeur": {
           "type": "number",

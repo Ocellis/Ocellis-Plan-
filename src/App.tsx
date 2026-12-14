@@ -11,8 +11,8 @@ import { EditorLayer } from './components/editor/EditorLayer';
 import { EditorPanel } from './components/editor/EditorPanel';
 import { PenIcon } from './components/Icons';
 import { BarresDefilement, type PositionDefilement } from './components/BarresDefilement';
-import { MapControls } from './components/MapControls';
-import { PlanView, type PlanVariant } from './components/PlanView';
+import { MapControls, type PlanVariant } from './components/MapControls';
+import { PlanView } from './components/PlanView';
 import { Sidebar } from './components/Sidebar';
 import { ZoneDetails } from './components/ZoneDetails';
 import { ZoneTags } from './components/ZoneTags';
@@ -39,17 +39,8 @@ const isTyping = (target: EventTarget | null) =>
 
 type FocusMode = 'fly' | 'reveal';
 
-const VARIANT_KEY = 'ocellis-plan:rendu-v2';
 /** Pas de la grille de fond, en unités du plan (le plan mesure 12 carreaux de large). */
 const GRID_STEP = 52;
-
-function readVariant(): PlanVariant {
-  try {
-    return localStorage.getItem(VARIANT_KEY) === 'original' ? 'original' : 'dessin';
-  } catch {
-    return 'dessin';
-  }
-}
 
 export default function App() {
   const store = useEditableConfig(editionActivee);
@@ -67,18 +58,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [activeCategories, setActiveCategories] = useState<Set<CategorieId>>(() => new Set());
   // La maquette illustrée est la vue d'ouverture ; l'éditeur de zones s'ouvre sur le plan 2D.
-  const [variant, setVariant] = useState<PlanVariant>(() => (editionActivee ? readVariant() : '3d'));
-
-  const changeVariant = useCallback((next: PlanVariant) => {
-    setVariant(next);
-    // La maquette reste la vue d'ouverture : seul le choix Dessin / Original est mémorisé.
-    if (next === '3d') return;
-    try {
-      localStorage.setItem(VARIANT_KEY, next);
-    } catch {
-      // Préférence non mémorisée (navigation privée…) : sans conséquence.
-    }
-  }, []);
+  const [variant, setVariant] = useState<PlanVariant>(editionActivee ? 'dessin' : '3d');
 
   const mapRef = useRef<HTMLDivElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
@@ -216,7 +196,7 @@ export default function App() {
   );
   const resetView = useCallback(() => (is3d ? maquetteRef.current?.reset() : fitAll()), [is3d, fitAll]);
 
-  // Barres de défilement, vue Dessin / Original : 0 = bord haut / gauche du plan au bord de la zone libre.
+  // Barres de défilement, vue Dessin : 0 = bord haut / gauche du plan au bord de la zone libre.
   const mesure2d = () => {
     const m = getInsets();
     const v = panZoom.view;
@@ -338,7 +318,6 @@ export default function App() {
             selectedId={selectedId}
             hoveredId={hoveredId}
             matchIds={editorOpen ? null : matchIds}
-            variant={variant === '3d' ? 'dessin' : variant}
             editing={editorOpen}
             onZoneClick={onZoneClick}
             onZoneHover={setHoveredId}
@@ -430,7 +409,7 @@ export default function App() {
         onReset={resetView}
         onRotate={is3d ? (sens) => maquetteRef.current?.rotate(sens) : undefined}
         variant={editorOpen && variant === '3d' ? 'dessin' : variant}
-        onVariantChange={changeVariant}
+        onVariantChange={setVariant}
         allow3d={!editorOpen}
         animations={is3d && animationsDispo ? { enPause: animationsEnPause, onToggle: basculerAnimations } : undefined}
       />

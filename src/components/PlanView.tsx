@@ -1,6 +1,5 @@
 import {
   useMemo,
-  useState,
   useRef,
   type CSSProperties,
   type KeyboardEvent,
@@ -24,8 +23,6 @@ interface PlanViewProps {
   hoveredId: string | null;
   /** Ensemble des zones retenues par la recherche ou les filtres ; `null` si aucun filtre actif. */
   matchIds: Set<string> | null;
-  /** Rendu affiché : plan redessiné (par défaut) ou plan d'origine. */
-  variant: PlanVariant;
   editing: boolean;
   onZoneClick: (id: string) => void;
   onZoneHover: (id: string | null) => void;
@@ -34,8 +31,6 @@ interface PlanViewProps {
   /** Calques supplémentaires dessinés dans le repère du plan (éditeur). */
   children?: ReactNode;
 }
-
-export type PlanVariant = 'dessin' | 'original' | '3d';
 
 /** `?calque` superpose le plan d'origine au dessin pour contrôler l'alignement. */
 const calque = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('calque');
@@ -55,7 +50,6 @@ export function PlanView({
   selectedId,
   hoveredId,
   matchIds,
-  variant,
   editing,
   onZoneClick,
   onZoneHover,
@@ -64,9 +58,6 @@ export function PlanView({
   children,
 }: PlanViewProps) {
   const selected = zones.find((z) => z.espace.id === selectedId) ?? null;
-  // Une fois affichée, l'image d'origine reste en place (pas de nouveau téléchargement).
-  const [afficherOriginal, setAfficherOriginal] = useState(variant === 'original' || calque);
-  if (!afficherOriginal && (variant === 'original' || calque)) setAfficherOriginal(true);
   const circulations = useMemo(
     () => zones.filter((z) => z.espace.categorie === 'circulations').map((z) => z.espace.contour),
     [zones],
@@ -99,23 +90,25 @@ export function PlanView({
       </defs>
 
       <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
-        {/* Dessin vectoriel (par défaut) ou plan d'origine, en fondu. */}
-        <g className={`plan-layer${variant === 'dessin' ? ' is-visible' : ''}`}>
+        {/* Dessin vectoriel du plan. */}
+        <g className="plan-layer is-visible">
           <PlanDessin largeur={plan.largeur} hauteur={plan.hauteur} circulations={circulations} />
         </g>
-        <g className={`plan-layer${variant === 'original' || calque ? ' is-visible' : ''}${calque ? ' is-calque' : ''}`}>
-          <rect className="plan-original-sheet" x={0} y={0} width={plan.largeur} height={plan.hauteur} />
-          {/* Image lourde (plan PDF) : chargée seulement quand la vue Original est demandée. */}
-          {afficherOriginal && <image
-            href={imageUrl(plan.image)}
-            x={0}
-            y={0}
-            width={plan.largeur}
-            height={plan.hauteur}
-            preserveAspectRatio="none"
-            className="plan-image"
-          />}
-        </g>
+        {/* ?calque : plan d'origine en transparence, chargé seulement dans ce cas. */}
+        {calque && (
+          <g className="plan-layer is-visible is-calque">
+            <rect className="plan-original-sheet" x={0} y={0} width={plan.largeur} height={plan.hauteur} />
+            <image
+              href={imageUrl(plan.image)}
+              x={0}
+              y={0}
+              width={plan.largeur}
+              height={plan.hauteur}
+              preserveAspectRatio="none"
+              className="plan-image"
+            />
+          </g>
+        )}
 
         <g className="zones" role="list" aria-label="Espaces du plan">
           {zones.map((zone) => {

@@ -43,9 +43,9 @@ export interface PlanInfo {
   titre: string;
   sousTitre?: string;
   /**
-   * Plan d'architecte d'origine (chemin relatif au dossier `public/`), proposé
-   * via le bouton « Original ». Le plan affiché par défaut est le dessin
-   * vectoriel de src/plan/PlanDessin.tsx.
+   * Plan d'architecte d'origine (chemin relatif au dossier `public/`), superposé
+   * au dessin avec `?calque` pour contrôler l'alignement. Le plan affiché est le
+   * dessin vectoriel de src/plan/PlanDessin.tsx.
    */
   image: string;
   /** Largeur du repère des contours (= largeur de l'image d'origine). */

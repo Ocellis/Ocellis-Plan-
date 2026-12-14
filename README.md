@@ -11,9 +11,9 @@ repère exact de l'image d'origine : murs, cloisons, portes, escaliers,
 ascenseurs et mobilier principal reprennent les positions relevées sur le plan
 d'architecte, sans rien déplacer ni ajouter. Les cotes, trames, hachures et
 annotations techniques sont omises. Les zones interactives sont des polygones
-SVG transparents superposés au dessin. Le bouton **Dessin / Original** (en bas
-à droite) affiche le plan de zoning Ocellis, indice 10 du 20/11/2026
-(`public/plan/plan-zoning.jpg`, recadré sur le repère du plan).
+SVG transparents superposés au dessin. Le plan de zoning Ocellis, indice 10 du
+20/11/2026 (`public/plan/plan-zoning.jpg`, recadré sur le repère du plan), sert
+de référence : `?calque` le superpose au dessin (voir « Plan dessiné »).
 
 ## Démarrer
 
@@ -77,7 +77,7 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
 
 Le site s'ouvre sur une **maquette axonométrique illustrée** du plateau, terrasse
 comprise : dessin d'architecte à l'encre rehaussé d'aplats doux, mobilier,
-personnages et végétation. Boutons **Maquette / Dessin / Original** en bas à droite.
+personnages et végétation. Boutons **Maquette / Dessin** en bas à droite.
 
 - **Navigation** : à la souris, glisser pour pivoter et incliner (rotation libre) ; sur téléphone, un doigt déplace le plan et la rotation passe par les boutons ↺ ↻, molette ou
   pincement pour zoomer, clic droit, `Maj` + glisser ou deux doigts pour déplacer,
@@ -254,7 +254,7 @@ src/
   config/espaces.json        Configuration centrale (plan, catégories, espaces)
   config/espaces.schema.json Schéma JSON (aide à la saisie)
   config/index.ts            Chargement et validation de la configuration
-  components/PlanView.tsx    Plan SVG : dessin ou original, zones, surlignage
+  components/PlanView.tsx    Plan SVG : dessin, zones, surlignage
   components/Sidebar.tsx     Recherche, filtres et liste des espaces
   components/ZoneDetails.tsx Fiche de l'espace sélectionné
   components/editor/         Mode édition des contours

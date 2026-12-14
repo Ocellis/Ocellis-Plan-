@@ -193,7 +193,7 @@ export default function PlanMaquette({
         setScene(preparer(sc));
       })
       .catch(() => {
-        if (!annule) setErreur('La maquette n’a pas pu être chargée. Les vues Dessin et Original restent disponibles.');
+        if (!annule) setErreur('La maquette n’a pas pu être chargée. La vue Dessin reste disponible.');
       });
     return () => {
       annule = true;
