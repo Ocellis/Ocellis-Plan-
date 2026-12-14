@@ -1514,6 +1514,18 @@ kbd {
   transition: opacity var(--dur) ease;
 }
 
+/* Le conteneur des boutons est transparent aux gestes : seuls les boutons captent le doigt,
+   le reste de sa surface laisse passer vers le plan. */
+.map-controls,
+.control-stack {
+  pointer-events: none;
+}
+
+.map-controls > *:not(.control-stack),
+.control-stack > * {
+  pointer-events: auto;
+}
+
 .control-stack {
   display: flex;
   gap: var(--sp-2);

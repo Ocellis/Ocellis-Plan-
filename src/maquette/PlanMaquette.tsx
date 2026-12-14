@@ -326,8 +326,9 @@ export default function PlanMaquette({
     if (attente) requestAnimationFrame(() => poignee.current?.focus(attente));
     let dpr = 1;
     // Écran tactile : rendu en basse définition pendant les rotations.
-    // Même rendu que sur ordinateur pendant les gestes (pas de basse définition sur téléphone).
-    const basseDef = false;
+    // Téléphone : pendant un geste, rendu identique (sans déformation), à une définition à peine
+    // réduite (1,5 pixel par point au lieu de 2) pour suivre le doigt sans à-coups.
+    const basseDef = window.matchMedia('(pointer: coarse)').matches;
     let rapidePrecedent = false;
     let premiereImage = false;
     /** La couche du sol correspond à l'image complète à l'écran. */
@@ -481,7 +482,7 @@ export default function PlanMaquette({
       } else if (enMouvement && basseDef) {
         // Rotation sur téléphone : rendu allégé en basse définition, agrandi à l'écran.
         const lr = (basse.current ??= document.createElement('canvas'));
-        const ech = 0.6;
+        const ech = Math.min(dpr, 1.5);
         if (lr.width !== Math.round(w * ech) || lr.height !== Math.round(h * ech)) {
           lr.width = Math.round(w * ech);
           lr.height = Math.round(h * ech);
@@ -594,6 +595,7 @@ export default function PlanMaquette({
     };
 
     const bas = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return; // le doigt passe par les événements tactiles (plus bas)
       try {
         cv.setPointerCapture(e.pointerId);
       } catch {
@@ -615,6 +617,7 @@ export default function PlanMaquette({
       }
     };
     const deplace = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       const p = local(e);
       const precedent = pointeurs.get(e.pointerId);
       if (!precedent) {
@@ -662,6 +665,7 @@ export default function PlanMaquette({
       toucher();
     };
     const haut = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
       const p = pointeurs.get(e.pointerId);
       pointeurs.delete(e.pointerId);
       appuis.current = pointeurs.size;
@@ -698,12 +702,100 @@ export default function PlanMaquette({
       if (rappels.current.hoveredId) rappels.current.onZoneHover(null);
     };
     const menu = (e: Event) => e.preventDefault();
-    // Safari (iPhone, iPad) garde sinon le pincement pour zoomer toute la page : on le réserve à la maquette.
+    // --- Doigt : événements tactiles natifs (les plus fiables sur iPhone et Android).
+    // Un doigt : pivoter et incliner. Deux doigts : déplacer, pincer pour zoomer, tourner.
+    // Tap : ouvrir l'espace touché ; double tap : zoomer. Chaque image repart des doigts
+    // réellement posés : ajouter ou lever un doigt ne fait jamais sauter la vue.
     const bloquer = (e: Event) => e.preventDefault();
-    const bloquerMulti = (e: TouchEvent) => {
-      if (e.touches.length > 1) e.preventDefault();
+    let doigts: { x: number; y: number }[] = [];
+    let tap: { x: number; y: number; t: number; bouge: boolean } | null = null;
+    let dernierTap: { x: number; y: number; t: number } | null = null;
+    const lireDoigts = (e: TouchEvent) => {
+      const out: { x: number; y: number }[] = [];
+      for (let i = 0; i < Math.min(2, e.touches.length); i++) out.push(local(e.touches[i]));
+      return out;
     };
-    cv.addEventListener('touchmove', bloquerMulti, { passive: false });
+    const toucheDebut = (e: TouchEvent) => {
+      e.preventDefault();
+      doigts = lireDoigts(e);
+      appuis.current = e.touches.length;
+      interaction.current = performance.now();
+      if (e.touches.length === 1) tap = { ...doigts[0], t: performance.now(), bouge: false };
+      else tap = null;
+    };
+    const toucheMouvement = (e: TouchEvent) => {
+      e.preventDefault();
+      const n = lireDoigts(e);
+      if (n.length !== doigts.length || n.length === 0) {
+        doigts = n;
+        return;
+      }
+      if (n.length === 1) {
+        const dx = n[0].x - doigts[0].x,
+          dy = n[0].y - doigts[0].y;
+        if (tap && !tap.bouge && Math.hypot(n[0].x - tap.x, n[0].y - tap.y) < 8) return;
+        if (tap) tap.bouge = true;
+        const s = etat.current;
+        s.az += dx * 0.011;
+        s.el = Math.min(Math.max(s.el + dy * 0.007, EL_MIN), EL_MAX);
+      } else {
+        const [a0, b0] = doigts,
+          [a1, b1] = n;
+        const c0x = (a0.x + b0.x) / 2,
+          c0y = (a0.y + b0.y) / 2,
+          c1x = (a1.x + b1.x) / 2,
+          c1y = (a1.y + b1.y) / 2;
+        const d0 = Math.hypot(a0.x - b0.x, a0.y - b0.y),
+          d1 = Math.hypot(a1.x - b1.x, a1.y - b1.y);
+        deplacer(c1x - c0x, c1y - c0y);
+        if (d0 > 4) zoomer(c1x, c1y, d1 / d0);
+        let da = Math.atan2(b1.y - a1.y, b1.x - a1.x) - Math.atan2(b0.y - a0.y, b0.x - a0.x);
+        da = Math.atan2(Math.sin(da), Math.cos(da));
+        if (Math.abs(da) > 0.0005) {
+          const avant = solSous(c1x, c1y);
+          etat.current.az -= da;
+          const apres = solSous(c1x, c1y);
+          etat.current.px += avant[0] - apres[0];
+          etat.current.py += avant[1] - apres[1];
+        }
+      }
+      doigts = n;
+      toucher();
+    };
+    const toucheFin = (e: TouchEvent) => {
+      e.preventDefault();
+      doigts = lireDoigts(e);
+      appuis.current = e.touches.length;
+      interaction.current = performance.now();
+      if (e.touches.length > 0 || e.type === 'touchcancel') {
+        if (e.type === 'touchcancel') tap = null;
+        return;
+      }
+      const t = tap;
+      tap = null;
+      if (!t || t.bouge || performance.now() - t.t > 500) return;
+      const maintenant = performance.now();
+      if (dernierTap && maintenant - dernierTap.t < 320 && Math.hypot(t.x - dernierTap.x, t.y - dernierTap.y) < 30) {
+        // double tap : zoom sur le point touché
+        dernierTap = null;
+        const s = { ...etat.current };
+        const avant = solSous(t.x, t.y);
+        const vers = { ...s, k: Math.min(s.k * 2, kAjuste.current * 16) };
+        const apres = solSousEcran(camera(vers), t.x, t.y, 0);
+        vers.px += avant[0] - apres[0];
+        vers.py += avant[1] - apres[1];
+        animer(vers, 320);
+        return;
+      }
+      dernierTap = { x: t.x, y: t.y, t: maintenant };
+      const id = viser(t.x, t.y);
+      if (id) rappels.current.onZoneClick(id);
+      else rappels.current.onBackgroundClick();
+    };
+    cv.addEventListener('touchstart', toucheDebut, { passive: false });
+    cv.addEventListener('touchmove', toucheMouvement, { passive: false });
+    cv.addEventListener('touchend', toucheFin, { passive: false });
+    cv.addEventListener('touchcancel', toucheFin, { passive: false });
     cv.addEventListener('gesturestart', bloquer);
     cv.addEventListener('gesturechange', bloquer);
     cv.addEventListener('pointerdown', bas);
@@ -723,7 +815,10 @@ export default function PlanMaquette({
       cv.removeEventListener('wheel', molette);
       cv.removeEventListener('dblclick', double);
       cv.removeEventListener('contextmenu', menu);
-      cv.removeEventListener('touchmove', bloquerMulti);
+      cv.removeEventListener('touchstart', toucheDebut);
+      cv.removeEventListener('touchmove', toucheMouvement);
+      cv.removeEventListener('touchend', toucheFin);
+      cv.removeEventListener('touchcancel', toucheFin);
       cv.removeEventListener('gesturestart', bloquer);
       cv.removeEventListener('gesturechange', bloquer);
     };
