@@ -1914,7 +1914,7 @@ kbd {
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
-    padding: var(--sp-6) var(--sp-5) var(--sp-5);
+    padding: var(--sp-5) var(--sp-5) var(--sp-4);
   }
 
   .brand-subtitle {
@@ -1929,17 +1929,36 @@ kbd {
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
-    padding: var(--sp-5) var(--sp-5) var(--sp-3);
+    padding: var(--sp-4) var(--sp-5) var(--sp-3);
   }
 
+  /* Catégories en pastilles compactes : la liste des espaces garde la place. */
   .filters {
-    flex-direction: column;
-    margin: 0 calc(-1 * var(--sp-2));
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .filter {
-    padding: 6px var(--sp-2);
-    border-radius: var(--radius-sm);
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+
+  .filter .swatch {
+    width: 9px;
+    height: 9px;
+  }
+
+  .filter-label {
+    flex: none;
+  }
+
+  .filter.is-active {
+    border-color: color-mix(in srgb, var(--cat-color) 60%, var(--line-strong));
+    background: color-mix(in srgb, var(--cat-color) 10%, var(--surface));
   }
 
   .sidebar .results {
