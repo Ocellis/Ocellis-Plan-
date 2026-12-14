@@ -1,5 +1,5 @@
 # Publie le plan sur GitHub Pages à chaque push sur main :
-# https://ninascherrer.github.io/Ocellis-Plan-/
+# https://ocellis.github.io/Ocellis-Plan-/
 name: Mise en ligne
 
 on:
