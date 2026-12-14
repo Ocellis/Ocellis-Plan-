@@ -2419,6 +2419,12 @@ kbd {
 }
 
 @media (max-width: 899.98px) {
+  /* Téléphone : les filtres par catégorie ne s'affichent qu'avec la liste (bouton ≡),
+     pour laisser la place au plan. */
+  .sidebar:not(.is-list-open) .filters-section {
+    display: none;
+  }
+
   /* au-dessus de la colonne de boutons (rotation, zoom) */
   .defil-y {
     top: 30%;
