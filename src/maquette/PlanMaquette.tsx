@@ -15,7 +15,6 @@ import { Bulle } from '../components/Bulle';
 import type { PositionDefilement } from '../components/BarresDefilement';
 import { labelPoint, pointInPolygon } from '../lib/geometry';
 import type { ZoneGeom } from '../lib/zones';
-import { AMENAGEMENT, ARCHITECTURE } from './aConfirmer';
 import { boucleMarcheur } from './marcheur';
 import { dessinerScene, ecranMarcheur, emprise, preparer, projeter, solSousEcran, type Camera, type EtatMarcheur, type Preparee, type Scene, type ZoneRendu } from './rendu';
 
@@ -106,7 +105,6 @@ export default function PlanMaquette({
   onZoneHover,
   onBackgroundClick,
   getInsets,
-  isDesktop,
   onDefilement,
   animations = true,
   onPremiereImage,
@@ -898,37 +896,6 @@ export default function PlanMaquette({
           </div>
         </>
       )}
-
-      <details className="plan3d-legende">
-        <summary>
-          Maquette illustrée <span className="plan3d-statut">à valider</span>
-          <span className="plan3d-resume">Légende et points à confirmer</span>
-        </summary>
-        <p className="plan3d-note">
-          Plateau R6, terrasse comprise, d’après le plan d’implantation (indice 8 du 16-10-2026). Les murs gardent leur hauteur ; ceux qui masquent l’espace choisi passent en transparence.
-        </p>
-        <p className="plan3d-sous-titre">Architecture</p>
-        <ul className="plan3d-choix">
-          {ARCHITECTURE.map((p) => (
-            <li key={p.titre}>
-              <strong>{p.titre}</strong> <span className="plan3d-statut">[à confirmer]</span> — {p.texte}
-            </li>
-          ))}
-        </ul>
-        <p className="plan3d-sous-titre">Aménagement</p>
-        <ul className="plan3d-choix">
-          {AMENAGEMENT.map((p) => (
-            <li key={p.titre}>
-              <strong>{p.titre}</strong> <span className="plan3d-statut">[à confirmer]</span> — {p.texte}
-            </li>
-          ))}
-        </ul>
-        <p className="plan3d-aide">
-          {isDesktop
-            ? 'Glisser : pivoter et incliner · Molette : zoomer · Clic droit ou Maj + glisser : déplacer · Double-clic : zoomer'
-            : 'Un doigt : pivoter et incliner · Deux doigts : déplacer, pincer pour zoomer, tourner · ↺ ↻ : quart de tour'}
-        </p>
-      </details>
     </div>
   );
 }
