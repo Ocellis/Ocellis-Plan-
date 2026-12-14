@@ -7,7 +7,7 @@
  *
  * Gestes : à la souris, glisser pour pivoter et incliner, molette pour zoomer,
  * clic droit ou Maj + glisser pour déplacer ; au doigt, un doigt déplace,
- * deux doigts zooment, la rotation passe par les boutons ↺ ↻.
+ * deux doigts zooment (pincer) et font pivoter (tourner), boutons ↺ ↻ en plus.
  */
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import type { Insets } from '../hooks/usePanZoom';
@@ -510,7 +510,7 @@ export default function PlanMaquette({
     let mode: 'orbite' | 'deplacer' | null = null;
     let bouge = false;
     let depart = { x: 0, y: 0 };
-    let pincement: { d: number; cx: number; cy: number } | null = null;
+    let pincement: { d: number; cx: number; cy: number; ang: number } | null = null;
 
     const local = (e: { clientX: number; clientY: number }) => {
       const r = cv.getBoundingClientRect();
@@ -564,13 +564,13 @@ export default function PlanMaquette({
       pointeurs.set(e.pointerId, p);
       appuis.current = pointeurs.size;
       if (pointeurs.size === 1) {
-        // Sur écran tactile, un doigt déplace le plan (comme une carte) ; la rotation passe par les boutons ↺ ↻.
+        // Sur écran tactile, un doigt déplace le plan (comme une carte) ; deux doigts zooment et font pivoter.
         mode = e.pointerType === 'touch' || e.button === 2 || e.shiftKey ? 'deplacer' : 'orbite';
         bouge = false;
         depart = p;
       } else if (pointeurs.size === 2) {
         const [a, b] = [...pointeurs.values()];
-        pincement = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+        pincement = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, ang: Math.atan2(b.y - a.y, b.x - a.x) };
         bouge = true;
       }
     };
@@ -590,9 +590,21 @@ export default function PlanMaquette({
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         const cx = (a.x + b.x) / 2,
           cy = (a.y + b.y) / 2;
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
         deplacer(cx - pincement.cx, cy - pincement.cy);
         if (pincement.d > 0) zoomer(cx, cy, d / pincement.d);
-        pincement = { d, cx, cy };
+        // Deux doigts qui tournent : la maquette pivote avec eux (rotation libre à 360°),
+        // autour du point situé entre les doigts.
+        let da = ang - pincement.ang;
+        da = Math.atan2(Math.sin(da), Math.cos(da));
+        if (Math.abs(da) > 0.0005) {
+          const avant = solSous(cx, cy);
+          etat.current.az -= da;
+          const apres = solSous(cx, cy);
+          etat.current.px += avant[0] - apres[0];
+          etat.current.py += avant[1] - apres[1];
+        }
+        pincement = { d, cx, cy, ang };
         toucher();
         return;
       }
@@ -645,6 +657,14 @@ export default function PlanMaquette({
       if (rappels.current.hoveredId) rappels.current.onZoneHover(null);
     };
     const menu = (e: Event) => e.preventDefault();
+    // Safari (iPhone, iPad) garde sinon le pincement pour zoomer toute la page : on le réserve à la maquette.
+    const bloquer = (e: Event) => e.preventDefault();
+    const bloquerMulti = (e: TouchEvent) => {
+      if (e.touches.length > 1) e.preventDefault();
+    };
+    cv.addEventListener('touchmove', bloquerMulti, { passive: false });
+    cv.addEventListener('gesturestart', bloquer);
+    cv.addEventListener('gesturechange', bloquer);
     cv.addEventListener('pointerdown', bas);
     cv.addEventListener('pointermove', deplace);
     cv.addEventListener('pointerup', haut);
@@ -662,6 +682,9 @@ export default function PlanMaquette({
       cv.removeEventListener('wheel', molette);
       cv.removeEventListener('dblclick', double);
       cv.removeEventListener('contextmenu', menu);
+      cv.removeEventListener('touchmove', bloquerMulti);
+      cv.removeEventListener('gesturestart', bloquer);
+      cv.removeEventListener('gesturechange', bloquer);
     };
   }, [scene, camera, animer]);
 
@@ -767,7 +790,7 @@ export default function PlanMaquette({
         <p className="plan3d-aide">
           {isDesktop
             ? 'Glisser : pivoter et incliner · Molette : zoomer · Clic droit ou Maj + glisser : déplacer · Double-clic : zoomer'
-            : 'Un doigt : déplacer · Deux doigts : zoomer · ↺ ↻ : faire pivoter'}
+            : 'Un doigt : déplacer · Deux doigts : pincer pour zoomer, tourner pour pivoter · ↺ ↻ : quart de tour'}
         </p>
       </details>
     </div>

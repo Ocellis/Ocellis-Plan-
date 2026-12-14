@@ -12,6 +12,9 @@ import './styles/theme.css';
 import './styles/app.css';
 import App from './App';
 
+// Safari (iPhone, iPad) : le pincement sert au plan, pas à zoomer toute la page.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
