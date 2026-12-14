@@ -6,8 +6,8 @@
  * Les espaces de espaces.json sont cliquables directement sur la maquette.
  *
  * Gestes : à la souris, glisser pour pivoter et incliner, molette pour zoomer,
- * clic droit ou Maj + glisser pour déplacer ; au doigt, un doigt déplace,
- * deux doigts zooment (pincer) et font pivoter (tourner), boutons ↺ ↻ en plus.
+ * clic droit ou Maj + glisser pour déplacer ; au doigt, un doigt pivote et incline,
+ * deux doigts déplacent, zooment (pincer) et font tourner, boutons ↺ ↻ en plus.
  */
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import type { Insets } from '../hooks/usePanZoom';
@@ -71,6 +71,30 @@ const PAPIER = '#f7f2ed';
 
 const lisser = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
+/**
+ * Passage d'une image à une autre pour les points du sol : écran(cam2) = M · écran(cam1) + t,
+ * rendu sous la forme [a, b, c, d, e, f] de setTransform.
+ */
+function passageSol(c1: Camera, c2: Camera): [number, number, number, number, number, number] {
+  const A = (c: Camera) => {
+    const sa = Math.sin(c.az),
+      ca = Math.cos(c.az),
+      se = Math.sin(c.el);
+    return [sa * c.k, -ca * c.k, ca * se * c.k, sa * se * c.k];
+  };
+  const [p, q, r, s] = A(c1);
+  const det = p * s - q * r;
+  const inv = [s / det, -q / det, -r / det, p / det];
+  const [a, b, cc, d] = A(c2);
+  const m11 = a * inv[0] + b * inv[2],
+    m12 = a * inv[1] + b * inv[3],
+    m21 = cc * inv[0] + d * inv[2],
+    m22 = cc * inv[1] + d * inv[3];
+  const e = c2.tx - (m11 * c1.tx + m12 * c1.ty),
+    f = c2.ty - (m21 * c1.tx + m22 * c1.ty);
+  return [m11, m21, m12, m22, e, f];
+}
+
 export default function PlanMaquette({
   ref,
   zones,
@@ -104,6 +128,8 @@ export default function PlanMaquette({
   const appuis = useRef(0);
   const cliche = useRef<{ canvas: HTMLCanvasElement; cam: Camera } | null>(null);
   const basse = useRef<HTMLCanvasElement | null>(null);
+  /** Image de référence pendant un geste (rotation au doigt) : transformée plutôt que redessinée. */
+  const geste = useRef<{ canvas: HTMLCanvasElement; cam: Camera; dpr: number } | null>(null);
   /** Canvas de travail des images d'animation (zone autour des personnages). */
   const zoneMarche = useRef<HTMLCanvasElement | null>(null);
   /** Sol de la dernière image complète, recopié par les images d'animation. */
@@ -436,19 +462,26 @@ export default function PlanMaquette({
       clesMarche = etatsM.map(cle);
       const options = { ...optionsRendu(), marcheurs: etatsM };
       const c = cliche.current;
-      if (enMouvement && c && !etatChange.current && c.cam.az === cam.az && c.cam.el === cam.el) {
-        // Déplacement ou zoom pur : on réutilise la dernière image complète, simplement
-        // décalée et agrandie (l'image détaillée est redessinée à l'arrêt).
-        const f = cam.k / c.cam.k;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Image de départ du geste : la dernière image complète, ou la dernière image allégée du geste.
+      const g = !enMouvement || etatChange.current ? null : (geste.current ?? (c ? { canvas: c.canvas, cam: c.cam, dpr } : null));
+      if (!enMouvement || etatChange.current) geste.current = null;
+      const ecart = g ? Math.abs(Math.atan2(Math.sin(cam.az - g.cam.az), Math.cos(cam.az - g.cam.az))) : Infinity;
+      const pur = g && g.cam.az === cam.az && g.cam.el === cam.el;
+      if (g && (pur || (basseDef && ecart < 0.18 && Math.abs(cam.el - g.cam.el) < 0.07))) {
+        // Déplacement, zoom ou petite rotation : on réutilise l'image de départ, transformée pour
+        // suivre le sol (exact pour le sol, approché pour les murs le temps du geste) ;
+        // l'image détaillée est redessinée à l'arrêt.
+        const M = passageSol(g.cam, cam);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.fillStyle = PAPIER;
-        ctx.fillRect(0, 0, w, h);
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.setTransform(dpr * M[0], dpr * M[1], dpr * M[2], dpr * M[3], dpr * M[4], dpr * M[5]);
         ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(c.canvas, cam.tx - c.cam.tx * f, cam.ty - c.cam.ty * f, (c.canvas.width / dpr) * f, (c.canvas.height / dpr) * f);
+        ctx.drawImage(g.canvas, 0, 0, g.canvas.width / g.dpr, g.canvas.height / g.dpr);
       } else if (enMouvement && basseDef) {
         // Rotation sur téléphone : rendu allégé en basse définition, agrandi à l'écran.
         const lr = (basse.current ??= document.createElement('canvas'));
-        const ech = 0.6;
+        const ech = 0.45;
         if (lr.width !== Math.round(w * ech) || lr.height !== Math.round(h * ech)) {
           lr.width = Math.round(w * ech);
           lr.height = Math.round(h * ech);
@@ -458,6 +491,12 @@ export default function PlanMaquette({
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(lr, 0, 0, cv.width, cv.height);
+        // nouvelle image de départ pour la suite du geste
+        const copie = geste.current?.canvas && geste.current.canvas !== cliche.current?.canvas ? geste.current.canvas : document.createElement('canvas');
+        copie.width = lr.width;
+        copie.height = lr.height;
+        copie.getContext('2d')!.drawImage(lr, 0, 0);
+        geste.current = { canvas: copie, cam, dpr: ech };
       } else {
         // Ouverture : une première image allégée (sans matières ni ombres) s'affiche au plus vite,
         // l'image complète suit à l'image suivante.
@@ -564,8 +603,9 @@ export default function PlanMaquette({
       pointeurs.set(e.pointerId, p);
       appuis.current = pointeurs.size;
       if (pointeurs.size === 1) {
-        // Sur écran tactile, un doigt déplace le plan (comme une carte) ; deux doigts zooment et font pivoter.
-        mode = e.pointerType === 'touch' || e.button === 2 || e.shiftKey ? 'deplacer' : 'orbite';
+        // Un doigt (ou la souris) fait pivoter et incliner la maquette ; deux doigts la déplacent,
+        // zooment (pincer) et la font tourner ; clic droit ou Maj + glisser : déplacer.
+        mode = e.button === 2 || e.shiftKey ? 'deplacer' : 'orbite';
         bouge = false;
         depart = p;
       } else if (pointeurs.size === 2) {
@@ -615,8 +655,9 @@ export default function PlanMaquette({
       if (mode === 'deplacer') deplacer(dx, dy);
       else {
         const s = etat.current;
-        s.az += dx * 0.008;
-        s.el = Math.min(Math.max(s.el + dy * 0.005, EL_MIN), EL_MAX);
+        const f = e.pointerType === 'touch' ? 1.4 : 1; // un peu plus vif au doigt
+        s.az += dx * 0.008 * f;
+        s.el = Math.min(Math.max(s.el + dy * 0.005 * (e.pointerType === 'touch' ? 1.4 : 1), EL_MIN), EL_MAX);
       }
       toucher();
     };
@@ -790,7 +831,7 @@ export default function PlanMaquette({
         <p className="plan3d-aide">
           {isDesktop
             ? 'Glisser : pivoter et incliner · Molette : zoomer · Clic droit ou Maj + glisser : déplacer · Double-clic : zoomer'
-            : 'Un doigt : déplacer · Deux doigts : pincer pour zoomer, tourner pour pivoter · ↺ ↻ : quart de tour'}
+            : 'Un doigt : pivoter et incliner · Deux doigts : déplacer, pincer pour zoomer, tourner · ↺ ↻ : quart de tour'}
         </p>
       </details>
     </div>

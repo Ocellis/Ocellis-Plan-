@@ -237,6 +237,7 @@ class Peintre {
   /** Textures de matière (null en rendu rapide) et matière du volume en cours de dessin. */
   textures: Textures | null;
   matiere: Matiere | null = null;
+  feuilles = 0;
   constructor(ctx: CanvasRenderingContext2D, p: Proj, rapide: boolean, hachure: CanvasPattern | null, textures: Textures | null = null) {
     this.ctx = ctx;
     this.p = p;
@@ -489,6 +490,8 @@ class Peintre {
       }
       case 'F': {
         const o = q[11];
+        // Rendu rapide (geste en cours) : une feuille sur trois suffit à garder la silhouette.
+        if (this.rapide && this.feuilles++ % 3 !== 0) return;
         if (o) {
           if (o.det && this.rapide) return;
           if (o.n && !this.visible(o.n)) return;
