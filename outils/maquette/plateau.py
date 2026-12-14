@@ -466,7 +466,7 @@ desk(*Pt(1079, 669), *Pt(1103, 690), h=0.9, top=BEIGE_D, leg=WHITE, frame='trest
 cabinet(*Pt(1103, 669), *Pt(1126, 690), 1.8, '#eceae5', 1)
 cabinet(*Pt(1126, 669), *Pt(1150, 690), 1.8, '#eceae5', 1)
 # Personne du café (animée, rejouée par src/maquette/marcheur.ts) : elle arrive du palier des
-# ascenseurs par la porte d'entrée, traverse Le Loby en contournant l'îlot et ses tabourets,
+# ascenseurs par la porte d'entrée, traverse Le Lobby en contournant l'îlot et ses tabourets,
 # puis s'arrête au linéaire café, une tasse à la main, avant de s'effacer.
 _st_cafe = ST()
 if not ANIMATIONS:

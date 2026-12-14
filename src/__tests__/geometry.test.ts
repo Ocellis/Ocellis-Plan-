@@ -54,7 +54,7 @@ describe('circulations', () => {
     for (const p of [[150, 300], [300, 80], [300, 460]] as Point[]) {
       expect(pointInPolygon(p, circulations), JSON.stringify(p)).toBe(true);
     }
-    // Noyau, matériauthèque, Le Loby et Bistro : hors circulation.
+    // Noyau, matériauthèque, Le Lobby et Bistro : hors circulation.
     for (const p of [[270, 150], [370, 200], [420, 282], [446, 360], [420, 460]] as Point[]) {
       expect(pointInPolygon(p, circulations), JSON.stringify(p)).toBe(false);
     }
