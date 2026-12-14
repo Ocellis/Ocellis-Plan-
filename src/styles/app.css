@@ -1009,6 +1009,11 @@ h3 {
   min-width: 0;
 }
 
+/* Pastilles du panneau (ordinateur) : intitulé court ; ailleurs : nom complet. */
+.filter-label-court {
+  display: none;
+}
+
 .filter-count {
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
@@ -1932,28 +1937,42 @@ kbd {
     padding: var(--sp-4) var(--sp-5) var(--sp-3);
   }
 
-  /* Catégories en pastilles compactes : la liste des espaces garde la place. */
+  /* Catégories sur deux colonnes régulières : compact, aligné, sans vide. */
   .filters {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
 
   .filter {
     gap: 6px;
-    padding: 4px 10px 4px 8px;
+    min-width: 0;
+    padding: 6px 10px 6px 9px;
     border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    font-size: var(--fs-sm);
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
     white-space: nowrap;
   }
 
   .filter .swatch {
+    flex: none;
     width: 9px;
     height: 9px;
   }
 
   .filter-label {
-    flex: none;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .filter-label-long {
+    display: none;
+  }
+
+  .filter-label-court {
+    display: block;
   }
 
   .filter.is-active {
