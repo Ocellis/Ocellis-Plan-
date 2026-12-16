@@ -154,6 +154,8 @@ lu à la fois par le dessin 2D et par la 3D.
   d'une version claire de la couleur de sa catégorie (30 % de la couleur sur le
   sol) ; les couloirs, qui ne sont pas des espaces, restent en blanc. Modifier
   un contour dans le mode édition met aussi à jour la teinte du dessin.
+  Le mobilier n'est plus blanc : un voile léger le laisse prendre la teinte
+  de l'espace où il se trouve.
 - **Couleurs et épaisseurs** : variables `--plan-*` dans `src/styles/theme.css`.
 - **Contrôle de l'alignement** : ouvrez l'application avec `?calque` pour
   superposer le plan d'origine en transparence au dessin.

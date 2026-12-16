@@ -48,7 +48,7 @@
   --plan-floor: #fbf8f5; /* sol des bureaux */
   --plan-ink: #1d1a1c; /* murs et cloisons */
   --plan-line: #3b3639; /* mobilier, portes */
-  --plan-furniture: #fbf8f5; /* remplissage du mobilier */
+  --plan-furniture: rgba(70, 50, 40, 0.08); /* mobilier : voile léger, prend la teinte de l'espace */
   --plan-volume: #ddd6ce; /* volumes pleins (ex. Espace 07) */
   --plan-core: #e7e2dc; /* noyau technique non accessible */
   --plan-on-circulation: #3b3639; /* marches, ascenseurs et pictogrammes PMR */
