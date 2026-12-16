@@ -23,7 +23,6 @@ import { usePlanEditor } from './hooks/usePlanEditor';
 import { searchEspaces } from './lib/search';
 import { buildZones, type ZoneGeom } from './lib/zones';
 import PlanMaquette, { type PlanMaquetteHandle } from './maquette/PlanMaquette';
-import type { CategorieId } from './types';
 
 /** L'éditeur de zones n'est proposé qu'avec `?edition` dans l'adresse. */
 const editionActivee = new URLSearchParams(window.location.search).has('edition');
@@ -56,7 +55,6 @@ export default function App() {
   });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [activeCategories, setActiveCategories] = useState<Set<CategorieId>>(() => new Set());
   // Le panneau de recherche est un menu (burger), replié au départ pour laisser voir le plan.
   const [menuOuvert, setMenuOuvert] = useState(false);
   // La maquette illustrée est la vue d'ouverture ; l'éditeur de zones s'ouvre sur le plan 2D.
@@ -114,35 +112,12 @@ export default function App() {
   const selected = selectedId ? (zonesById.get(selectedId) ?? null) : null;
   const hovered = hoveredId ? (zonesById.get(hoveredId) ?? null) : null;
 
-  // --- Recherche et filtres ---------------------------------------------------------
+  // --- Recherche ---------------------------------------------------------------------
 
-  const results = useMemo(() => {
-    const visibles =
-      activeCategories.size === 0 ? config.espaces : config.espaces.filter((e) => activeCategories.has(e.categorie));
-    return searchEspaces(visibles, categories, query);
-  }, [activeCategories, categories, config.espaces, query]);
-  const filtering = query.trim() !== '' || activeCategories.size > 0;
+  // Plus de filtres par catégorie : la liste se range par catégories dépliables.
+  const results = useMemo(() => searchEspaces(config.espaces, categories, query), [categories, config.espaces, query]);
+  const filtering = query.trim() !== '';
   const matchIds = useMemo(() => (filtering ? new Set(results.map((e) => e.id)) : null), [filtering, results]);
-  const counts = useMemo(() => {
-    const map = new Map<CategorieId, number>();
-    for (const espace of config.espaces) map.set(espace.categorie, (map.get(espace.categorie) ?? 0) + 1);
-    return map;
-  }, [config.espaces]);
-
-  const toggleCategory = useCallback((id: CategorieId) => {
-    setActiveCategories((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
-
-  const clearFilters = useCallback(() => {
-    setActiveCategories(new Set());
-    setQuery('');
-  }, []);
-
   // --- Vue (zoom et déplacement) ------------------------------------------------------
 
   /** Place occupée par les panneaux flottants, pour cadrer le plan dans la partie visible. */
@@ -386,14 +361,10 @@ export default function App() {
           panelRef={sidebarRef}
           plan={plan}
           categories={categories}
-          counts={counts}
           results={results}
           total={config.espaces.length}
           query={query}
           onQueryChange={setQuery}
-          activeCategories={activeCategories}
-          onToggleCategory={toggleCategory}
-          onClearFilters={clearFilters}
           selectedId={selectedId}
           onSelect={selectFly}
           onHover={setHoveredId}

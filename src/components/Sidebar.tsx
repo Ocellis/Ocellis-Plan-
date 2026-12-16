@@ -1,20 +1,16 @@
 import { memo, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
 import logoUrl from '../assets/ocellis-logo.png';
 import type { Categorie, CategorieId, Espace, PlanInfo } from '../types';
-import { CheckIcon, ChevronIcon, CloseIcon, ListIcon, MenuIcon, SearchIcon } from './Icons';
+import { ChevronIcon, CloseIcon, ListIcon, MenuIcon, SearchIcon } from './Icons';
 
 interface SidebarProps {
   panelRef: RefObject<HTMLElement | null>;
   plan: PlanInfo;
   categories: Categorie[];
-  counts: Map<CategorieId, number>;
   results: Espace[];
   total: number;
   query: string;
   onQueryChange: (query: string) => void;
-  activeCategories: Set<CategorieId>;
-  onToggleCategory: (id: CategorieId) => void;
-  onClearFilters: () => void;
   selectedId: string | null;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
@@ -30,14 +26,10 @@ function SidebarBrut({
   panelRef,
   plan,
   categories,
-  counts,
   results,
   total,
   query,
   onQueryChange,
-  activeCategories,
-  onToggleCategory,
-  onClearFilters,
   selectedId,
   onSelect,
   onHover,
@@ -51,8 +43,7 @@ function SidebarBrut({
   const [listOpen, setListOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const searching = query.trim() !== '';
-  const filtering = searching || activeCategories.size > 0;
-  // Menu (burger) : une fois ouvert, il montre recherche, filtres et liste, sur ordinateur comme
+  // Menu (burger) : une fois ouvert, il montre la recherche et la liste, sur ordinateur comme
   // sur téléphone. Sans menu, sur téléphone, la liste ne s'affiche qu'à la demande.
   const menu = onMenuChange;
   const showList = isDesktop || !!menu || listOpen || searching;
@@ -61,8 +52,27 @@ function SidebarBrut({
   const groups = categories
     .map((categorie) => ({ categorie, espaces: results.filter((e) => e.categorie === categorie.id) }))
     .filter((group) => group.espaces.length > 0);
-  // Ordre de navigation clavier : celui de l'affichage (par catégorie, sauf pendant une recherche).
-  const ordered = searching ? results : groups.flatMap((g) => g.espaces);
+
+  // Catégories dépliables, repliées au départ ; celle de l'espace sélectionné s'ouvre d'elle-même.
+  const categorieDe = (id: string | null) => (id ? results.find((e) => e.id === id)?.categorie : undefined);
+  const [ouvertes, setOuvertes] = useState<Set<CategorieId>>(() => {
+    const c = categorieDe(selectedId);
+    return new Set(c ? [c] : []);
+  });
+  const [selectionVue, setSelectionVue] = useState(selectedId);
+  if (selectedId !== selectionVue) {
+    setSelectionVue(selectedId);
+    const c = categorieDe(selectedId);
+    if (c && !ouvertes.has(c)) setOuvertes(new Set(ouvertes).add(c));
+  }
+  const basculer = (id: CategorieId) => {
+    const suivantes = new Set(ouvertes);
+    if (!suivantes.delete(id)) suivantes.add(id);
+    setOuvertes(suivantes);
+  };
+
+  // Ordre de navigation clavier : celui de l'affichage (catégories ouvertes, sauf pendant une recherche).
+  const ordered = searching ? results : groups.filter((g) => ouvertes.has(g.categorie.id)).flatMap((g) => g.espaces);
 
   const choose = (id: string) => {
     onSelect(id);
@@ -135,7 +145,7 @@ function SidebarBrut({
             onClick={() => onMenuChange(!!replie)}
           >
             {replie ? <MenuIcon width={20} height={20} /> : <CloseIcon width={18} height={18} />}
-            {replie && filtering && <span className="menu-toggle-pastille" aria-hidden="true" />}
+            {replie && searching && <span className="menu-toggle-pastille" aria-hidden="true" />}
           </button>
         )}
         <h1 className="brand-logo">
@@ -160,7 +170,7 @@ function SidebarBrut({
       ref={panelRef}
       className={`sidebar${showList ? ' is-list-open' : ''}${menu ? ' is-menu-open' : ''}`}
       data-no-pan
-      aria-label="Recherche et filtres"
+      aria-label="Recherche et liste des espaces"
     >
       {brand}
 
@@ -204,76 +214,48 @@ function SidebarBrut({
         )}
       </div>
 
-      <section className="filters-section" aria-labelledby={`${listId}-filters`}>
-        {isDesktop && (
-          <div className="section-head">
-            <h2 id={`${listId}-filters`} className="label">
-              Catégories
-            </h2>
-            {activeCategories.size > 0 && (
-              <button type="button" className="link-button" onClick={onClearFilters}>
-                Réinitialiser
-              </button>
-            )}
-          </div>
-        )}
-        <div className="filters" role="group" aria-label="Filtrer par catégorie">
-          {categories.map((categorie) => {
-            const active = activeCategories.has(categorie.id);
-            return (
-              <button
-                key={categorie.id}
-                type="button"
-                className={`filter${active ? ' is-active' : ''}`}
-                style={{ '--cat-color': categorie.couleur } as CSSProperties}
-                aria-pressed={active}
-                aria-label={categorie.libelle}
-                title={categorie.libelle}
-                onClick={() => onToggleCategory(categorie.id)}
-              >
-                <span className="swatch" aria-hidden="true">
-                  {active && <CheckIcon width={10} height={10} />}
-                </span>
-                <span className="filter-label">{categorie.libelle}</span>
-                <span className="filter-count">{counts.get(categorie.id) ?? 0}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
       {showList && (
         <section className="results" id={listId} aria-label="Liste des espaces">
           <div className="results-header">
-            <h2 className="label">
-              {filtering ? `${results.length} sur ${total} espaces` : `${total} espaces`}
-            </h2>
-            {filtering && (
-              <button type="button" className="link-button" onClick={onClearFilters}>
-                Tout afficher
-              </button>
-            )}
+            <h2 className="label">{searching ? `${results.length} sur ${total} espaces` : `${total} espaces`}</h2>
           </div>
 
           {results.length === 0 ? (
             <p className="empty">
               {searching
-                ? `Aucun espace ne correspond à « ${query.trim()} ». Essayez un autre mot ou retirez un filtre.`
+                ? `Aucun espace ne correspond à « ${query.trim()} ». Essayez un autre mot.`
                 : 'Aucun espace dans cette sélection.'}
             </p>
           ) : searching ? (
             <ul className="space-list">{results.map(renderItem)}</ul>
           ) : (
-            groups.map(({ categorie, espaces }) => (
-              <section key={categorie.id} className="space-group">
-                <h3 style={{ '--cat-color': categorie.couleur } as CSSProperties}>
-                  <span className="swatch" aria-hidden="true" />
-                  {categorie.libelle}
-                  <span className="space-group-count">{espaces.length}</span>
-                </h3>
-                <ul className="space-list">{espaces.map(renderItem)}</ul>
-              </section>
-            ))
+            groups.map(({ categorie, espaces }) => {
+              const ouverte = ouvertes.has(categorie.id);
+              const groupeId = `${listId}-groupe-${categorie.id}`;
+              return (
+                <section key={categorie.id} className={`space-group${ouverte ? ' is-open' : ''}`}>
+                  <h3 style={{ '--cat-color': categorie.couleur } as CSSProperties}>
+                    <button
+                      type="button"
+                      className="space-group-toggle"
+                      aria-expanded={ouverte}
+                      aria-controls={groupeId}
+                      onClick={() => basculer(categorie.id)}
+                    >
+                      <span className="swatch" aria-hidden="true" />
+                      <span className="space-group-nom">{categorie.libelle}</span>
+                      <span className="space-group-count">{espaces.length}</span>
+                      <ChevronIcon className="space-group-chevron" width={16} height={16} />
+                    </button>
+                  </h3>
+                  {ouverte && (
+                    <ul id={groupeId} className="space-list">
+                      {espaces.map(renderItem)}
+                    </ul>
+                  )}
+                </section>
+              );
+            })
           )}
         </section>
       )}

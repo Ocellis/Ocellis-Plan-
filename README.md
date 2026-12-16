@@ -2,7 +2,7 @@
 
 Application web (React, TypeScript, SVG) qui transforme le plan architectural
 des nouveaux bureaux en plan d'orientation interactif : zoom, déplacement,
-zones cliquables, recherche, filtres par catégorie et fiche descriptive de
+zones cliquables, recherche, liste par catégorie et fiche descriptive de
 chaque espace. Utilisable sur ordinateur et sur mobile.
 
 La vue d'ouverture est une **maquette axonométrique illustrée** en rotation libre
@@ -68,19 +68,23 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
 - **Fiche d'un espace** : nom, catégorie, description, informations pratiques,
   mention « Informations à confirmer » si besoin, bouton pour centrer et lien
   partageable (`…#<identifiant>`, par exemple `#materiautheque`).
-- **Menu (burger)**, sur ordinateur comme sur téléphone : la recherche, les
-  filtres et la liste des espaces sont repliés derrière le bouton ☰ (en haut à
+- **Menu (burger)**, sur ordinateur comme sur téléphone : la recherche et la
+  liste des espaces sont repliées derrière le bouton ☰ (en haut à
   gauche, avec le logo et « Concept Ora ») pour laisser toute la place au plan.
   Choisir un espace dans la liste referme le menu et ouvre sa fiche ; une
-  pastille sur le bouton signale une recherche ou un filtre actif. Sur
+  pastille sur le bouton signale une recherche en cours. Sur
   téléphone, toucher une zone du plan referme aussi le menu.
 - **Recherche** sans tenir compte des accents ni des majuscules (nom,
   catégorie, description, infos), navigation au clavier (`/` ouvre le menu et
   place le curseur dans la recherche, `Échap` ferme la fiche puis le menu).
-- **Filtres** par catégorie, dans cet ordre : espaces de travail, espaces
+- **Liste par catégorie**, dans cet ordre : espaces de travail, espaces
   collaboratifs, espaces de convivialité, salles de réunion, évacuation
   (escaliers et ascenseurs ; identifiant `circulations`), espaces de
-  service. Les boutons affichent le nom complet et le nombre d'espaces.
+  service. Chaque catégorie est un petit menu déroulant, replié au départ
+  (nom et nombre d'espaces) : un clic l'ouvre ou le referme. La catégorie de
+  l'espace sélectionné s'ouvre d'elle-même. Pendant une recherche, les
+  résultats s'affichent à plat. (Les anciens boutons de filtre, qui faisaient
+  doublon, ont été retirés.)
 
 ## Maquette illustrée (vue d'ouverture)
 
@@ -118,7 +122,7 @@ personnages et végétation. Boutons **3D / Plan** en bas à droite.
 - **Matières** : veinage du bois, trame des tissus, lames de parquet et grain
   d'ensemble, posés selon les couleurs de la DA (omis pendant les gestes rapides).
 - **Espaces** : les contours de `espaces.json` sont cliquables sur la maquette
-  (survol, sélection, fiche, recherche, filtres, liens `#<identifiant>`) ; le
+  (survol, sélection, fiche, recherche, liens `#<identifiant>`) ; le
   reste du plan s'estompe autour de l'espace choisi. Au clic (ou via la
   recherche), le nom apparaît dans une bulle ovale reliée à la pièce par un trait
   courbe, en écriture manuscrite (Caveat) ; même bulle en vue Plan
@@ -280,7 +284,7 @@ src/
   config/espaces.schema.json Schéma JSON (aide à la saisie)
   config/index.ts            Chargement et validation de la configuration
   components/PlanView.tsx    Plan SVG : dessin, zones, surlignage
-  components/Sidebar.tsx     Recherche, filtres et liste des espaces
+  components/Sidebar.tsx     Recherche et liste des espaces par catégorie
   components/ZoneDetails.tsx Fiche de l'espace sélectionné
   components/editor/         Mode édition des contours
   hooks/usePanZoom.ts        Zoom, déplacement, pincement, animations

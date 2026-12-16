@@ -978,69 +978,6 @@ h3 {
   right: 6px;
 }
 
-/* ----- Filtres par catégorie (légende) */
-
-.section-head,
-.results-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp-3);
-}
-
-.filters {
-  display: flex;
-  gap: var(--sp-1);
-}
-
-.filter {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  border: 1px solid transparent;
-  background: transparent;
-  font-size: var(--fs-md);
-  text-align: left;
-  color: var(--ink);
-  transition:
-    background var(--dur-fast) ease,
-    border-color var(--dur-fast) ease;
-}
-
-.filter .swatch {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--cat-color);
-  transition: background var(--dur-fast) ease;
-}
-
-.filter:hover {
-  background: var(--surface-hover);
-}
-
-.filter:hover .swatch {
-  background: color-mix(in srgb, var(--cat-color) 25%, transparent);
-}
-
-.filter.is-active {
-  background: var(--surface);
-  border-color: var(--line-strong);
-}
-
-.filter.is-active .swatch {
-  background: var(--cat-color);
-}
-
-.filter-label {
-  flex: 1;
-  min-width: 0;
-}
-
-.filter-count {
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-}
-
 /* ----- Liste des espaces */
 
 .results {
@@ -1054,6 +991,10 @@ h3 {
 }
 
 .results-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
   position: sticky;
   top: 0;
   z-index: 1;
@@ -1061,19 +1002,61 @@ h3 {
   background: var(--surface);
 }
 
+/* Catégories : petits menus dépliants (repliés au départ), comme les rubriques des fiches */
 .space-group + .space-group {
+  margin-top: 2px;
+}
+
+.space-group.is-open + .space-group {
   margin-top: var(--sp-2);
 }
 
 .space-group h3 {
+  margin: 0;
+  padding: 0 var(--sp-3);
+}
+
+.space-group-toggle {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-5) var(--sp-1);
+  width: 100%;
+  padding: 10px var(--sp-2) 10px var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
   font-family: var(--font-title);
   font-size: var(--fs-sm);
   font-weight: 500;
+  text-align: left;
   color: var(--ink);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+
+@media (hover: hover) {
+  .space-group-toggle:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.space-group-nom {
+  flex: 1;
+  min-width: 0;
+}
+
+.space-group-chevron {
+  flex: none;
+  color: var(--ink-3);
+  transition: transform var(--dur) var(--ease);
+}
+
+.space-group.is-open .space-group-chevron {
+  transform: rotate(90deg);
+}
+
+.space-group.is-open .space-list {
+  animation: fade-in var(--dur) var(--ease);
 }
 
 .space-group h3 .swatch {
@@ -1952,10 +1935,11 @@ kbd {
    ===================================================================== */
 
 @media (min-width: 900px) {
+  /* Le panneau suit son contenu (catégories repliées) sans dépasser la hauteur de l'écran. */
   .sidebar {
     top: var(--gutter);
     left: var(--gutter);
-    bottom: var(--gutter);
+    max-height: calc(100% - var(--gutter) * 2);
     width: var(--panel-width);
     border-radius: var(--radius-lg);
   }
@@ -1983,7 +1967,6 @@ kbd {
   }
 
   .sidebar.is-collapsed {
-    bottom: auto;
     width: auto;
     max-width: calc(100% - var(--gutter) * 2);
   }
@@ -2020,55 +2003,13 @@ kbd {
     margin: 0 var(--sp-5);
   }
 
-  .filters-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-2);
-    padding: var(--sp-4) var(--sp-5) var(--sp-3);
-  }
-
-  /* Catégories sur une colonne : nom complet et nombre d'espaces, alignés. */
-  .filters {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-  }
-
-  .filter {
-    gap: 6px;
-    min-width: 0;
-    padding: 6px 10px 6px 9px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
-
-  .filter .swatch {
-    flex: none;
-    width: 9px;
-    height: 9px;
-  }
-
-  .filter-label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .filter.is-active {
-    border-color: color-mix(in srgb, var(--cat-color) 60%, var(--line-strong));
-    background: color-mix(in srgb, var(--cat-color) 10%, var(--surface));
-  }
-
   .sidebar .results {
     background: var(--surface);
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
 
   .sidebar .results {
-    flex: 1;
+    flex: 1 1 auto;
     border-top: 1px solid var(--line);
     padding-bottom: var(--sp-3);
   }
@@ -2211,38 +2152,6 @@ kbd {
 
   .search input {
     font-size: 16px; /* évite le zoom automatique d'iOS */
-  }
-
-  /* Tous les filtres restent visibles : ils passent à la ligne au lieu de défiler. */
-  .filters {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .filter {
-    flex: none;
-    gap: 7px;
-    height: 30px;
-    padding: 0 11px 0 9px;
-    border-color: var(--line);
-    border-radius: var(--radius-pill);
-    background: var(--surface);
-    box-shadow: var(--shadow-1);
-    font-size: var(--fs-sm);
-    white-space: nowrap;
-  }
-
-  .filter .swatch {
-    width: 10px;
-    height: 10px;
-  }
-
-  .filter.is-active {
-    border-color: var(--brand);
-  }
-
-  .filter-count {
-    display: none;
   }
 
   .sidebar .results {
@@ -2601,12 +2510,6 @@ kbd {
 }
 
 @media (max-width: 899.98px) {
-  /* Téléphone : les filtres par catégorie ne s'affichent qu'avec la liste (bouton ≡),
-     pour laisser la place au plan. */
-  .sidebar:not(.is-list-open) .filters-section {
-    display: none;
-  }
-
   /* au-dessus de la colonne de boutons (rotation, zoom) */
   .defil-y {
     top: 30%;
