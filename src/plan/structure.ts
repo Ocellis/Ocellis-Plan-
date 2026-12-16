@@ -127,7 +127,9 @@ export const MURS: Mur[] = [
   // Sanitaires et local central
   vw(193, 488, 600, 2.5),
   hw(193, 199, 488, 2),
-  hw(220, 333, 488, 2),
+  hw(220, 267, 488, 2), // devant le local ménage
+  hw(320, 333, 488, 2), // la Copie est ouverte sur le couloir : pas de mur entre 267 et 320
+  vw(265, 490, 538, 2), // cloison Ménage / Copie
   hw(354, 372, 488, 2),
   vw(230, 488, 517, 2),
   hw(230, 332, 538, 2),
