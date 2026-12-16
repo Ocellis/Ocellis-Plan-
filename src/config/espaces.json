@@ -22,8 +22,8 @@
       "categorie": "reunion",
       "description": "Salle de créativité.",
       "infos": [
-        "5 places",
-        "Usage : réunion"
+        "Usage : Réunion",
+        "Places : 5"
       ],
       "concept": "Énergie et mouvement",
       "conception": [
@@ -52,8 +52,8 @@
       "categorie": "reunion",
       "description": "Salle de réunion.",
       "infos": [
-        "4 places",
-        "Usage : réunion"
+        "Usage : Réunion",
+        "Places : 4"
       ],
       "concept": "Un geste englobant et acoustique",
       "conception": [
@@ -96,8 +96,8 @@
       "categorie": "reunion",
       "description": "Salle visio.",
       "infos": [
-        "3 places",
-        "Usage : réunion"
+        "Usage : Réunion",
+        "Places : 3"
       ],
       "concept": "Expérience hybride",
       "conception": [
@@ -127,8 +127,8 @@
       "categorie": "travail",
       "description": "Salle silence.",
       "infos": [
-        "5 places",
-        "Usage : travail"
+        "Usage : Travail",
+        "Places : 5"
       ],
       "concept": "Calme et concentration, un cocon",
       "conception": [
@@ -161,8 +161,8 @@
       "categorie": "travail",
       "description": "Bench, espace de travail ouvert.",
       "infos": [
-        "6 places",
-        "Usage : travail"
+        "Usage : Travail",
+        "Places : 6"
       ],
       "concept": "Activity based working et nouvelles façons de travailler",
       "conception": [
@@ -191,8 +191,8 @@
       "categorie": "travail",
       "description": "Bench, espace de travail ouvert.",
       "infos": [
-        "6 places",
-        "Usage : travail"
+        "Usage : Travail",
+        "Places : 6"
       ],
       "concept": "Activity based working et nouvelles façons de travailler",
       "conception": [
@@ -221,8 +221,8 @@
       "categorie": "travail",
       "description": "Bench, espace de travail ouvert.",
       "infos": [
-        "6 places",
-        "Usage : travail"
+        "Usage : Travail",
+        "Places : 6"
       ],
       "concept": "Activity based working et nouvelles façons de travailler",
       "conception": [
@@ -251,8 +251,8 @@
       "categorie": "travail",
       "description": "Bureau vue sur rue, postes de travail.",
       "infos": [
-        "2 places",
-        "Usage : travail"
+        "Usage : Travail",
+        "Places : 2"
       ],
       "regles": [
         "Nous changeons de poste et de voisins selon l'activité.",
@@ -274,8 +274,8 @@
       "categorie": "collaboratif",
       "description": "Salle de réunion.",
       "infos": [
-        "4 places",
-        "Usage : réunion"
+        "Usage : Réunion",
+        "Places : 4"
       ],
       "aConfirmer": false,
       "contour": [
@@ -305,8 +305,8 @@
       "categorie": "travail",
       "description": "Poste touchdown.",
       "infos": [
-        "1 place",
-        "Usage : travail"
+        "Usage : Travail",
+        "Places : 1"
       ],
       "regles": [
         "Nous changeons de poste et de voisins selon l'activité.",
@@ -328,8 +328,8 @@
       "categorie": "collaboratif",
       "description": "Box de réunion.",
       "infos": [
-        "3 places",
-        "Usage : réunion"
+        "Usage : Réunion",
+        "Places : 3"
       ],
       "aConfirmer": false,
       "contour": [
@@ -345,8 +345,8 @@
       "categorie": "collaboratif",
       "description": "Box de réunion.",
       "infos": [
-        "4 places",
-        "Usage : réunion"
+        "Usage : Réunion",
+        "Places : 4"
       ],
       "aConfirmer": false,
       "contour": [
@@ -390,8 +390,8 @@
       "categorie": "collaboratif",
       "description": "Box de réunion.",
       "infos": [
-        "4 places",
-        "Usage : réunion"
+        "Usage : Réunion",
+        "Places : 4"
       ],
       "aConfirmer": false,
       "contour": [
@@ -407,8 +407,8 @@
       "categorie": "travail",
       "description": "Poste touchdown.",
       "infos": [
-        "1 place",
-        "Usage : travail"
+        "Usage : Travail",
+        "Places : 1"
       ],
       "regles": [
         "Nous changeons de poste et de voisins selon l'activité.",
@@ -492,7 +492,7 @@
       "categorie": "collaboratif",
       "description": "Espace de présentation des matériaux.",
       "infos": [
-        "Usage : présentation"
+        "Usage : Présentation"
       ],
       "aConfirmer": false,
       "contour": [
@@ -523,8 +523,8 @@
       "categorie": "reunion",
       "description": "Salle de réunion client.",
       "infos": [
-        "6 places en réunion, jusqu'à 10 personnes",
-        "Usage : réunion client"
+        "Usage : Réunion client",
+        "Places : 6 en réunion, jusqu'à 10 personnes"
       ],
       "concept": "Réception, présentation de projets et atelier matériaux",
       "conception": [
@@ -570,8 +570,8 @@
       "categorie": "convivialite",
       "description": "Cafétéria et work café.",
       "infos": [
-        "28 places",
-        "Usage : espace de vie, détente, tisanerie"
+        "Usage : Espace de vie, détente, tisanerie",
+        "Places : 28"
       ],
       "concept": "Cœur de vie : cafétéria et work café",
       "conception": [
@@ -623,8 +623,8 @@
       "categorie": "convivialite",
       "description": "Entrée et accueil.",
       "infos": [
-        "10 places",
-        "Usage : accueil"
+        "Usage : Accueil",
+        "Places : 10"
       ],
       "aConfirmer": false,
       "contour": [
@@ -678,8 +678,8 @@
       "categorie": "travail",
       "description": "Bureau fermé.",
       "infos": [
-        "1 place",
-        "Usage : travail"
+        "Usage : Travail",
+        "Places : 1"
       ],
       "concept": "Concentration, une bulle colorée",
       "conception": [
@@ -709,8 +709,8 @@
       "categorie": "travail",
       "description": "Bureau fermé.",
       "infos": [
-        "2 places",
-        "Usage : travail"
+        "Usage : Travail",
+        "Places : 2"
       ],
       "concept": "Focus à deux, une bulle colorée",
       "conception": [
@@ -740,8 +740,8 @@
       "categorie": "reunion",
       "description": "Salle projet.",
       "infos": [
-        "8 places",
-        "Usage : réunion"
+        "Usage : Réunion",
+        "Places : 8"
       ],
       "concept": "Pratique et efficace",
       "conception": [
@@ -797,7 +797,7 @@
       "categorie": "services",
       "description": "Impression et fournitures.",
       "infos": [
-        "Usage : support"
+        "Usage : Support"
       ],
       "regles": [
         "Quand le bac de papier est vide, nous le remplissons.",

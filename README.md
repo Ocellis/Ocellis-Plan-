@@ -172,7 +172,7 @@ Tout est centralisé dans **`src/config/espaces.json`** :
   "nom": "Espace 13",             // nom affiché
   "categorie": "reunion",         // travail | reunion | collaboratif | convivialite | services | circulations
   "description": "…",             // fonction de l'espace
-  "infos": ["8 places", "Écran"], // informations pratiques (une ligne par élément)
+  "infos": ["Usage : Réunion", "Places : 8"], // pastilles de la fiche, « Clé : Valeur » (Usage puis Places)
   "aConfirmer": true,             // affiche « Informations à confirmer »
   "contour": [[412, 97], [482, 97], [482, 200], [412, 200]]
 }

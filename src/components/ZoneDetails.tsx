@@ -68,7 +68,7 @@ export function ZoneDetails({ panelRef, espace, categorie, onClose, onFocus }: Z
                 {places ? <UsersIcon width={15} height={15} /> : <InfoIcon width={15} height={15} />}
                 {reste.length ? (
                   <span>
-                    <span className="details-chip-cle">{cle}</span> {reste.join(' : ')}
+                    <span className="details-chip-cle">{cle} :</span> {reste.join(' : ')}
                   </span>
                 ) : (
                   <span>{info}</span>
