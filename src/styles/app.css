@@ -1999,18 +1999,35 @@ kbd {
     }
   }
 
+  /* Recherche : bande sur toute la largeur du panneau, d'un bord à l'autre ; la loupe
+     s'aligne sur le logo et le sous-titre. */
   .sidebar .search {
-    margin: 0 var(--sp-5);
+    margin: 0;
+    border-width: 1px 0;
+    border-radius: 0;
   }
 
-  .sidebar .results {
-    background: var(--surface);
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  .sidebar .search:focus-within {
+    box-shadow: none;
+  }
+
+  .sidebar .search-icon {
+    left: var(--sp-5);
+  }
+
+  .sidebar .search input {
+    height: 48px;
+    padding: 0 48px 0 calc(var(--sp-5) + 28px);
+  }
+
+  .sidebar .search-clear {
+    right: var(--sp-3);
   }
 
   .sidebar .results {
     flex: 1 1 auto;
-    border-top: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     padding-bottom: var(--sp-3);
   }
 
