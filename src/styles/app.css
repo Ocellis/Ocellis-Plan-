@@ -2279,6 +2279,46 @@ kbd {
    L'origine de l'élément est le point d'ancrage.
    ===================================================================== */
 
+/* Repère fixe de la maquette (« Entrée ») : pastille pétrole et flèche vers la porte. */
+.maquette-repere {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.maquette-repere-nom {
+  padding: 3px 10px 4px;
+  border-radius: 999px;
+  background: var(--da-petrole);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 3px 10px rgba(38, 40, 45, 0.18);
+  color: #fff;
+  font-family: var(--font-text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.maquette-repere-fleche {
+  overflow: visible;
+}
+
+.maquette-repere-fleche path {
+  fill: none;
+  stroke: var(--da-petrole);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 1.5px #fff);
+}
+
 .bulle {
   position: absolute;
   top: 0;

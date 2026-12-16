@@ -41,6 +41,7 @@ def Box(a, b, c, d, z0, z1, col, sw=FINE, top=None):
 
 rng = random.Random(11)
 MARCHEURS = []   # personnages animés (voir « PERSONNES EN MOUVEMENT »)
+REPERES = []     # étiquettes fixes de la vue Maquette (voir « ENTRÉE DU PLATEAU »)
 # Animation des personnages (vue Maquette) : désactivée pour la rapidité et l'autonomie sur
 # téléphone. À False, les deux personnes sont posées à leur point d'arrivée (assise à son poste,
 # au café) ; à True, elles marchent jusque-là (src/maquette/marcheur.ts).
@@ -400,15 +401,16 @@ sofa(*Pt(820, 634), *Pt(846, 650), back='s', col=TERRA, arms=False, modules=1, p
 lockers(*Pt(811, 657), *Pt(857, 674), 1.35, 3, 3, WOOD)
 
 # ====================================================================== NOYAU (simplifié)
-# Noyau fermé (escalier central, ascenseurs et palier d'entrée, serveur) : portes doubles
-# dessinées fermées, imposte au-dessus, et plafond posé sur les murs. L'intérieur reste décrit :
-# il apparaît quand on sélectionne un espace du noyau (le sol de l'espace est redessiné par-dessus).
+# Noyau fermé (escalier central, ascenseurs et palier d'entrée, serveur) : imposte au-dessus des
+# portes doubles et plafond posé sur les murs. La porte d'entrée (côté Lobby) est ouverte, vers
+# le palier comme sur le plan ; la porte ouest est fermée. L'intérieur reste décrit : il apparaît
+# quand on sélectionne un espace du noyau (le sol de l'espace est redessiné par-dessus).
 HC = H_PART
 W(858, 203, 863, 452, HC); W(858, 492, 863, 690, HC)
 T(856, 452, 865, 492); D(860.5, 452, 20, 90); D(860.5, 492, 20, -90)
 W(858, 452, 863, 492, HC, z0=2.1)
 W(858, 203, 1078, 208, HC)
-W(1072, 208, 1078, 450, HC); T(1070, 450, 1080, 490); D(1075, 450, 20, 90); D(1075, 490, 20, -90)
+W(1072, 208, 1078, 450, HC); T(1070, 450, 1080, 490); D(1075, 450, 20, 180); D(1075, 490, 20, 180)   # entrée, ouverte
 W(1072, 450, 1078, 490, HC, z0=2.1)
 W(1072, 490, 1078, 690, HC)
 W(858, 686, 1078, 692, HC)
@@ -717,6 +719,14 @@ if ANIMATIONS:
     })
 person(X(1000), Y(733), 0, 'tablet', ST())
 person(X(1325), Y(570), 20, 'cup', ST())
+
+# ====================================================================== ENTRÉE DU PLATEAU
+# Flèche au sol à travers la porte d'entrée (du palier des ascenseurs vers le Lobby), en pétrole comme
+# les accès à la terrasse, et repère « Entrée » au-dessus de la porte (étiquette de la vue Maquette,
+# montrée quand la face est de la porte est tournée vers la caméra).
+_fleche = [(1060, 465), (1092, 465), (1092, 457), (1109, 470), (1092, 483), (1092, 475), (1060, 475)]
+LAB.extend(P([(X(a), Y(b), 0.004) for a, b in _fleche], PETROLE, PETROLE, 0.6, op=0.6))
+REPERES.append({'nom': 'Entrée', 'x': r(_px1), 'y': r(Y(470)), 'z': r(HC), 'n': [1, 0]})
 
 # ====================================================================== ACCÈS TERRASSE (au sol)
 for gyc in (561, 747.5):

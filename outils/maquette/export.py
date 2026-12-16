@@ -41,6 +41,7 @@ scene = {
     'murs': eng.WALLS,
     'objets': eng.OBJS,
     'marcheurs': pl.MARCHEURS,
+    'reperes': pl.REPERES,
 }
 dest = os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'maquette', 'scene.json')
 os.makedirs(os.path.dirname(dest), exist_ok=True)

@@ -41,6 +41,16 @@ export interface Scene {
   objets: Objet[];
   /** Personnages animés : style, parcours au sol (m), pauses (s) à chaque point, regard (°) au dernier arrêt. */
   marcheurs?: Marcheur[];
+  /** Repères fixes (« Entrée ») : étiquette ancrée en (x, y, z), montrée quand la face de normale n regarde la caméra. */
+  reperes?: Repere[];
+}
+
+export interface Repere {
+  nom: string;
+  x: number;
+  y: number;
+  z: number;
+  n?: [number, number];
 }
 
 export interface Marcheur {

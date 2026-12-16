@@ -352,7 +352,10 @@ export default function PlanMaquette({
         h = conteneur.clientHeight;
       couche.querySelectorAll<HTMLElement>('[data-x]').forEach((el) => {
         const [sx, sy] = projeter(cam, Number(el.dataset.x), Number(el.dataset.y), Number(el.dataset.z));
-        el.style.visibility = sx > -20 && sx < w + 20 && sy > -20 && sy < h + 20 ? 'visible' : 'hidden';
+        // Repère posé sur une face (porte d'entrée) : caché quand cette face est tournée vers l'arrière.
+        const face =
+          el.dataset.nx === undefined ? 1 : Number(el.dataset.nx) * Math.cos(cam.az) + Number(el.dataset.ny) * Math.sin(cam.az);
+        el.style.visibility = face > 0.05 && sx > -20 && sx < w + 20 && sy > -20 && sy < h + 20 ? 'visible' : 'hidden';
         if (el.classList.contains('bulle')) {
           // La bulle part vers la droite, ou vers la gauche près du bord droit (fiche ouverte).
           el.classList.toggle('is-gauche', sx > w - (rappels.current.getInsets().right + 260));
@@ -902,6 +905,22 @@ export default function PlanMaquette({
             </p>
           )}
           <div className="plan3d-etiquettes" ref={etiquettesRef}>
+            {scene?.scene.reperes?.map((r) => (
+              <div
+                key={r.nom}
+                className="maquette-repere"
+                data-x={r.x}
+                data-y={r.y}
+                data-z={r.z}
+                data-nx={r.n?.[0]}
+                data-ny={r.n?.[1]}
+              >
+                <span className="maquette-repere-nom">{r.nom}</span>
+                <svg className="maquette-repere-fleche" width="12" height="18" viewBox="0 0 12 18" aria-hidden="true">
+                  <path d="M6 1V16M1.5 11.5L6 16L10.5 11.5" />
+                </svg>
+              </div>
+            ))}
             {bulle(selectedId)}
           </div>
         </>

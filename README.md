@@ -86,6 +86,11 @@ personnages et végétation. Boutons **Maquette / Dessin** en bas à droite.
 - **Murs** : les cloisons des salles gardent leur hauteur quel que soit l'angle ;
   seules les façades tournées vers la caméra sont coupées bas. Un mur qui cache
   l'espace sélectionné passe en transparence.
+- **Noyau central et entrée** : escalier, ascenseurs et palier, serveur forment un
+  bloc fermé sous un plafond ; un clic sur le plafond choisit l'espace en dessous.
+  La porte d'entrée (du palier vers le Lobby) est ouverte, avec une flèche au sol
+  et un repère « Entrée » au-dessus (champ `reperes` de `scene.json`), caché
+  quand la porte est de dos.
 - **Personnages animés** (essai, désactivé) : le moteur sait faire marcher des
   personnes le long d'un parcours (pauses, masquées par les cloisons, bouton
   « Mettre les animations en pause »). Il est désactivé pour la rapidité et
