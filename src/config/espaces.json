@@ -2,7 +2,7 @@
   "$schema": "./espaces.schema.json",
   "plan": {
     "titre": "Ocellis",
-    "sousTitre": "Plan des bureaux",
+    "sousTitre": "Concept Ora",
     "image": "plan/plan-zoning.jpg",
     "largeur": 624,
     "hauteur": 625
