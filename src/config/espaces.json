@@ -18,7 +18,7 @@
   "espaces": [
     {
       "id": "espace-01",
-      "nom": "NOVA",
+      "nom": "Nova",
       "categorie": "reunion",
       "description": "Salle de créativité.",
       "infos": [
@@ -48,7 +48,7 @@
     },
     {
       "id": "espace-02",
-      "nom": "ÉCHO",
+      "nom": "Écho",
       "categorie": "reunion",
       "description": "Salle de réunion.",
       "infos": [
@@ -92,7 +92,7 @@
     },
     {
       "id": "espace-03",
-      "nom": "HALO",
+      "nom": "Halo",
       "categorie": "reunion",
       "description": "Salle visio.",
       "infos": [
@@ -123,7 +123,7 @@
     },
     {
       "id": "espace-04",
-      "nom": "OREE",
+      "nom": "Orée",
       "categorie": "travail",
       "description": "Salle silence.",
       "infos": [
@@ -519,7 +519,7 @@
     },
     {
       "id": "espace-13",
-      "nom": "OCELLE",
+      "nom": "Ocelle",
       "categorie": "reunion",
       "description": "Salle de réunion client.",
       "infos": [
@@ -732,7 +732,7 @@
     },
     {
       "id": "espace-18",
-      "nom": "OSMOSE",
+      "nom": "Osmose",
       "categorie": "reunion",
       "description": "Salle projet.",
       "infos": [

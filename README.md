@@ -236,9 +236,10 @@ Référence : **plan de zoning Ocellis « OCELLIS X CDG », indice 10 du
 IPSO pour les noms, surfaces, places et le découpage des zones. Les murs et le
 mobilier sont inchangés.
 
-Principaux espaces : NOVA (salle créativité, 5 places), ECHO (salle de réunion,
-4), HALO (salle visio, 3), OREE (salle silence, 5), OCELLE (salle de réunion
-client, 6-10 personnes), OSMOSE (salle projet, 8), O'1 et O'2 (OFAD, 1 et 2), trois îlots
+Principaux espaces (noms écrits en minuscules, majuscule initiale) : Nova (salle
+créativité, 5 places), Écho (salle de réunion, 4), Halo (salle visio, 3), Orée
+(salle silence, 5), Ocelle (salle de réunion client, 6-10 personnes), Osmose
+(salle projet, 8), O'1 et O'2 (OFAD, 1 et 2), trois îlots
 de bench (Îlot 1, 2 et 3, 6 places chacun), Horizon (bureau vue sur rue, 2), deux
 Touchdown, Box A/B/C et Salle Quatro (box),
 Matériauthèque, **Lobby** (entrée, 10 places), **Bistro** (espace de vie,
@@ -254,8 +255,8 @@ pièces portent 5 et 4 places ; les fiches suivent les étiquettes.
 ## Concept et conception des espaces
 
 Source : **« New Neuilly – Parcours visiteur – Argumentaire » (18/11/2026)**,
-document de travail à compléter. Pour NOVA, ECHO, HALO, OREE, OCELLE, O'1, O'2,
-OSMOSE, Bistro et les Îlots 1, 2 et 3, chaque fiche affiche la **conception** par
+document de travail à compléter. Pour Nova, Écho, Halo, Orée, Ocelle, O'1, O'2,
+Osmose, Bistro et les Îlots 1, 2 et 3, chaque fiche affiche la **conception** par
 thème (champ `conception`) : technique (acoustique, éclairage), mobilier,
 matériaux, bas carbone, accessibilité, audiovisuel.
 

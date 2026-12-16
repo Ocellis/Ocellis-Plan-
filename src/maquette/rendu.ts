@@ -1392,7 +1392,7 @@ function libelleSol(pt: Peintre, z: ZoneRendu, accent: string, papier: string) {
   c.font = `600 ${taille}px Poppins, 'Helvetica Neue', Arial, sans-serif`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  const txt = z.nom.toUpperCase();
+  const txt = z.nom; // nom tel qu'écrit (minuscules, majuscule initiale)
   try {
     (c as any).letterSpacing = `${taille * 0.12}px`;
   } catch {
