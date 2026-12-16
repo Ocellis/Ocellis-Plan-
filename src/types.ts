@@ -3,11 +3,11 @@ export type Point = [number, number];
 
 export const CATEGORIE_IDS = [
   'travail',
-  'reunion',
   'collaboratif',
   'convivialite',
+  'reunion',
+  'circulations', // libellé « Évacuation »
   'services',
-  'circulations',
 ] as const;
 
 export type CategorieId = (typeof CATEGORIE_IDS)[number];

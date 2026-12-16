@@ -77,8 +77,10 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
 - **Recherche** sans tenir compte des accents ni des majuscules (nom,
   catégorie, description, infos), navigation au clavier (`/` ouvre le menu et
   place le curseur dans la recherche, `Échap` ferme la fiche puis le menu).
-- **Filtres** par catégorie : espaces de travail, salles de réunion, espaces
-  collaboratifs, espaces de convivialité, espaces de service, circulations.
+- **Filtres** par catégorie, dans cet ordre : espaces de travail, espaces
+  collaboratifs, espaces de convivialité, salles de réunion, évacuation
+  (escaliers, ascenseurs, circulations ; identifiant `circulations`), espaces de
+  service. Les boutons affichent le nom complet et le nombre d'espaces.
 
 ## Maquette illustrée (vue d'ouverture)
 
@@ -177,7 +179,7 @@ Tout est centralisé dans **`src/config/espaces.json`** :
 {
   "id": "espace-13",              // identifiant unique, utilisé dans les liens partagés
   "nom": "Espace 13",             // nom affiché
-  "categorie": "reunion",         // travail | reunion | collaboratif | convivialite | services | circulations
+  "categorie": "reunion",         // travail | collaboratif | convivialite | reunion | circulations (Évacuation) | services
   "description": "…",             // fonction de l'espace
   "infos": ["Usage : Réunion", "Places : 8"], // pastilles de la fiche, « Clé : Valeur » (Usage puis Places)
   "aConfirmer": true,             // affiche « Informations à confirmer »

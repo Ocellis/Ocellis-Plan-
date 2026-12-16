@@ -26,14 +26,6 @@ interface SidebarProps {
   onMenuChange?: (ouvert: boolean) => void;
 }
 
-/** Intitulé court d'une catégorie, pour les pastilles du panneau (le nom complet reste en infobulle). */
-function libelleCourt(libelle: string) {
-  const court = libelle
-    .replace(/^(Espaces?|Salles?) (de|d')\s*/i, '')
-    .replace(/^Espaces?\s+/i, '');
-  return court.charAt(0).toUpperCase() + court.slice(1);
-}
-
 function SidebarBrut({
   panelRef,
   plan,
@@ -242,10 +234,7 @@ function SidebarBrut({
                 <span className="swatch" aria-hidden="true">
                   {active && <CheckIcon width={10} height={10} />}
                 </span>
-                <span className="filter-label filter-label-long">{categorie.libelle}</span>
-                <span className="filter-label filter-label-court" aria-hidden="true">
-                  {libelleCourt(categorie.libelle)}
-                </span>
+                <span className="filter-label">{categorie.libelle}</span>
                 <span className="filter-count">{counts.get(categorie.id) ?? 0}</span>
               </button>
             );

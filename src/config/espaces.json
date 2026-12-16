@@ -9,11 +9,11 @@
   },
   "categories": [
     { "id": "travail", "libelle": "Espaces de travail", "couleur": "#3D5C6E" },
-    { "id": "reunion", "libelle": "Salles de réunion", "couleur": "#AE6542" },
     { "id": "collaboratif", "libelle": "Espaces collaboratifs", "couleur": "#708B72" },
     { "id": "convivialite", "libelle": "Espaces de convivialité", "couleur": "#CEAB97" },
-    { "id": "services", "libelle": "Espaces de service", "couleur": "#8D9795" },
-    { "id": "circulations", "libelle": "Circulations", "couleur": "#4B5557" }
+    { "id": "reunion", "libelle": "Salles de réunion", "couleur": "#AE6542" },
+    { "id": "circulations", "libelle": "Évacuation", "couleur": "#4B5557" },
+    { "id": "services", "libelle": "Espaces de service", "couleur": "#8D9795" }
   ],
   "espaces": [
     {
