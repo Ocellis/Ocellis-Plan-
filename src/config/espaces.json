@@ -34,9 +34,9 @@
         { "theme": "Audiovisuel", "texte": "Écran tactile de réemploi, visio" }
       ],
       "regles": [
-        "Nous libérons dès que l'atelier est annulé ou terminé.",
-        "Mobilier sur roulettes remis en place, tableau nettoyé.",
-        "Nous éteignons en partant."
+        "Nous libérons la salle dès que l'atelier est annulé ou terminé.",
+        "Nous remettons le mobilier sur roulettes en place et nettoyons le tableau.",
+        "Nous éteignons les équipements en partant."
       ],
       "aConfirmer": false,
       "contour": [
@@ -64,9 +64,9 @@
         { "theme": "Audiovisuel", "texte": "Écran et visio" }
       ],
       "regles": [
-        "Nous validons la salle 15 min avant l'heure, sinon elle est libérée.",
-        "Si ça déborde, nous prévenons l'équipe suivante.",
-        "Tableau nettoyé, chaises rangées."
+        "Nous validons la salle 15 minutes avant l'heure, sinon elle est libérée.",
+        "Si la réunion déborde, nous prévenons l'équipe suivante.",
+        "Nous nettoyons le tableau et rangeons les chaises."
       ],
       "aConfirmer": false,
       "contour": [
@@ -109,9 +109,9 @@
         { "theme": "Audiovisuel", "texte": "Écran et visio" }
       ],
       "regles": [
-        "Appels et visios ici, pas au poste.",
-        "Nous libérons dès que l'appel est fini ou annulé.",
-        "Nous éteignons en partant."
+        "Nous passons nos appels et nos visios ici, pas à notre poste.",
+        "Nous libérons la salle dès que l'appel est fini ou annulé.",
+        "Nous éteignons les équipements en partant."
       ],
       "aConfirmer": false,
       "contour": [
@@ -139,9 +139,9 @@
         { "theme": "Audiovisuel", "texte": "Low-tech" }
       ],
       "regles": [
-        "Silence : nous signalons notre statut sur Teams.",
-        "Téléphone en mode silencieux.",
-        "Sans réservation : nous laissons la place dès que nous avons terminé."
+        "Nous gardons le silence et indiquons notre statut sur Teams.",
+        "Nous mettons notre téléphone en mode silencieux.",
+        "Comme l'espace ne se réserve pas, nous laissons la place dès que nous avons terminé."
       ],
       "aConfirmer": false,
       "contour": [
@@ -172,10 +172,10 @@
         { "theme": "Accessibilité", "texte": "Marquage au sol autour du noyau central" }
       ],
       "regles": [
-        "Nous varions postes et voisins selon l'activité.",
-        "Plus de 2 h d'absence : nous libérons le poste. Le soir, il est libre et propre.",
-        "Voix modérée. Visio et haut-parleur : cabine ou box.",
-        "Échanges informels et musique : au Bistro."
+        "Nous changeons de poste et de voisins selon l'activité.",
+        "Si nous nous absentons plus de 2 heures, nous libérons le poste. Le soir, nous le laissons libre et propre.",
+        "Nous parlons à voix modérée. Pour une visio ou un appel en haut-parleur, nous allons dans une cabine ou un box.",
+        "Pour les échanges informels et la musique, nous allons au Bistro."
       ],
       "aConfirmer": false,
       "contour": [
@@ -202,10 +202,10 @@
         { "theme": "Accessibilité", "texte": "Marquage au sol autour du noyau central" }
       ],
       "regles": [
-        "Nous varions postes et voisins selon l'activité.",
-        "Plus de 2 h d'absence : nous libérons le poste. Le soir, il est libre et propre.",
-        "Voix modérée. Visio et haut-parleur : cabine ou box.",
-        "Échanges informels et musique : au Bistro."
+        "Nous changeons de poste et de voisins selon l'activité.",
+        "Si nous nous absentons plus de 2 heures, nous libérons le poste. Le soir, nous le laissons libre et propre.",
+        "Nous parlons à voix modérée. Pour une visio ou un appel en haut-parleur, nous allons dans une cabine ou un box.",
+        "Pour les échanges informels et la musique, nous allons au Bistro."
       ],
       "aConfirmer": false,
       "contour": [
@@ -232,10 +232,10 @@
         { "theme": "Accessibilité", "texte": "Marquage au sol autour du noyau central" }
       ],
       "regles": [
-        "Nous varions postes et voisins selon l'activité.",
-        "Plus de 2 h d'absence : nous libérons le poste. Le soir, il est libre et propre.",
-        "Voix modérée. Visio et haut-parleur : cabine ou box.",
-        "Échanges informels et musique : au Bistro."
+        "Nous changeons de poste et de voisins selon l'activité.",
+        "Si nous nous absentons plus de 2 heures, nous libérons le poste. Le soir, nous le laissons libre et propre.",
+        "Nous parlons à voix modérée. Pour une visio ou un appel en haut-parleur, nous allons dans une cabine ou un box.",
+        "Pour les échanges informels et la musique, nous allons au Bistro."
       ],
       "aConfirmer": false,
       "contour": [
@@ -255,10 +255,10 @@
         "Usage : travail"
       ],
       "regles": [
-        "Nous varions postes et voisins selon l'activité.",
-        "Plus de 2 h d'absence : nous libérons le poste. Le soir, il est libre et propre.",
-        "Voix modérée. Visio et haut-parleur : cabine ou box.",
-        "Échanges informels et musique : au Bistro."
+        "Nous changeons de poste et de voisins selon l'activité.",
+        "Si nous nous absentons plus de 2 heures, nous libérons le poste. Le soir, nous le laissons libre et propre.",
+        "Nous parlons à voix modérée. Pour une visio ou un appel en haut-parleur, nous allons dans une cabine ou un box.",
+        "Pour les échanges informels et la musique, nous allons au Bistro."
       ],
       "aConfirmer": false,
       "contour": [
@@ -309,10 +309,10 @@
         "Usage : travail"
       ],
       "regles": [
-        "Nous varions postes et voisins selon l'activité.",
-        "Plus de 2 h d'absence : nous libérons le poste. Le soir, il est libre et propre.",
-        "Voix modérée. Visio et haut-parleur : cabine ou box.",
-        "Échanges informels et musique : au Bistro."
+        "Nous changeons de poste et de voisins selon l'activité.",
+        "Si nous nous absentons plus de 2 heures, nous libérons le poste. Le soir, nous le laissons libre et propre.",
+        "Nous parlons à voix modérée. Pour une visio ou un appel en haut-parleur, nous allons dans une cabine ou un box.",
+        "Pour les échanges informels et la musique, nous allons au Bistro."
       ],
       "aConfirmer": false,
       "contour": [
@@ -411,10 +411,10 @@
         "Usage : travail"
       ],
       "regles": [
-        "Nous varions postes et voisins selon l'activité.",
-        "Plus de 2 h d'absence : nous libérons le poste. Le soir, il est libre et propre.",
-        "Voix modérée. Visio et haut-parleur : cabine ou box.",
-        "Échanges informels et musique : au Bistro."
+        "Nous changeons de poste et de voisins selon l'activité.",
+        "Si nous nous absentons plus de 2 heures, nous libérons le poste. Le soir, nous le laissons libre et propre.",
+        "Nous parlons à voix modérée. Pour une visio ou un appel en haut-parleur, nous allons dans une cabine ou un box.",
+        "Pour les échanges informels et la musique, nous allons au Bistro."
       ],
       "aConfirmer": false,
       "contour": [
@@ -535,8 +535,8 @@
         { "theme": "Audiovisuel", "texte": "Écran et visio" }
       ],
       "regles": [
-        "Nous réservons avec « Client » dans l'objet : priorité aux réunions client.",
-        "Nous rangeons chaises, connectique et échantillons."
+        "Nous indiquons « Client » dans l'objet de la réservation, car les réunions client sont prioritaires.",
+        "Nous rangeons les chaises, la connectique et les échantillons."
       ],
       "aConfirmer": false,
       "contour": [
@@ -581,10 +581,10 @@
         { "theme": "Audiovisuel", "texte": "Écran et enceinte audio" }
       ],
       "regles": [
-        "Discussions et musique : ici, loin des postes.",
-        "Chacun sa vaisselle. Nous sommes responsables de nos visiteurs.",
-        "Le dernier lance le lave-vaisselle, le premier arrivé le vide.",
-        "Frigo : rien au-delà du déjeuner du jour, ni aliment odorant."
+        "Les discussions et la musique ont leur place ici, loin des postes.",
+        "Chacun s'occupe de sa vaisselle, et nous sommes responsables de nos visiteurs.",
+        "Le dernier à partir lance le lave-vaisselle et le premier arrivé le vide.",
+        "Nous ne gardons au frigo que le déjeuner du jour, et aucun aliment odorant."
       ],
       "aConfirmer": false,
       "contour": [
@@ -691,9 +691,9 @@
       ],
       "regles": [
         "Nous réservons à la demi-journée.",
-        "Réservation annulée ou terminée : nous libérons le bureau.",
-        "Journée de visios : nous réservons un bureau fermé et libérons notre poste.",
-        "Nous le laissons propre, sans effet personnel."
+        "Dès que la réservation est annulée ou terminée, nous libérons le bureau.",
+        "Pour une journée de visios, nous réservons un bureau fermé et libérons notre poste.",
+        "Nous laissons le bureau propre, sans effet personnel."
       ],
       "aConfirmer": false,
       "contour": [
@@ -722,9 +722,9 @@
       ],
       "regles": [
         "Nous réservons à la demi-journée.",
-        "Réservation annulée ou terminée : nous libérons le bureau.",
-        "Journée de visios : nous réservons un bureau fermé et libérons notre poste.",
-        "Nous le laissons propre, sans effet personnel."
+        "Dès que la réservation est annulée ou terminée, nous libérons le bureau.",
+        "Pour une journée de visios, nous réservons un bureau fermé et libérons notre poste.",
+        "Nous laissons le bureau propre, sans effet personnel."
       ],
       "aConfirmer": false,
       "contour": [
@@ -751,7 +751,7 @@
       ],
       "regles": [
         "Nous réservons pour travailler à plusieurs, pas pour travailler seuls.",
-        "Salle propre, équipements éteints en partant."
+        "En partant, nous laissons la salle propre et éteignons les équipements."
       ],
       "aConfirmer": false,
       "contour": [
@@ -800,10 +800,10 @@
         "Usage : support"
       ],
       "regles": [
-        "Bac de papier vide : nous le remplissons.",
-        "Nous limitons papier et énergie.",
+        "Quand le bac de papier est vide, nous le remplissons.",
+        "Nous limitons notre consommation de papier et d'énergie.",
         "Nous trions nos déchets.",
-        "Dysfonctionnement : nous alertons."
+        "En cas de dysfonctionnement, nous le signalons."
       ],
       "aConfirmer": false,
       "contour": [
