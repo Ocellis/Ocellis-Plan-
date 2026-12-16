@@ -258,7 +258,9 @@ thème (champ `conception`) : technique (acoustique, éclairage), mobilier,
 matériaux, bas carbone, accessibilité, audiovisuel.
 
 Sous le nom de l'espace, la fiche montre directement les pastilles (places,
-usage) puis la phrase de description. Le **concept** (champ `concept`, ex.
+usage) puis la phrase de description. En dessous, **Règles de vie** et
+**Conception** sont deux petits menus repliés : un clic sur le titre déplie le
+détail (chaque nouvelle fiche s'ouvre repliée). Le **concept** (champ `concept`, ex.
 « Activity based working et nouvelles façons de travailler ») n'est plus affiché
 sur les fiches ni pris en compte par la recherche ; il reste dans `espaces.json`
 pour mémoire.

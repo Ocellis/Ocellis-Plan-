@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type RefObject } from 'react';
 import type { Categorie, Espace } from '../types';
-import { CheckIcon, CloseIcon, InfoIcon, LinkIcon, TargetIcon, UsersIcon } from './Icons';
+import { CheckIcon, ChevronIcon, CloseIcon, InfoIcon, LinkIcon, TargetIcon, UsersIcon } from './Icons';
 
 interface ZoneDetailsProps {
   panelRef: RefObject<HTMLElement | null>;
@@ -81,38 +81,45 @@ export function ZoneDetails({ panelRef, espace, categorie, onClose, onFocus }: Z
 
       {espace.description && <p className="details-description">{espace.description}</p>}
 
-      {regles.length > 0 && (
-        <section className="details-section details-regles" aria-labelledby="details-regles-titre">
-          <h3 id="details-regles-titre" className="details-section-titre">
-            Règles de vie
-          </h3>
-          <ul>
-            {regles.map((r, i) => (
-              <li key={i}>
-                <span className="details-regle-puce" aria-hidden="true">
-                  <CheckIcon width={12} height={12} />
-                </span>
-                {r}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* Règles de vie et Conception : repliées, un clic sur le titre déplie le détail */}
+      {(regles.length > 0 || conception.length > 0) && (
+        <div className="details-plis">
+          {regles.length > 0 && (
+            <details className="details-pli details-regles">
+              <summary className="details-section-titre">
+                Règles de vie
+                <ChevronIcon className="details-pli-chevron" width={16} height={16} />
+              </summary>
+              <ul>
+                {regles.map((r, i) => (
+                  <li key={i}>
+                    <span className="details-regle-puce" aria-hidden="true">
+                      <CheckIcon width={12} height={12} />
+                    </span>
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
 
-      {conception.length > 0 && (
-        <section className="details-section" aria-labelledby="details-conception-titre">
-          <h3 id="details-conception-titre" className="details-section-titre">
-            Conception
-          </h3>
-          <dl className="details-conception">
-            {conception.map((c, i) => (
-              <div key={i}>
-                <dt>{c.theme}</dt>
-                <dd>{c.texte}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+          {conception.length > 0 && (
+            <details className="details-pli">
+              <summary className="details-section-titre">
+                Conception
+                <ChevronIcon className="details-pli-chevron" width={16} height={16} />
+              </summary>
+              <dl className="details-conception">
+                {conception.map((c, i) => (
+                  <div key={i}>
+                    <dt>{c.theme}</dt>
+                    <dd>{c.texte}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          )}
+        </div>
       )}
 
       <div className="details-actions">
