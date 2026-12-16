@@ -77,7 +77,7 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
 
 Le site s'ouvre sur une **maquette axonométrique illustrée** du plateau, terrasse
 comprise : dessin d'architecte à l'encre rehaussé d'aplats doux, mobilier,
-personnages et végétation. Boutons **Maquette / Dessin** en bas à droite.
+personnages et végétation. Boutons **3D / Plan** en bas à droite.
 
 - **Navigation** : à la souris, glisser pour pivoter et incliner (rotation libre) ; sur téléphone, un doigt déplace le plan et la rotation passe par les boutons ↺ ↻, molette ou
   pincement pour zoomer, clic droit, `Maj` + glisser ou deux doigts pour déplacer,
@@ -100,7 +100,7 @@ personnages et végétation. Boutons **Maquette / Dessin** en bas à droite.
   `ANIMATIONS = True`, puis `python3 outils/maquette/export.py`. Déroulé :
   `src/maquette/marcheur.ts` ; seule la zone des personnages est redessinée,
   au pixel près, à 20 images/s.
-- **Chargement** : première image allégée puis complète, plan Dessin construit
+- **Chargement** : première image allégée puis complète, vue Plan construite
   après l'affichage de la maquette, données de la maquette versionnées
   (`scene.json?v=…`). Un service worker (`public/sw.js`) garde le code, les
   polices et les données sur l'appareil : les ouvertures suivantes sont presque
@@ -112,7 +112,7 @@ personnages et végétation. Boutons **Maquette / Dessin** en bas à droite.
   (survol, sélection, fiche, recherche, filtres, liens `#<identifiant>`) ; le
   reste du plan s'estompe autour de l'espace choisi. Au clic (ou via la
   recherche), le nom apparaît dans une bulle ovale reliée à la pièce par un trait
-  courbe, en écriture manuscrite (Caveat) ; même bulle en vue Dessin
+  courbe, en écriture manuscrite (Caveat) ; même bulle en vue Plan
   (`src/components/Bulle.tsx`).
 - **Rendu** : canvas 2D redessiné à chaque mouvement (`src/maquette/rendu.ts`),
   avec un tracé simplifié pendant le geste et une image complète à l'arrêt.

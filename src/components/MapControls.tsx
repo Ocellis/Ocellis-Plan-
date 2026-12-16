@@ -18,8 +18,8 @@ interface MapControlsProps {
 export type PlanVariant = 'dessin' | '3d';
 
 const VARIANTES: { value: PlanVariant; label: string; title: string }[] = [
-  { value: '3d', label: 'Maquette', title: 'Maquette illustrée en 3D, rotation libre' },
-  { value: 'dessin', label: 'Dessin', title: 'Plan redessiné et simplifié' },
+  { value: '3d', label: '3D', title: 'Maquette illustrée en 3D, rotation libre' },
+  { value: 'dessin', label: 'Plan', title: 'Plan redessiné et simplifié' },
 ];
 
 export function MapControls({ onZoomIn, onZoomOut, onReset, onRotate, variant, onVariantChange, allow3d = true, animations }: MapControlsProps) {
