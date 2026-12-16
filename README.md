@@ -231,7 +231,8 @@ client, 10), OSMOSE (salle projet, 8), O'1 et O'2 (OFAD, 1 et 2), trois îlots
 de bench (Îlot 1, 2 et 3, 6 places chacun), Horizon (bureau vue sur rue, 2), deux
 Touchdown, Box A/B/C et Salle Quatro (box),
 Matériauthèque, **Lobby** (entrée, 10 places), **Bistro** (espace de vie,
-28 places) et **Office** (bar et coin cuisine, entre le Lobby et le Bistro).
+28 places), **Office** (bar et coin cuisine, entre le Lobby et le Bistro) et
+**Oasis** (la terrasse).
 Box A, B et C gardent ces noms pour les distinguer (le plan les
 appelle « Box »).
 
