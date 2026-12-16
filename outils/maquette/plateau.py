@@ -371,30 +371,30 @@ W(805, 289, 808, 313, 2.1); T(803, 313, 810, 337); W(805, 337, 808, 372, 2.1); T
 D(807, 313, 24, 180); D(807, 372, 24, 180)
 W(808, 289, 858, 292, H_CUT); W(808, 347, 858, 350, H_CUT); W(808, 417, 858, 420, H_CUT)
 sofa(*Pt(832, 294), *Pt(856, 345), back='e', col=SAGE, arms=False, pillows=2, persons=[(0.5, 'sit_phone')])
-# Box B : même configuration que la Box C (cabine SPIX noire, banquettes face à face, table)
+# Cabines SPIX (Box B, Box C et Touchdown) : parois dans les tons beige
+SPIX_PAROI = WOOD2; SPIX_DESSUS = OAK_DARK
+# Box B : même configuration que la Box C (cabine SPIX beige, banquettes face à face, table)
 for (a, b, c, d, h) in ((810, 350, 856, 354, H_PORTE), (852, 354, 856, 417, H_PORTE), (810, 354, 814, 372, H_PORTE),
                         (810, 396, 814, 413, H_PORTE), (810, 413, 856, 417, H_PORTE)):
-    Box(a, b, c, d, 0, h, CHAR, 0.8, '#2b2724')
+    Box(a, b, c, d, 0, h, SPIX_PAROI, 0.8, SPIX_DESSUS)
 sofa(*Pt(814, 354), *Pt(852, 368), back='n', col=TERRA, arms=False, modules=2, persons=[(0.5, 'sit_talk')])
 sofa(*Pt(814, 399), *Pt(852, 413), back='s', col=TERRA, arms=False, modules=2)
 desk(*Pt(832, 373), *Pt(851, 394), h=0.74, top=GREYM, leg=CHAR, items=[lambda z: laptop(X(841), Y(378), 90, z)])
 lockers(*Pt(806, 420), *Pt(856, 437), 1.35, 4, 3, WOOD)
 lockers(*Pt(808, 505), *Pt(857, 522), 1.35, 4, 3, WOOD)
-# Box C : SPIX (cabine duo, noire)
+# Box C : SPIX (cabine duo, beige)
 for (a, b, c, d, h) in ((810, 523, 856, 527, H_PORTE), (852, 527, 856, 596, H_PORTE), (810, 527, 814, 547, H_PORTE),
                         (810, 577, 814, 596, H_PORTE), (810, 596, 856, 600, H_PORTE)):
-    Box(a, b, c, d, 0, h, CHAR, 0.8, '#2b2724')
+    Box(a, b, c, d, 0, h, SPIX_PAROI, 0.8, SPIX_DESSUS)
 T(808, 547, 816, 577)
 D(812, 577, 28, -90, 'glass')
 sofa(*Pt(814, 527), *Pt(852, 543), back='n', col=TERRA, arms=False, modules=2, persons=[(0.5, 'sit_phone')])
 sofa(*Pt(814, 580), *Pt(852, 596), back='s', col=TERRA, arms=False, modules=2)
 desk(*Pt(832, 551), *Pt(851, 573), h=0.74, top=GREYM, leg=CHAR, items=[lambda z: laptop(X(841), Y(556), 90, z)])
-# Touchdown : alcôve SPIX version une place (même style que la Box C)
-for (a, b, c, d, h) in ((810, 601, 856, 605, H_PORTE), (852, 605, 856, 650, H_PORTE), (810, 605, 814, 615, H_PORTE),
-                        (810, 639, 814, 650, H_PORTE), (810, 650, 856, 654, H_PORTE)):
-    Box(a, b, c, d, 0, h, CHAR, 0.8, '#2b2724')
-T(808, 615, 816, 639)
-D(812, 639, 22, -90, 'glass')
+# Touchdown : poste une place ouvert, sans porte : un simple retour d'angle (paroi nord et
+# amorce côté couloir), dans les mêmes tons que les box
+for (a, b, c, d, h) in ((810, 601, 856, 605, H_PORTE), (810, 605, 814, 627, H_PORTE)):
+    Box(a, b, c, d, 0, h, SPIX_PAROI, 0.8, SPIX_DESSUS)
 desk(*Pt(816, 605), *Pt(850, 618), h=0.74, top=GREYM, leg=CHAR,
      items=[lambda z: laptop(X(833), Y(610), 90, z), lambda z: desk_lamp(X(846), Y(609), 90, z)])
 sofa(*Pt(820, 634), *Pt(846, 650), back='s', col=TERRA, arms=False, modules=1, persons=[(0.5, 'sit_type')])
