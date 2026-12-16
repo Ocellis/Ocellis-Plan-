@@ -57,7 +57,7 @@ export default function App() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [activeCategories, setActiveCategories] = useState<Set<CategorieId>>(() => new Set());
-  // Ordinateur : le panneau de recherche est un menu, replié au départ pour laisser voir le plan.
+  // Le panneau de recherche est un menu (burger), replié au départ pour laisser voir le plan.
   const [menuOuvert, setMenuOuvert] = useState(false);
   // La maquette illustrée est la vue d'ouverture ; l'éditeur de zones s'ouvre sur le plan 2D.
   const [variant, setVariant] = useState<PlanVariant>(editionActivee ? 'dessin' : '3d');
@@ -162,7 +162,12 @@ export default function App() {
     }
     const filters = sidebar?.querySelector<HTMLElement>('.filters');
     return {
-      top: sidebar && filters ? sidebar.offsetTop + filters.offsetTop + filters.offsetHeight + 8 : margin,
+      top:
+        sidebar && !menuOuvert
+          ? sidebar.offsetTop + sidebar.offsetHeight + 8
+          : sidebar && filters
+            ? sidebar.offsetTop + filters.offsetTop + filters.offsetHeight + 8
+            : margin,
       bottom: panel ? panel.offsetHeight + margin : 72,
       left: 8,
       right: 8,
@@ -258,6 +263,8 @@ export default function App() {
   const onZoneClick = useCallback(
     (id: string) => {
       if (editorOpen) return select(id);
+      // Téléphone : la fiche prend le bas de l'écran, le menu se replie pour laisser voir le plan.
+      if (!isDesktop) setMenuOuvert(false);
       if (is3d) return select(id);
       // Sur mobile, une zone trop petite à l'écran est agrandie ; sinon la vue bouge le moins possible.
       const zone = zonesById.get(id);

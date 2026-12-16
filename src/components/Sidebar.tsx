@@ -60,8 +60,10 @@ function SidebarBrut({
   const [activeIndex, setActiveIndex] = useState(-1);
   const searching = query.trim() !== '';
   const filtering = searching || activeCategories.size > 0;
-  // Sur mobile, la liste ne s'affiche qu'à la demande (recherche ou bouton « Liste »).
-  const showList = isDesktop || listOpen || searching;
+  // Menu (burger) : une fois ouvert, il montre recherche, filtres et liste, sur ordinateur comme
+  // sur téléphone. Sans menu, sur téléphone, la liste ne s'affiche qu'à la demande.
+  const menu = onMenuChange;
+  const showList = isDesktop || !!menu || listOpen || searching;
 
   const categoryById = new Map(categories.map((c) => [c.id, c]));
   const groups = categories
@@ -72,9 +74,9 @@ function SidebarBrut({
 
   const choose = (id: string) => {
     onSelect(id);
-    // Ordinateur : le menu se replie pour laisser voir le plan et la fiche.
-    if (isDesktop) onMenuChange?.(false);
-    else {
+    // Le menu se replie pour laisser voir le plan et la fiche.
+    onMenuChange?.(false);
+    if (!isDesktop) {
       setListOpen(false);
       inputRef.current?.blur();
     }
@@ -126,7 +128,6 @@ function SidebarBrut({
     );
   };
 
-  const menu = isDesktop && onMenuChange;
   const replie = menu && !menuOuvert;
 
   const brand = (
@@ -153,7 +154,7 @@ function SidebarBrut({
     </header>
   );
 
-  // Ordinateur, menu replié : seuls le bouton menu et le logo restent, le plan a toute la place.
+  // Menu replié : seuls le bouton menu et le logo restent, le plan a toute la place.
   if (replie) {
     return (
       <aside ref={panelRef} className="sidebar is-collapsed" data-no-pan aria-label="Menu des espaces">
@@ -196,7 +197,8 @@ function SidebarBrut({
             <CloseIcon width={16} height={16} />
           </button>
         ) : (
-          !isDesktop && (
+          !isDesktop &&
+          !menu && (
             <button
               type="button"
               className="icon-button search-clear"

@@ -68,11 +68,12 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
 - **Fiche d'un espace** : nom, catégorie, description, informations pratiques,
   mention « Informations à confirmer » si besoin, bouton pour centrer et lien
   partageable (`…#<identifiant>`, par exemple `#materiautheque`).
-- **Menu (burger)** sur ordinateur : la recherche, les filtres et la liste des
-  espaces sont repliés derrière le bouton ☰ (en haut à gauche, avec le logo)
-  pour laisser toute la place au plan. Choisir un espace dans la liste referme
-  le menu et ouvre sa fiche ; une pastille sur le bouton signale une recherche
-  ou un filtre actif. Sur téléphone, l'en-tête compact reste inchangé.
+- **Menu (burger)**, sur ordinateur comme sur téléphone : la recherche, les
+  filtres et la liste des espaces sont repliés derrière le bouton ☰ (en haut à
+  gauche, avec le logo et « Concept Ora ») pour laisser toute la place au plan.
+  Choisir un espace dans la liste referme le menu et ouvre sa fiche ; une
+  pastille sur le bouton signale une recherche ou un filtre actif. Sur
+  téléphone, toucher une zone du plan referme aussi le menu.
 - **Recherche** sans tenir compte des accents ni des majuscules (nom,
   catégorie, description, infos), navigation au clavier (`/` ouvre le menu et
   place le curseur dans la recherche, `Échap` ferme la fiche puis le menu).
