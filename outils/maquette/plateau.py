@@ -400,13 +400,28 @@ sofa(*Pt(820, 634), *Pt(846, 650), back='s', col=TERRA, arms=False, modules=1, p
 lockers(*Pt(811, 657), *Pt(857, 674), 1.35, 3, 3, WOOD)
 
 # ====================================================================== NOYAU (simplifié)
+# Noyau fermé (escalier central, ascenseurs et palier d'entrée, serveur) : portes doubles
+# dessinées fermées, imposte au-dessus, et plafond posé sur les murs. L'intérieur reste décrit :
+# il apparaît quand on sélectionne un espace du noyau (le sol de l'espace est redessiné par-dessus).
 HC = H_PART
 W(858, 203, 863, 452, HC); W(858, 492, 863, 690, HC)
-T(856, 452, 865, 492); D(860, 452, 20, 0); D(860, 492, 20, 0)
+T(856, 452, 865, 492); D(860.5, 452, 20, 90); D(860.5, 492, 20, -90)
+W(858, 452, 863, 492, HC, z0=2.1)
 W(858, 203, 1078, 208, HC)
-W(1072, 208, 1078, 450, HC); T(1070, 450, 1080, 490); D(1075, 450, 20, 180); D(1075, 490, 20, 180)
+W(1072, 208, 1078, 450, HC); T(1070, 450, 1080, 490); D(1075, 450, 20, 90); D(1075, 490, 20, -90)
+W(1072, 450, 1078, 490, HC, z0=2.1)
 W(1072, 490, 1078, 690, HC)
 W(858, 686, 1078, 692, HC)
+def _faces(a, b):
+    # faces d'un mur fin telles que rendu.ts les dessine (moitié de l'épaisseur, autour de l'axe)
+    c, e = (a + b) / 2, max(0.05, (b - a) * 0.5) / 2
+    return c - e, c + e
+_px0, _px1 = _faces(X(858), X(863))[0], _faces(X(1072), X(1078))[1]
+_py0, _py1 = _faces(Y(203), Y(208))[0], _faces(Y(686), Y(692))[1]
+# Plafond : dessiné après tout ce qui est dessous (son épaisseur commence au sommet des murs).
+add((_px0, _py0, _px1, _py1, HC - 0.002, HC),
+    P([(_px0, _py0, HC), (_px1, _py0, HC), (_px1, _py1, HC), (_px0, _py1, HC)], 'hatch', INK, 0.8),
+    tag='plafond')
 Box(863, 213, 960, 330, 0, HC, '#e3ded8', 0.8, 'hatch')
 Box(1035, 210, 1072, 340, 0, HC, '#e3ded8', 0.8, 'hatch')
 W(965, 262, 1032, 266, HC); W(965, 266, 969, 335, HC); W(1028, 266, 1032, 335, HC); W(965, 331, 1028, 335, H_CUT)

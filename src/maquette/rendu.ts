@@ -860,6 +860,8 @@ interface Volume {
   /** Boîte écran, recalculée à chaque image. */
   e: number[];
   prof: number;
+  /** Plafond (noyau central) : jamais redessiné par-dessus l'espace mis en évidence, qu'il recouvrirait. */
+  plafond?: boolean;
 }
 
 export interface Preparee {
@@ -875,6 +877,7 @@ export function preparer(scene: Scene): Preparee {
     dessin: (pt: Peintre) => pt.groupes(o.p),
     e: [0, 0, 0, 0],
     prof: 0,
+    plafond: o.t === 'plafond',
   }));
   const murs: Volume[] = scene.murs.map((w) => ({
     b: [w.r[0], w.r[1], w.r[2], w.r[3], w.z0, w.h],
@@ -1562,7 +1565,7 @@ function dessinerSceneDans(
         cy = (el.b[1] + el.b[3]) / 2;
       return dansPolygone(cx, cy, zoneChoix.contour);
     };
-    for (const el of ordre) if (!el.mur && dedans(el)) el.dessin(pt);
+    for (const el of ordre) if (!el.mur && !el.plafond && dedans(el)) el.dessin(pt);
   }
   // Résultats de recherche ou de filtre : le reste du plan s'estompe, les espaces
   // retenus gardent leur dessin, avec une teinte franche et un contour épais à la couleur de leur catégorie.
@@ -1582,7 +1585,7 @@ function dessinerSceneDans(
       pt.remplir(z.couleur, 0.38);
     }
     for (const el of ordre)
-      if (!el.mur && retenues.some((z) => dansPolygone((el.b[0] + el.b[2]) / 2, (el.b[1] + el.b[3]) / 2, z.contour)))
+      if (!el.mur && !el.plafond && retenues.some((z) => dansPolygone((el.b[0] + el.b[2]) / 2, (el.b[1] + el.b[3]) / 2, z.contour)))
         el.dessin(pt);
     for (const z of retenues) {
       cheminZone(pt, z.contour);

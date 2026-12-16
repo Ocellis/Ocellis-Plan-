@@ -578,9 +578,19 @@ export default function PlanMaquette({
       e.px += avant[0] - apres[0];
       e.py += avant[1] - apres[1];
     };
+    // Plafonds (noyau central) : un clic sur le plafond vise l'espace juste en dessous,
+    // pas celui que l'on verrait au sol derrière lui.
+    const plafonds = scene.scene.objets.filter((o) => o.t === 'plafond').map((o) => o.b);
     const viser = (x: number, y: number): string | null => {
       const r = rappels.current;
-      const [X, Y] = solSous(x, y);
+      let [X, Y] = solSous(x, y);
+      for (const [x0, y0, x1, y1, , z1] of plafonds) {
+        const [hx, hy] = solSousEcran(camera(etat.current), x, y, z1);
+        if (hx >= x0 && hx <= x1 && hy >= y0 && hy <= y1) {
+          [X, Y] = [hx, hy];
+          break;
+        }
+      }
       const { ox, oy, kx, ky } = scene.scene.repere;
       const u = X * kx + ox,
         v = Y * ky + oy;
