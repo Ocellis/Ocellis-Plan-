@@ -147,14 +147,13 @@ lu à la fois par le dessin 2D et par la 3D.
 
 ## Plan dessiné
 
-- **Fichier** : `src/plan/PlanDessin.tsx`, organisé par calques (sol,
-  circulations, mobilier, escaliers et ascenseurs, murs, portes, repères
+- **Fichier** : `src/plan/PlanDessin.tsx`, organisé par calques (sol, teintes
+  des espaces, mobilier, escaliers et ascenseurs, murs, portes, repères
   d'accessibilité). Chaque bloc est commenté avec le nom de l'espace concerné.
-- **Escaliers et ascenseurs** : colorés automatiquement à partir des zones de
-  catégorie « circulations » (Évacuation) de `espaces.json` ; modifier leur
-  contour dans le mode édition met aussi à jour la couleur ardoise du dessin.
-  Les couloirs ne sont plus mis en évidence (l'espace « Circulations » a été
-  retiré).
+- **Teintes** : comme dans la 3D, chaque espace de `espaces.json` est teinté
+  d'une version claire de la couleur de sa catégorie (30 % de la couleur sur le
+  sol) ; les couloirs, qui ne sont pas des espaces, restent en blanc. Modifier
+  un contour dans le mode édition met aussi à jour la teinte du dessin.
 - **Couleurs et épaisseurs** : variables `--plan-*` dans `src/styles/theme.css`.
 - **Contrôle de l'alignement** : ouvrez l'application avec `?calque` pour
   superposer le plan d'origine en transparence au dessin.
@@ -167,7 +166,7 @@ lu à la fois par le dessin 2D et par la 3D.
 
 Les variables de design sont dans `src/styles/theme.css`. Couleurs : palette de
 la DA du lieu (variables `--da-*`) — lin et sable pour les fonds, bleu pétrole
-pour les actions, terracotta pour la sélection, ardoise pour les circulations,
+pour les actions, terracotta pour la sélection, ardoise pour l'évacuation,
 sauge, rose sable, brume et gris bleuté en accents. Aucun violet. Typographies
 de la charte Ocellis (Poppins pour les titres, Roboto pour le texte), tailles de texte, espacements, rayons, ombres et durées
 d'animation. Le logo (`src/assets/ocellis-logo.png`) est extrait tel quel de la

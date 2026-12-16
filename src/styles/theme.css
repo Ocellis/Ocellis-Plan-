@@ -51,8 +51,7 @@
   --plan-furniture: #fbf8f5; /* remplissage du mobilier */
   --plan-volume: #ddd6ce; /* volumes pleins (ex. Espace 07) */
   --plan-core: #e7e2dc; /* noyau technique non accessible */
-  --plan-circulation: #4b5557; /* circulations : ardoise */
-  --plan-on-circulation: rgba(240, 231, 224, 0.62); /* traits posés sur l'ardoise */
+  --plan-on-circulation: #3b3639; /* marches, ascenseurs et pictogrammes PMR */
   --plan-terrace: #e6d9cc;
   --plan-terrace-line: #d8c6b5;
   --plan-tree: #b9bea8;

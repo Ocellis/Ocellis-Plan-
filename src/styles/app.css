@@ -211,9 +211,11 @@ h3 {
   stroke-width: 0.6;
 }
 
-.d-circulation polygon {
-  fill: var(--plan-circulation);
-  stroke: var(--plan-circulation);
+/* Espaces : teinte claire de la couleur de leur catégorie (opaque, pour que les
+   espaces imbriqués ne se cumulent pas) ; les couloirs gardent le sol blanc. */
+.d-teintes polygon {
+  fill: color-mix(in srgb, var(--teinte) 30%, var(--plan-floor));
+  stroke: color-mix(in srgb, var(--teinte) 30%, var(--plan-floor));
   stroke-width: 0.6;
   stroke-linejoin: round;
 }

@@ -58,10 +58,8 @@ export function PlanView({
   children,
 }: PlanViewProps) {
   const selected = zones.find((z) => z.espace.id === selectedId) ?? null;
-  const circulations = useMemo(
-    () => zones.filter((z) => z.espace.categorie === 'circulations').map((z) => z.espace.contour),
-    [zones],
-  );
+  // Teinte de chaque espace (couleur de sa catégorie), les plus petits dessinés par-dessus.
+  const teintes = useMemo(() => zones.map((z) => ({ contour: z.espace.contour, couleur: colorOf(z) })), [zones, colorOf]);
   // Conserve la dernière zone sélectionnée pour que le voile s'estompe sans clignoter.
   const lastSelectedRef = useRef<ZoneGeom | null>(null);
   if (selected) lastSelectedRef.current = selected;
@@ -92,7 +90,7 @@ export function PlanView({
       <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
         {/* Dessin vectoriel du plan. */}
         <g className="plan-layer is-visible">
-          <PlanDessin largeur={plan.largeur} hauteur={plan.hauteur} circulations={circulations} />
+          <PlanDessin largeur={plan.largeur} hauteur={plan.hauteur} teintes={teintes} />
         </g>
         {/* ?calque : plan d'origine en transparence, chargé seulement dans ce cas. */}
         {calque && (

@@ -7,10 +7,11 @@
  * les cotes, trames, hachures et annotations techniques sont volontairement omises.
  *
  * Les couleurs viennent des variables CSS `--plan-*` (src/styles/theme.css).
- * Les circulations sont colorées à partir des zones de la catégorie
- * « circulations » de espaces.json : dessin et zones restent alignés.
+ * Chaque espace de espaces.json est teinté de la couleur de sa catégorie (comme
+ * la 3D) ; les couloirs, qui ne sont pas des espaces, restent en blanc. Dessin et
+ * zones restent alignés.
  */
-import { memo, type ReactNode } from 'react';
+import { memo, type CSSProperties, type ReactNode } from 'react';
 import type { Point } from '../types';
 import { CADRE_SPIX, FACADE_TERRASSE_SVG, MURS, NOYAU, PORTES } from './structure';
 
@@ -122,23 +123,23 @@ const Wc = ({ x, y, a = 0 }: { x: number; y: number; a?: number }) => (
 interface PlanDessinProps {
   largeur: number;
   hauteur: number;
-  /** Contours des zones de circulation (catégorie « circulations »). */
-  circulations: Point[][];
+  /** Contours des espaces et couleur de leur catégorie, du plus grand au plus petit. */
+  teintes: { contour: Point[]; couleur: string }[];
 }
 
 const pts = (points: Point[]) => points.map(([x, y]) => `${x},${y}`).join(' ');
 
-function PlanDessinBrut({ largeur, hauteur, circulations }: PlanDessinProps) {
+function PlanDessinBrut({ largeur, hauteur, teintes }: PlanDessinProps) {
   return (
     <g className="plan-dessin" aria-hidden="true">
       {/* Fond de l'étage (bureaux) et terrasse */}
       <rect className="d-floor" x={30} y={0} width={470} height={602} />
       <path className="d-terrace" d="M505 309H597Q612 309 612 324V603H505Z" />
 
-      {/* Circulations, colorées d'après les zones interactives */}
-      <g className="d-circulation">
-        {circulations.map((contour, i) => (
-          <polygon key={i} points={pts(contour)} />
+      {/* Espaces teintés de la couleur de leur catégorie ; les couloirs restent blancs */}
+      <g className="d-teintes">
+        {teintes.map(({ contour, couleur }, i) => (
+          <polygon key={i} points={pts(contour)} style={{ '--teinte': couleur } as CSSProperties} />
         ))}
       </g>
 
