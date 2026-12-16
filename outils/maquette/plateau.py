@@ -680,21 +680,83 @@ shell_chair(*Pt(1351, 596), 180, GREYM)
 shell_chair(*Pt(1351, 618), 180, GREYM, 'sit_cup', ST())
 shell_chair(*Pt(1351, 653), 180, GREYM, 'sit_talk', ST())
 shell_chair(*Pt(1351, 677), 180, GREYM)
-# jardinière documentée + arbre
+# jardinière documentée + arbre (sol planté : vert sauge sourd, pour que les bacs se lisent comme végétalisés)
+SOL_PLANTE = '#8f957b'
 gx0, gy0, gx1, gy1 = 1326, 758, 1420, 925
 s = BOX(X(gx0), Y(gy0), X(gx1), Y(gy1), 0, 0.45, '#e9e4da', FINE)
-s += P([(X(1337), Y(769), 0.452), (X(1409), Y(769), 0.452), (X(1409), Y(913), 0.452), (X(1337), Y(913), 0.452)], '#a28a7b', INK, 0.5)
+s += P([(X(1337), Y(769), 0.452), (X(1409), Y(769), 0.452), (X(1409), Y(913), 0.452), (X(1337), Y(913), 0.452)], SOL_PLANTE, INK, 0.5)
 rr2 = random.Random(5)
-for k in range(520):
+for k in range(900):
     x_ = X(1338) + rr2.random() * m(70); y_ = Y(770) + rr2.random() * m(142)
     a_ = rr2.uniform(3.4, 6.0); ll = rr2.uniform(3.5, 6.5)
     s += LEAF((x_, y_, 0.46), (0, 0), (ll * math.cos(a_), ll * math.sin(a_)), 1.4, rr2.choice([SAGE, SAGE_D, SAGE_L, SAGE, '#c3c6b4']), 0.28, det=1)
 shadow([Pt(gx0, gy0), Pt(gx1, gy0), Pt(gx1, gy1), Pt(gx0, gy1)], 0.08)
 add((X(gx0), Y(gy0), X(gx1), Y(gy1), 0, 0.46), s, tag='meuble')
 tree(X(1373), Y(850), 0.45, 1.85, 1.3, n=560)
+
+# --- végétation de la terrasse : bacs plantés le long du garde-corps, massifs dans la
+# jardinière, oliviers en pot dans les angles (pour qu'on la lise d'un coup d'œil comme une terrasse)
+FLEURS = [ROSE, TERRA, '#f1ede6', ROSE, '#e2c9a6']
+def touffe(top, rr, kind, size=1.0):
+    """Touffe plantée (graminée, feuillage ou graminée fleurie), groupée pour le tri."""
+    if kind == 'feuillage':
+        return G(top, leaf_fan(top, rr, 14, 0.3, 0.55, size, [SAGE, SAGE_D, SAGE_L, '#9da38a']))
+    lv = []
+    for k in range(16):
+        t = math.radians(rr.uniform(-172, -8))
+        Lf = rr.uniform(0.3, 0.75) * S * size
+        tip = (Lf * 0.8 * math.cos(t), Lf * math.sin(t) * 0.9 - 0.1 * S)
+        mid = (Lf * 0.3 * math.cos(t), -Lf * 0.55)
+        col = rr.choice([SAGE_D, SAGE, SAGE_D, '#9da38a'])
+        lv.append((tip[1], tip, BQ(top, mid, tip, col, 0.9) + BQ(top, mid, tip, INK, 0.3)))
+    lv.sort(key=lambda t: -t[0])
+    out = []
+    for t in lv: out += t[2]
+    if kind == 'fleurs':
+        col = rr.choice(FLEURS)
+        for t in lv[-7:]:
+            out += [['C', r(top[0]), r(top[1]), r(top[2]), 1.8, 1.8, col, INK, 0.3, {'dx': r(t[1][0]), 'dy': r(t[1][1])}]]
+    return G(top, out)
+
+def bac(a, b, c, d, seed, h=0.5):
+    """Bac planté le long du garde-corps : couvre-sol, graminées, feuillages et fleurs."""
+    x0, y0, x1, y1 = X(a), Y(b), X(c), Y(d)
+    rr = random.Random(seed)
+    s = BOX(x0, y0, x1, y1, 0, h, '#e9e4da', FINE)
+    s += P([(x0 + 0.04, y0 + 0.04, h + 0.002), (x1 - 0.04, y0 + 0.04, h + 0.002),
+            (x1 - 0.04, y1 - 0.04, h + 0.002), (x0 + 0.04, y1 - 0.04, h + 0.002)], SOL_PLANTE, INK, 0.4)
+    for k in range(int((x1 - x0) * (y1 - y0) * 200)):
+        x_ = rr.uniform(x0 + 0.05, x1 - 0.05); y_ = rr.uniform(y0 + 0.05, y1 - 0.05)
+        a_ = rr.uniform(3.4, 6.0); ll = rr.uniform(3.5, 6.5)
+        s += LEAF((x_, y_, h + 0.01), (0, 0), (ll * math.cos(a_), ll * math.sin(a_)), 1.4,
+                  rr.choice([SAGE, SAGE_D, SAGE_L, '#c3c6b4']), 0.28, det=1)
+    long_x = (x1 - x0) >= (y1 - y0)
+    n = max(2, round(max(x1 - x0, y1 - y0) / 0.36))
+    for i in range(n):
+        t = (i + 0.5) / n
+        px = (x0 + (x1 - x0) * t if long_x else (x0 + x1) / 2) + rr.uniform(-0.04, 0.04)
+        py = ((y0 + y1) / 2 if long_x else y0 + (y1 - y0) * t) + rr.uniform(-0.04, 0.04)
+        s += touffe((px, py, h), rr, rr.choice(['herbe', 'feuillage', 'fleurs', 'herbe']), rr.uniform(0.8, 1.05))
+    shadow([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 0.08)
+    return add((x0, y0, x1, y1, 0, h + 0.9), s, margin=int(0.75 * S), tag='plante')
+
+# bacs : garde-corps nord, puis est jusqu'à la jardinière
+bac(1345, 511, 1387, 529, 21); bac(1389, 511, 1429, 529, 22)
+for i, (b0, b1) in enumerate(((544, 586), (588, 630), (632, 674), (676, 718), (720, 760))):
+    bac(1437, b0, 1457, b1, 30 + i)
+# massifs dans la jardinière, autour de l'arbre
+rr3 = random.Random(9)
+for (gx, gy) in ((1347, 781), (1398, 783), (1352, 822), (1400, 824), (1346, 880), (1395, 880), (1355, 905), (1398, 906), (1374, 790)):
+    px, py = X(gx) + rr3.uniform(-0.05, 0.05), Y(gy) + rr3.uniform(-0.05, 0.05)
+    add((px - 0.15, py - 0.15, px + 0.15, py + 0.15, 0.46, 1.25),
+        touffe((px, py, 0.46), rr3, rr3.choice(['herbe', 'feuillage', 'fleurs']), rr3.uniform(0.85, 1.1)),
+        margin=int(0.7 * S), tag='plante')
+# pots
 plant(*Pt(1325, 530), 'olive', 0.26, 0.5, 0.95)
-plant(*Pt(1440, 560), 'grass', 0.24, 0.48, 1.0)
-plant(*Pt(1440, 700), 'leafy', 0.24, 0.48, 1.0)
+plant(*Pt(1441, 530), 'olive', 0.27, 0.55, 1.0)
+plant(*Pt(1441, 805), 'leafy', 0.25, 0.5, 1.15)
+plant(*Pt(1441, 905), 'grass', 0.24, 0.48, 1.0)
+plant(*Pt(1440, 857), 'leafy', 0.22, 0.45, 0.95)
 plant(*Pt(1325, 735), 'grass', 0.2, 0.45, 0.85)
 
 # ====================================================================== PERSONNES EN MOUVEMENT
