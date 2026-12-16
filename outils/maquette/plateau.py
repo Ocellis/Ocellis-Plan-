@@ -498,8 +498,9 @@ else:
     })
 
 # convivialité nord-est
-cabinet(*Pt(1192, 394), *Pt(1223, 415), 1.8, WOOD, 2)
-curved_bench(X(1218), Y(477), m(56), m(78), -90, 0, ROSE, n=9, pillows=[(-62, GREYL), (-40, '#f1ede6'), (-18, GREYL), (-6, BEIGE)])
+cabinet(*Pt(1192, 394), *Pt(1223, 415), 1.8, WOOD, 2)   # armoire « 1er secours »
+# Banquette courbe : elle commence au bord est de l'armoire, comme au plan (aucun module devant l'armoire)
+curved_bench(X(1218), Y(477), m(56), m(78), -80, 0, ROSE, n=8, pillows=[(-62, GREYL), (-40, '#f1ede6'), (-18, GREYL), (-6, BEIGE)])
 plant(*Pt(1284, 410), 'grass', 0.2, 0.5, 1.1, '#efe9df')
 table_round(*Pt(1203, 437), 0.21, h=0.45, top=ROSE_D)
 table_round(*Pt(1237, 447), 0.45, h=0.40, top=WOOD, items=[lambda z: mug(X(1232), Y(445), z), lambda z: notebook(X(1242), Y(452), 20, z, SAGE_D), lambda z: plant_small(X(1240), Y(440), z)])

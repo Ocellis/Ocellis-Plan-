@@ -548,14 +548,10 @@
     },
     {
       "id": "vestiaires",
-      "nom": "Vestiaires",
+      "nom": "1er secours",
       "categorie": "services",
-      "description": "Vestiaires.",
+      "description": "Premiers secours.",
       "infos": [],
-      "regles": [
-        "Nous déposons notre veste le matin au porte-manteau ou dans la penderie.",
-        "Nous ne laissons aucun objet personnel au poste en fin de journée."
-      ],
       "aConfirmer": false,
       "contour": [
         [431, 226],

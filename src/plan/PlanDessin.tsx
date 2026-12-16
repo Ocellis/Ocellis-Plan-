@@ -250,7 +250,7 @@ function PlanDessinBrut({ largeur, hauteur, circulations }: PlanDessinProps) {
         {/* Matériauthèque : étagère courbe autour de la salle vitrée */}
         <path className="d-furniture" d="M400 87H446Q449 87 449 91.5Q449 96 446 96H411.5V200Q413 220 431 225V240Q400 232 398 210V89Q398 87 400 87Z" />
 
-        {/* Espace 13 : table et six chaises — comptoir, vestiaires, banquette */}
+        {/* Espace 13 : table et six chaises — comptoir, 1er secours, banquette */}
         <M x={434} y={125} w={35} h={58} r={5} />
         {[136, 154, 171].map((y) => (
           <g key={y}>
