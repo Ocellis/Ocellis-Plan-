@@ -57,6 +57,8 @@ export default function App() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [activeCategories, setActiveCategories] = useState<Set<CategorieId>>(() => new Set());
+  // Ordinateur : le panneau de recherche est un menu, replié au départ pour laisser voir le plan.
+  const [menuOuvert, setMenuOuvert] = useState(false);
   // La maquette illustrée est la vue d'ouverture ; l'éditeur de zones s'ouvre sur le plan 2D.
   const [variant, setVariant] = useState<PlanVariant>(editionActivee ? 'dessin' : '3d');
 
@@ -149,10 +151,12 @@ export default function App() {
     const sidebar = editorOpen ? null : sidebarRef.current;
     const panel = editorOpen ? editorRef.current : selectedId ? detailsRef.current : null;
     if (isDesktop) {
+      // Menu replié : il ne reste que le bouton menu et le logo, en haut à gauche.
+      const replie = sidebar && !menuOuvert;
       return {
-        top: margin,
+        top: replie ? sidebar.offsetTop + sidebar.offsetHeight + margin / 2 : margin,
         bottom: margin,
-        left: sidebar ? sidebar.offsetLeft + sidebar.offsetWidth + margin : margin,
+        left: sidebar && !replie ? sidebar.offsetLeft + sidebar.offsetWidth + margin : margin,
         right: panel ? panel.offsetWidth + margin * 2 : margin,
       };
     }
@@ -163,7 +167,7 @@ export default function App() {
       left: 8,
       right: 8,
     };
-  }, [editorOpen, isDesktop, selectedId]);
+  }, [editorOpen, isDesktop, menuOuvert, selectedId]);
 
   const panZoom = usePanZoom(mapRef, { contentWidth: plan.largeur, contentHeight: plan.hauteur, getInsets });
   const { focusBox, reveal, fitAll, zoomBy, size, animateTo } = panZoom;
@@ -279,20 +283,25 @@ export default function App() {
       if (event.key === '+' || event.key === '=') zoomView(1.5);
       else if (event.key === '-' || event.key === '_') zoomView(1 / 1.5);
       else if (event.key === '0') resetView();
-      else if (event.key === 'Escape' && !editorOpen) select(null);
-      else if (event.key === '/' && !editorOpen) {
+      else if (event.key === 'Escape' && !editorOpen) {
+        if (selectedId || !menuOuvert) select(null);
+        else setMenuOuvert(false);
+      } else if (event.key === '/' && !editorOpen) {
         event.preventDefault();
-        sidebarRef.current?.querySelector('input')?.focus();
+        setMenuOuvert(true);
+        // Le champ de recherche n'existe qu'une fois le menu ouvert.
+        requestAnimationFrame(() => sidebarRef.current?.querySelector('input')?.focus());
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [editorOpen, resetView, select, zoomView]);
+  }, [editorOpen, menuOuvert, resetView, select, selectedId, zoomView]);
 
   const appClasses = ['app'];
   if (editorOpen) appClasses.push('is-editing');
   if (selected && !editorOpen) appClasses.push('has-details');
   if (is3d) appClasses.push('is-3d');
+  if (isDesktop && !editorOpen && !menuOuvert) appClasses.push('menu-replie');
 
   return (
     <div className={appClasses.join(' ')}>
@@ -383,6 +392,8 @@ export default function App() {
           onHover={setHoveredId}
           isDesktop={isDesktop}
           maquette={is3d}
+          menuOuvert={menuOuvert}
+          onMenuChange={setMenuOuvert}
         />
       )}
 

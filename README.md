@@ -68,8 +68,14 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
 - **Fiche d'un espace** : nom, catégorie, description, informations pratiques,
   mention « Informations à confirmer » si besoin, bouton pour centrer et lien
   partageable (`…#<identifiant>`, par exemple `#materiautheque`).
+- **Menu (burger)** sur ordinateur : la recherche, les filtres et la liste des
+  espaces sont repliés derrière le bouton ☰ (en haut à gauche, avec le logo)
+  pour laisser toute la place au plan. Choisir un espace dans la liste referme
+  le menu et ouvre sa fiche ; une pastille sur le bouton signale une recherche
+  ou un filtre actif. Sur téléphone, l'en-tête compact reste inchangé.
 - **Recherche** sans tenir compte des accents ni des majuscules (nom,
-  catégorie, description, infos), navigation au clavier (`/` pour y accéder).
+  catégorie, description, infos), navigation au clavier (`/` ouvre le menu et
+  place le curseur dans la recherche, `Échap` ferme la fiche puis le menu).
 - **Filtres** par catégorie : espaces de travail, salles de réunion, espaces
   collaboratifs, espaces de convivialité, espaces de service, circulations.
 
@@ -227,7 +233,7 @@ mobilier sont inchangés.
 
 Principaux espaces : NOVA (salle créativité, 5 places), ECHO (salle de réunion,
 4), HALO (salle visio, 3), OREE (salle silence, 5), OCELLE (salle de réunion
-client, 10), OSMOSE (salle projet, 8), O'1 et O'2 (OFAD, 1 et 2), trois îlots
+client, 6-10 personnes), OSMOSE (salle projet, 8), O'1 et O'2 (OFAD, 1 et 2), trois îlots
 de bench (Îlot 1, 2 et 3, 6 places chacun), Horizon (bureau vue sur rue, 2), deux
 Touchdown, Box A/B/C et Salle Quatro (box),
 Matériauthèque, **Lobby** (entrée, 10 places), **Bistro** (espace de vie,

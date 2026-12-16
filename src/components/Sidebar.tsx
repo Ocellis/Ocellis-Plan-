@@ -1,7 +1,7 @@
 import { memo, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
 import logoUrl from '../assets/ocellis-logo.png';
 import type { Categorie, CategorieId, Espace, PlanInfo } from '../types';
-import { CheckIcon, ChevronIcon, CloseIcon, ListIcon, SearchIcon } from './Icons';
+import { CheckIcon, ChevronIcon, CloseIcon, ListIcon, MenuIcon, SearchIcon } from './Icons';
 
 interface SidebarProps {
   panelRef: RefObject<HTMLElement | null>;
@@ -21,6 +21,9 @@ interface SidebarProps {
   isDesktop: boolean;
   /** Vue Maquette : glisser fait pivoter au lieu de déplacer. */
   maquette?: boolean;
+  /** Ordinateur : panneau ouvert (sinon replié en un bouton menu et le logo). */
+  menuOuvert?: boolean;
+  onMenuChange?: (ouvert: boolean) => void;
 }
 
 /** Intitulé court d'une catégorie, pour les pastilles du panneau (le nom complet reste en infobulle). */
@@ -48,6 +51,8 @@ function SidebarBrut({
   onHover,
   isDesktop,
   maquette = false,
+  menuOuvert = true,
+  onMenuChange,
 }: SidebarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -67,7 +72,9 @@ function SidebarBrut({
 
   const choose = (id: string) => {
     onSelect(id);
-    if (!isDesktop) {
+    // Ordinateur : le menu se replie pour laisser voir le plan et la fiche.
+    if (isDesktop) onMenuChange?.(false);
+    else {
       setListOpen(false);
       inputRef.current?.blur();
     }
@@ -119,14 +126,50 @@ function SidebarBrut({
     );
   };
 
-  return (
-    <aside ref={panelRef} className={`sidebar${showList ? ' is-list-open' : ''}`} data-no-pan aria-label="Recherche et filtres">
-      <header className="brand">
+  const menu = isDesktop && onMenuChange;
+  const replie = menu && !menuOuvert;
+
+  const brand = (
+    <header className="brand">
+      <div className="brand-row">
+        {menu && (
+          <button
+            type="button"
+            className="icon-button menu-toggle"
+            aria-label={replie ? 'Ouvrir le menu des espaces' : 'Fermer le menu des espaces'}
+            aria-expanded={!replie}
+            title={replie ? 'Rechercher et parcourir les espaces' : 'Fermer le menu'}
+            onClick={() => onMenuChange(!!replie)}
+          >
+            {replie ? <MenuIcon width={20} height={20} /> : <CloseIcon width={18} height={18} />}
+            {replie && filtering && <span className="menu-toggle-pastille" aria-hidden="true" />}
+          </button>
+        )}
         <h1 className="brand-logo">
           <img src={logoUrl} alt={plan.titre} />
         </h1>
-        {plan.sousTitre && <p className="brand-subtitle">{plan.sousTitre}</p>}
-      </header>
+      </div>
+      {plan.sousTitre && <p className="brand-subtitle">{plan.sousTitre}</p>}
+    </header>
+  );
+
+  // Ordinateur, menu replié : seuls le bouton menu et le logo restent, le plan a toute la place.
+  if (replie) {
+    return (
+      <aside ref={panelRef} className="sidebar is-collapsed" data-no-pan aria-label="Menu des espaces">
+        {brand}
+      </aside>
+    );
+  }
+
+  return (
+    <aside
+      ref={panelRef}
+      className={`sidebar${showList ? ' is-list-open' : ''}${menu ? ' is-menu-open' : ''}`}
+      data-no-pan
+      aria-label="Recherche et filtres"
+    >
+      {brand}
 
       <div className="search">
         <SearchIcon className="search-icon" />
