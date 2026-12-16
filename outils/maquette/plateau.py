@@ -227,13 +227,28 @@ wall_screen(X(805), Y(114), 0)
 wall_screen(X(704), Y(159.75) - 0.025, -90, 1.05, 1.5, 0.84, tag='ecran')   # NOVA : écran TV sur le mur de façade
 
 # --- Escalier nord + sas
+# Fermé comme le noyau : portes fermées, imposte au-dessus et plafond posé sur les murs
+# (l'intérieur apparaît quand on sélectionne l'escalier).
 W(916, 157, 965, 162)
-T(965, 156, 1015, 163); D(965, 160, 25, -90); D(1015, 160, 25, -90)
+T(965, 156, 1015, 163); D(965, 160, 25, 0); D(1015, 160, 25, 180)
+W(965, 157, 1015, 162, H_PART, z0=2.1)
 W(1015, 157, 1035, 162)
-T(1035, 156, 1068, 163); D(1068, 160, 33, -90)
+T(1035, 156, 1068, 163); D(1068, 160, 33, 180)
+W(1035, 157, 1068, 162, H_PART, z0=2.1)
 W(1068, 157, 1072, 162)
 W(1015, 68, 1019, 157)
 W(1072, 58, 1078, 164)
+def _faces(a, b):
+    # faces d'un mur fin telles que rendu.ts les dessine (moitié de l'épaisseur, autour de l'axe)
+    c, e = (a + b) / 2, max(0.05, (b - a) * 0.5) / 2
+    return c - e, c + e
+def plafond(x0, y0, x1, y1, h=H_PART):
+    # Plafond hachuré posé sur les murs : dessiné après tout ce qui est dessous (son épaisseur
+    # commence au sommet des murs) ; un clic dessus vise l'espace en dessous (PlanMaquette.tsx).
+    add((x0, y0, x1, y1, h - 0.002, h), P([(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], 'hatch', INK, 0.8),
+        tag='plafond')
+# de la cloison d'ÉCHO au mur de HALO, et de la façade nord au mur des portes
+plafond(_faces(X(908), X(916))[0], _faces(Y(58), Y(68))[1], _faces(X(1072), X(1078))[1], _faces(Y(157), Y(162))[1])
 
 # --- HALO (Visio) — mur végétal « Salle Canopée » (piste d'ambiance)
 W(1078, 160, 1087, 164)
@@ -414,16 +429,9 @@ W(1072, 208, 1078, 450, HC); T(1070, 450, 1080, 490); D(1075, 450, 20, 180); D(1
 W(1072, 450, 1078, 490, HC, z0=2.1)
 W(1072, 490, 1078, 690, HC)
 W(858, 686, 1078, 692, HC)
-def _faces(a, b):
-    # faces d'un mur fin telles que rendu.ts les dessine (moitié de l'épaisseur, autour de l'axe)
-    c, e = (a + b) / 2, max(0.05, (b - a) * 0.5) / 2
-    return c - e, c + e
 _px0, _px1 = _faces(X(858), X(863))[0], _faces(X(1072), X(1078))[1]
 _py0, _py1 = _faces(Y(203), Y(208))[0], _faces(Y(686), Y(692))[1]
-# Plafond : dessiné après tout ce qui est dessous (son épaisseur commence au sommet des murs).
-add((_px0, _py0, _px1, _py1, HC - 0.002, HC),
-    P([(_px0, _py0, HC), (_px1, _py0, HC), (_px1, _py1, HC), (_px0, _py1, HC)], 'hatch', INK, 0.8),
-    tag='plafond')
+plafond(_px0, _py0, _px1, _py1, HC)
 Box(863, 213, 960, 330, 0, HC, '#e3ded8', 0.8, 'hatch')
 Box(1035, 210, 1072, 340, 0, HC, '#e3ded8', 0.8, 'hatch')
 W(965, 262, 1032, 266, HC); W(965, 266, 969, 335, HC); W(1028, 266, 1032, 335, HC); W(965, 331, 1028, 335, H_CUT)
