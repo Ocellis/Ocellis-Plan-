@@ -12,7 +12,7 @@
     { "id": "reunion", "libelle": "Salles de réunion", "couleur": "#AE6542" },
     { "id": "collaboratif", "libelle": "Espaces collaboratifs", "couleur": "#708B72" },
     { "id": "convivialite", "libelle": "Espaces de convivialité", "couleur": "#CEAB97" },
-    { "id": "services", "libelle": "Services et sanitaires", "couleur": "#8D9795" },
+    { "id": "services", "libelle": "Espaces de service", "couleur": "#8D9795" },
     { "id": "circulations", "libelle": "Circulations", "couleur": "#4B5557" }
   ],
   "espaces": [
@@ -558,7 +558,7 @@
       ],
       "aConfirmer": false,
       "contour": [
-        [386, 336],
+        [421, 336],
         [497, 336],
         [497, 600],
         [373, 600],
@@ -566,7 +566,7 @@
         [372, 478],
         [350, 478],
         [350, 432],
-        [386, 432]
+        [421, 432]
       ]
     },
     {
@@ -606,7 +606,40 @@
         [412, 201],
         [497, 201],
         [497, 336],
+        [421, 336],
+        [420, 315],
+        [417.7, 306.3],
+        [411.2, 299.8],
+        [402.5, 297.5],
+        [393.8, 299.8],
+        [387.3, 306.3],
+        [385, 315],
+        [385, 336],
         [347, 336]
+      ]
+    },
+    {
+      "id": "office",
+      "nom": "Office",
+      "categorie": "services",
+      "description": "Bar et coin cuisine : point d'eau, micro-ondes et réfrigérateurs.",
+      "infos": [],
+      "aConfirmer": false,
+      "contour": [
+        [385, 315],
+        [387.3, 306.3],
+        [393.8, 299.8],
+        [402.5, 297.5],
+        [411.2, 299.8],
+        [417.7, 306.3],
+        [420, 315],
+        [421, 336],
+        [421, 432],
+        [351, 432],
+        [351, 404],
+        [386, 404],
+        [386, 336],
+        [385, 336]
       ]
     },
     {

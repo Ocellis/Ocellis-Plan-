@@ -268,7 +268,7 @@ function PlanDessinBrut({ largeur, hauteur, circulations }: PlanDessinProps) {
         <circle className="d-furniture" cx={457} cy={262} r={10} />
         <circle className="d-furniture" cx={452} cy={283} r={5.5} />
 
-        {/* Espace 14 : îlot, tabourets et linéaire équipé */}
+        {/* Office : îlot (bar), tabourets et linéaire équipé, entre le Lobby et le Bistro */}
         <path className="d-furniture" d="M385 342V315A17.5 17.5 0 0 1 420 315V342Z" />
         {[
           [393, 288],

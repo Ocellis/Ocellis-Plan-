@@ -27,8 +27,7 @@ interface SidebarProps {
 function libelleCourt(libelle: string) {
   const court = libelle
     .replace(/^(Espaces?|Salles?) (de|d')\s*/i, '')
-    .replace(/^Espaces?\s+/i, '')
-    .replace(/ et sanitaires$/i, '');
+    .replace(/^Espaces?\s+/i, '');
   return court.charAt(0).toUpperCase() + court.slice(1);
 }
 

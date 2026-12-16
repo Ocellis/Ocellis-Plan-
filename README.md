@@ -71,7 +71,7 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
 - **Recherche** sans tenir compte des accents ni des majuscules (nom,
   catégorie, description, infos), navigation au clavier (`/` pour y accéder).
 - **Filtres** par catégorie : espaces de travail, salles de réunion, espaces
-  collaboratifs, espaces de convivialité, services et sanitaires, circulations.
+  collaboratifs, espaces de convivialité, espaces de service, circulations.
 
 ## Maquette illustrée (vue d'ouverture)
 
@@ -225,8 +225,9 @@ Principaux espaces : NOVA (salle créativité, 5 places), ECHO (salle de réunio
 4), HALO (salle visio, 3), OREE (salle silence, 5), OCELLE (salle de réunion
 client, 10), OSMOSE (salle projet, 8), O'1 et O'2 (OFAD, 1 et 2), deux Bench
 (12 et 6), Bureau vue sur rue (2), deux Touchdown, Box A/B/C et Salle Quatro (box),
-Matériauthèque, **Lobby** (entrée, 10 places) et **Bistro** (espace de vie,
-28 places). Box A, B et C gardent ces noms pour les distinguer (le plan les
+Matériauthèque, **Lobby** (entrée, 10 places), **Bistro** (espace de vie,
+28 places) et **Office** (bar et coin cuisine, entre le Lobby et le Bistro).
+Box A, B et C gardent ces noms pour les distinguer (le plan les
 appelle « Box »).
 
 Écarts du plan lui-même : le tableau récapitulatif indique 8 places pour la
