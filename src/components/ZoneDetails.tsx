@@ -58,10 +58,6 @@ export function ZoneDetails({ panelRef, espace, categorie, onClose, onFocus }: Z
         </p>
       )}
 
-      {espace.concept && <p className="details-concept">{espace.concept}</p>}
-
-      {espace.description && <p className="details-description">{espace.description}</p>}
-
       {infos.length > 0 && (
         <ul className="details-chips" aria-label="Infos pratiques">
           {infos.map((info, i) => {
@@ -82,6 +78,8 @@ export function ZoneDetails({ panelRef, espace, categorie, onClose, onFocus }: Z
           })}
         </ul>
       )}
+
+      {espace.description && <p className="details-description">{espace.description}</p>}
 
       {regles.length > 0 && (
         <section className="details-section details-regles" aria-labelledby="details-regles-titre">

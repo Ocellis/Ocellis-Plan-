@@ -220,7 +220,7 @@ export function EditorPanel({ panelRef, store, editor, onSelect, onClose }: Edit
             </label>
 
             <label className="field">
-              <span>Concept</span>
+              <span>Concept (non affiché sur la fiche)</span>
               <input
                 value={zone.concept ?? ''}
                 onFocus={checkpoint}

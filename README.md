@@ -154,8 +154,7 @@ Les variables de design sont dans `src/styles/theme.css`. Couleurs : palette de
 la DA du lieu (variables `--da-*`) — lin et sable pour les fonds, bleu pétrole
 pour les actions, terracotta pour la sélection, ardoise pour les circulations,
 sauge, rose sable, brume et gris bleuté en accents. Aucun violet. Typographies
-de la charte Ocellis (Poppins pour les titres, Roboto pour le texte, EB Garamond
-pour l'exergue), tailles de texte, espacements, rayons, ombres et durées
+de la charte Ocellis (Poppins pour les titres, Roboto pour le texte), tailles de texte, espacements, rayons, ombres et durées
 d'animation. Le logo (`src/assets/ocellis-logo.png`) est extrait tel quel de la
 charte.
 
@@ -244,14 +243,18 @@ pièces portent 5 et 4 places ; les fiches suivent les étiquettes.
 
 Source : **« New Neuilly – Parcours visiteur – Argumentaire » (18/11/2026)**,
 document de travail à compléter. Pour NOVA, ECHO, HALO, OREE, OCELLE, O'1, O'2,
-OSMOSE, Bistro et les Îlots 1, 2 et 3, chaque fiche affiche :
+OSMOSE, Bistro et les Îlots 1, 2 et 3, chaque fiche affiche la **conception** par
+thème (champ `conception`) : technique (acoustique, éclairage), mobilier,
+matériaux, bas carbone, accessibilité, audiovisuel.
 
-- le **concept** (champ `concept` de `espaces.json`), sous le nom de l'espace ;
-- la **conception** par thème (champ `conception`) : technique (acoustique,
-  éclairage), mobilier, matériaux, bas carbone, accessibilité, audiovisuel.
+Sous le nom de l'espace, la fiche montre directement les pastilles (places,
+usage) puis la phrase de description. Le **concept** (champ `concept`, ex.
+« Activity based working et nouvelles façons de travailler ») n'est plus affiché
+sur les fiches ni pris en compte par la recherche ; il reste dans `espaces.json`
+pour mémoire.
 
-Ces champs se modifient dans `espaces.json` ou dans le mode édition, et sont
-pris en compte par la recherche (« acoustique », « réemploi »…).
+La conception se modifie dans `espaces.json` ou dans le mode édition, et est
+prise en compte par la recherche (« acoustique », « réemploi »…).
 
 ## Organisation du code
 

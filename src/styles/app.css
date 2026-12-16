@@ -1293,15 +1293,6 @@ kbd {
   color: var(--ink-2);
 }
 
-.details-concept {
-  margin: 0;
-  font-family: var(--font-accent);
-  font-size: 19px;
-  font-style: italic;
-  line-height: 1.3;
-  color: var(--ink-2);
-}
-
 .details-chips {
   display: flex;
   flex-wrap: wrap;

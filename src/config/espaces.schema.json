@@ -76,7 +76,7 @@
           },
           "concept": {
             "type": "string",
-            "description": "Concept d'aménagement en quelques mots, affiché sous le nom (ex. « Calme et concentration, cocon »)."
+            "description": "Concept d'aménagement en quelques mots (ex. « Calme et concentration, cocon »), conservé pour mémoire : il n'est plus affiché sur la fiche."
           },
           "regles": {
             "type": "array",
