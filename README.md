@@ -223,8 +223,9 @@ mobilier sont inchangés.
 
 Principaux espaces : NOVA (salle créativité, 5 places), ECHO (salle de réunion,
 4), HALO (salle visio, 3), OREE (salle silence, 5), OCELLE (salle de réunion
-client, 10), OSMOSE (salle projet, 8), O'1 et O'2 (OFAD, 1 et 2), deux Bench
-(12 et 6), Bureau vue sur rue (2), deux Touchdown, Box A/B/C et Salle Quatro (box),
+client, 10), OSMOSE (salle projet, 8), O'1 et O'2 (OFAD, 1 et 2), trois îlots
+de bench (Îlot 1, 2 et 3, 6 places chacun), Horizon (bureau vue sur rue, 2), deux
+Touchdown, Box A/B/C et Salle Quatro (box),
 Matériauthèque, **Lobby** (entrée, 10 places), **Bistro** (espace de vie,
 28 places) et **Office** (bar et coin cuisine, entre le Lobby et le Bistro).
 Box A, B et C gardent ces noms pour les distinguer (le plan les
@@ -238,7 +239,7 @@ pièces portent 5 et 4 places ; les fiches suivent les étiquettes.
 
 Source : **« New Neuilly – Parcours visiteur – Argumentaire » (18/11/2026)**,
 document de travail à compléter. Pour NOVA, ECHO, HALO, OREE, OCELLE, O'1, O'2,
-OSMOSE, Bistro et les deux Bench, chaque fiche affiche :
+OSMOSE, Bistro et les Îlots 1, 2 et 3, chaque fiche affiche :
 
 - le **concept** (champ `concept` de `espaces.json`), sous le nom de l'espace ;
 - la **conception** par thème (champ `conception`) : technique (acoustique,

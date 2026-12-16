@@ -19,7 +19,7 @@
     {
       "id": "espace-01",
       "nom": "NOVA",
-      "categorie": "collaboratif",
+      "categorie": "reunion",
       "description": "Salle de créativité.",
       "infos": [
         "5 places",
@@ -157,11 +157,11 @@
     },
     {
       "id": "espace-05",
-      "nom": "Bench",
+      "nom": "Îlot 1",
       "categorie": "travail",
-      "description": "Espace de travail ouvert.",
+      "description": "Bench, espace de travail ouvert.",
       "infos": [
-        "12 places",
+        "6 places",
         "Usage : travail"
       ],
       "concept": "Activity based working et nouvelles façons de travailler",
@@ -181,15 +181,75 @@
       "contour": [
         [32, 66],
         [134, 66],
+        [134, 161],
+        [32, 161]
+      ]
+    },
+    {
+      "id": "ilot-2",
+      "nom": "Îlot 2",
+      "categorie": "travail",
+      "description": "Bench, espace de travail ouvert.",
+      "infos": [
+        "6 places",
+        "Usage : travail"
+      ],
+      "concept": "Activity based working et nouvelles façons de travailler",
+      "conception": [
+        { "theme": "Technique", "texte": "Moquette et faux plafond" },
+        { "theme": "Mobilier", "texte": "Mobilier de réemploi et neuf ; plusieurs solutions présentées (box Mute…)" },
+        { "theme": "Bas carbone", "texte": "Moquette de réemploi de l'espace existant" },
+        { "theme": "Accessibilité", "texte": "Marquage au sol autour du noyau central" }
+      ],
+      "regles": [
+        "Nous varions postes et voisins selon l'activité.",
+        "Plus de 2 h d'absence : nous libérons le poste. Le soir, il est libre et propre.",
+        "Voix modérée. Visio et haut-parleur : cabine ou box.",
+        "Échanges informels et musique : au Bistro."
+      ],
+      "aConfirmer": false,
+      "contour": [
+        [32, 161],
+        [134, 161],
         [134, 244],
         [32, 244]
       ]
     },
     {
-      "id": "espace-06",
-      "nom": "Bureau vue sur rue",
+      "id": "espace-08",
+      "nom": "Îlot 3",
       "categorie": "travail",
-      "description": "Postes de travail.",
+      "description": "Bench, espace de travail ouvert.",
+      "infos": [
+        "6 places",
+        "Usage : travail"
+      ],
+      "concept": "Activity based working et nouvelles façons de travailler",
+      "conception": [
+        { "theme": "Technique", "texte": "Moquette et faux plafond" },
+        { "theme": "Mobilier", "texte": "Mobilier de réemploi et neuf ; plusieurs solutions présentées (box Mute…)" },
+        { "theme": "Bas carbone", "texte": "Moquette de réemploi de l'espace existant" },
+        { "theme": "Accessibilité", "texte": "Marquage au sol autour du noyau central" }
+      ],
+      "regles": [
+        "Nous varions postes et voisins selon l'activité.",
+        "Plus de 2 h d'absence : nous libérons le poste. Le soir, il est libre et propre.",
+        "Voix modérée. Visio et haut-parleur : cabine ou box.",
+        "Échanges informels et musique : au Bistro."
+      ],
+      "aConfirmer": false,
+      "contour": [
+        [32, 343],
+        [134, 343],
+        [134, 416],
+        [32, 416]
+      ]
+    },
+    {
+      "id": "espace-06",
+      "nom": "Horizon",
+      "categorie": "travail",
+      "description": "Bureau vue sur rue, postes de travail.",
       "infos": [
         "2 places",
         "Usage : travail"
@@ -223,36 +283,6 @@
         [129, 257],
         [129, 325],
         [86, 325]
-      ]
-    },
-    {
-      "id": "espace-08",
-      "nom": "Bench",
-      "categorie": "travail",
-      "description": "Espace de travail ouvert.",
-      "infos": [
-        "6 places",
-        "Usage : travail"
-      ],
-      "concept": "Activity based working et nouvelles façons de travailler",
-      "conception": [
-        { "theme": "Technique", "texte": "Moquette et faux plafond" },
-        { "theme": "Mobilier", "texte": "Mobilier de réemploi et neuf ; plusieurs solutions présentées (box Mute…)" },
-        { "theme": "Bas carbone", "texte": "Moquette de réemploi de l'espace existant" },
-        { "theme": "Accessibilité", "texte": "Marquage au sol autour du noyau central" }
-      ],
-      "regles": [
-        "Nous varions postes et voisins selon l'activité.",
-        "Plus de 2 h d'absence : nous libérons le poste. Le soir, il est libre et propre.",
-        "Voix modérée. Visio et haut-parleur : cabine ou box.",
-        "Échanges informels et musique : au Bistro."
-      ],
-      "aConfirmer": false,
-      "contour": [
-        [32, 343],
-        [134, 343],
-        [134, 416],
-        [32, 416]
       ]
     },
     {
