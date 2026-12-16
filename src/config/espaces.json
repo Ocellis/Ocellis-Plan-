@@ -257,7 +257,7 @@
     },
     {
       "id": "casiers-01",
-      "nom": "Casiers (12)",
+      "nom": "Casiers 1",
       "categorie": "services",
       "description": "Casiers.",
       "infos": [],
@@ -328,7 +328,7 @@
     },
     {
       "id": "casiers-02",
-      "nom": "Casiers (12)",
+      "nom": "Casiers 2",
       "categorie": "services",
       "description": "Casiers.",
       "infos": [],
@@ -342,7 +342,7 @@
     },
     {
       "id": "casiers-03",
-      "nom": "Casiers (12)",
+      "nom": "Casiers 3",
       "categorie": "services",
       "description": "Casiers.",
       "infos": [],
@@ -396,7 +396,7 @@
     },
     {
       "id": "casiers-04",
-      "nom": "Casiers (8)",
+      "nom": "Casiers 4",
       "categorie": "services",
       "description": "Casiers.",
       "infos": [],
