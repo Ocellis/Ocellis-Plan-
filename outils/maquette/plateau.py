@@ -161,7 +161,7 @@ W(604, 58, 1304, 68, H_BACK, 'ext', out=[0, -1])                         # nord 
 W(604, 68, 612, 716, H_BACK, 'ext', out=[-1, 0], glazed=True)            # ouest (rue), vitré
 W(604, 716, 640, 722, H_BACK, 'ext', out=[0, -1])
 W(634, 722, 640, 937, H_BACK, 'ext', out=[-1, 0], glazed=True)
-W(634, 937, 1304, 943, H_BACK, 'ext', out=[0, 1], glazed=True)           # sud
+W(634, 937, 1304, 943, H_BACK, 'ext', out=[0, 1])                         # sud (OSMOSE, sanitaires, Bistro) : mur plein
 W(1298, 68, 1304, 545, H_BACK, 'ext', out=[1, 0], glazed=True)           # est
 W(1298, 577, 1304, 732, H_BACK, 'ext', out=[1, 0], glazed=True)
 W(1298, 763, 1304, 937, H_BACK, 'ext', out=[1, 0], glazed=True)
