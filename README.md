@@ -79,7 +79,7 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
   place le curseur dans la recherche, `Échap` ferme la fiche puis le menu).
 - **Filtres** par catégorie, dans cet ordre : espaces de travail, espaces
   collaboratifs, espaces de convivialité, salles de réunion, évacuation
-  (escaliers, ascenseurs, circulations ; identifiant `circulations`), espaces de
+  (escaliers et ascenseurs ; identifiant `circulations`), espaces de
   service. Les boutons affichent le nom complet et le nombre d'espaces.
 
 ## Maquette illustrée (vue d'ouverture)
@@ -146,9 +146,11 @@ lu à la fois par le dessin 2D et par la 3D.
 - **Fichier** : `src/plan/PlanDessin.tsx`, organisé par calques (sol,
   circulations, mobilier, escaliers et ascenseurs, murs, portes, repères
   d'accessibilité). Chaque bloc est commenté avec le nom de l'espace concerné.
-- **Circulations** : colorées automatiquement à partir des zones de catégorie
-  « circulations » de `espaces.json` ; modifier leur contour dans le mode
-  édition met aussi à jour la couleur ardoise du dessin.
+- **Escaliers et ascenseurs** : colorés automatiquement à partir des zones de
+  catégorie « circulations » (Évacuation) de `espaces.json` ; modifier leur
+  contour dans le mode édition met aussi à jour la couleur ardoise du dessin.
+  Les couloirs ne sont plus mis en évidence (l'espace « Circulations » a été
+  retiré).
 - **Couleurs et épaisseurs** : variables `--plan-*` dans `src/styles/theme.css`.
 - **Contrôle de l'alignement** : ouvrez l'application avec `?calque` pour
   superposer le plan d'origine en transparence au dessin.
