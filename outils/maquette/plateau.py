@@ -170,7 +170,7 @@ W(1298, 763, 1304, 937, H_BACK, 'ext', out=[1, 0], glazed=True)
 T(1296, 545, 1306, 577); T(1296, 732, 1306, 763)
 D(1300, 545, 32, 90, 'glass')
 D(1300, 732, 31, 90, 'glass')
-column(*Pt(633, 300), 0.42, 2.0)
+# (le poteau des benchs, côté rue près de l'Îlot 1, a été retiré)
 column(*Pt(1276, 485), 0.42, 2.0)
 column(*Pt(1278, 718), 0.42, 2.0)
 
