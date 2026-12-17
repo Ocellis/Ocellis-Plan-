@@ -1,5 +1,14 @@
-import { IconeObjet } from '../jeu/IconesJeu';
-import { FitIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, RotateLeftIcon, RotateRightIcon } from './Icons';
+import { OBJETS_CACHES } from '../jeu/objets';
+import {
+  FitIcon,
+  MinusIcon,
+  PauseIcon,
+  PlayIcon,
+  PlusIcon,
+  RotateLeftIcon,
+  RotateRightIcon,
+  SearchIcon,
+} from './Icons';
 
 interface MapControlsProps {
   onZoomIn: () => void;
@@ -63,10 +72,10 @@ export function MapControls({
             type="button"
             className={`control-button control-jeu${jeu.actif ? ' is-active' : ''}`}
             aria-pressed={jeu.actif}
-            title={jeu.actif ? 'Quitter la chasse aux objets' : 'Jeu : trouve les 5 objets cachés dans les bureaux'}
+            title={jeu.actif ? 'Quitter la chasse aux objets' : `Jeu : trouve ${OBJETS_CACHES} dans les bureaux`}
             onClick={jeu.onToggle}
           >
-            <IconeObjet id="canard" width={22} height={22} />
+            <SearchIcon width={18} height={18} />
             <span>Jeu</span>
           </button>
         )}

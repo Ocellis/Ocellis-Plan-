@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { CheckIcon, CloseIcon } from '../components/Icons';
 import { IconeObjet } from './IconesJeu';
-import { OBJETS, TOTAL_OBJETS, type ObjetId } from './objets';
+import { OBJETS, OBJETS_CACHES, TOTAL_OBJETS, type ObjetId } from './objets';
 
 interface PanneauJeuProps {
   trouves: Set<ObjetId>;
@@ -32,7 +32,7 @@ export function PanneauJeu({ trouves, dernier, onFermer, onRejouer }: PanneauJeu
       <section className="jeu-panneau" data-no-pan aria-label="Chasse aux objets">
         <div className="jeu-entete">
           <p className="jeu-titre">
-            Trouve les {TOTAL_OBJETS} objets cachés
+            Trouve {OBJETS_CACHES}
             <span className="jeu-score" aria-live="polite">
               {nb}/{TOTAL_OBJETS}
             </span>
@@ -69,11 +69,11 @@ export function PanneauJeu({ trouves, dernier, onFermer, onRejouer }: PanneauJeu
         </ul>
         <p className="jeu-aide" aria-live="polite">
           {fini
-            ? `Les ${TOTAL_OBJETS} objets sont trouvés, bravo !`
+            ? `${TOTAL_OBJETS === 1 ? 'Objet trouvé' : 'Tout est trouvé'}, bravo !`
             : objetDernier
               ? `${objetDernier.trouve} (${objetDernier.lieu}) !`
               : nb === 0
-                ? 'Explorez le plan, zoomez dans les pièces et cliquez sur les objets.'
+                ? `${TOTAL_OBJETS === 1 ? 'Il se fond' : 'Ils se fondent'} dans le décor : explorez les pièces, zoomez et cliquez dessus.`
                 : 'Continuez à explorer les bureaux…'}
         </p>
       </section>
@@ -87,10 +87,8 @@ export function PanneauJeu({ trouves, dernier, onFermer, onRejouer }: PanneauJeu
               ))}
             </div>
             <h2 id="jeu-bravo-titre">Bravo !</h2>
-            <p>
-              Vous avez trouvé les {TOTAL_OBJETS} objets cachés et fait le tour des nouveaux bureaux. Bienvenue chez
-              Ocellis !
-            </p>
+            <p>Vous avez trouvé {OBJETS_CACHES} et fait le tour des nouveaux bureaux. Bienvenue chez Ocellis !</p>
+            {objetDernier && <p className="jeu-bravo-objet">{objetDernier.trouve}.</p>}
             <ul className="jeu-objets is-grand">
               {OBJETS.map((o) => (
                 <li key={o.id} className="jeu-case is-trouve" title={`${o.nom} (${o.lieu})`}>

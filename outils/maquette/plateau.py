@@ -326,7 +326,9 @@ shell_chair(*Pt(1186, 290), 0, SAGE, 'sit_talk', ST())
 shell_chair(*Pt(1246, 290), 180, SAGE, 'sit_relax', ST())
 shell_chair(*Pt(1186, 316), 0, SAGE)
 shell_chair(*Pt(1246, 316), 180, SAGE)
-sofa(*Pt(1197, 367), *Pt(1293, 390), back='s', col=ROSE, arms=False, pillows=3)
+# Jeu « objets cachés » : un cocker dort sur la banquette (src/jeu/objets.ts : même point)
+sofa(*Pt(1197, 367), *Pt(1293, 390), back='s', col=ROSE, arms=False, pillows=3,
+     items=[lambda z: cocker_dort(X(1197) + 1.0, Y(367) + 0.24, z, 180)])
 wall_screen(X(1216), Y(212), 90, 1.05, 1.2, 0.7)
 
 # ====================================================================== ESPACE DE TRAVAIL OUVERT (3 benchs x 6)
@@ -689,19 +691,7 @@ shell_chair(*Pt(1351, 596), 180, GREYM)
 shell_chair(*Pt(1351, 618), 180, GREYM, 'sit_cup', ST())
 shell_chair(*Pt(1351, 653), 180, GREYM, 'sit_talk', ST())
 shell_chair(*Pt(1351, 677), 180, GREYM)
-# jardinière documentée + arbre (sol planté : vert sauge sourd, pour que les bacs se lisent comme végétalisés)
 SOL_PLANTE = '#8f957b'
-gx0, gy0, gx1, gy1 = 1326, 758, 1420, 925
-s = BOX(X(gx0), Y(gy0), X(gx1), Y(gy1), 0, 0.45, '#e9e4da', FINE)
-s += P([(X(1337), Y(769), 0.452), (X(1409), Y(769), 0.452), (X(1409), Y(913), 0.452), (X(1337), Y(913), 0.452)], SOL_PLANTE, INK, 0.5)
-rr2 = random.Random(5)
-for k in range(900):
-    x_ = X(1338) + rr2.random() * m(70); y_ = Y(770) + rr2.random() * m(142)
-    a_ = rr2.uniform(3.4, 6.0); ll = rr2.uniform(3.5, 6.5)
-    s += LEAF((x_, y_, 0.46), (0, 0), (ll * math.cos(a_), ll * math.sin(a_)), 1.4, rr2.choice([SAGE, SAGE_D, SAGE_L, SAGE, '#c3c6b4']), 0.28, det=1)
-shadow([Pt(gx0, gy0), Pt(gx1, gy0), Pt(gx1, gy1), Pt(gx0, gy1)], 0.08)
-add((X(gx0), Y(gy0), X(gx1), Y(gy1), 0, 0.46), s, tag='meuble')
-tree(X(1373), Y(850), 0.45, 1.85, 1.3, n=560)
 
 # --- végétation de la terrasse : bacs plantés le long du garde-corps, massifs dans la
 # jardinière, oliviers en pot dans les angles (pour qu'on la lise d'un coup d'œil comme une terrasse)
@@ -753,13 +743,77 @@ def bac(a, b, c, d, seed, h=0.5):
 bac(1345, 511, 1387, 529, 21); bac(1389, 511, 1429, 529, 22)
 for i, (b0, b1) in enumerate(((544, 586), (588, 630), (632, 674), (676, 718), (720, 760))):
     bac(1437, b0, 1457, b1, 30 + i)
-# massifs dans la jardinière, autour de l'arbre
-rr3 = random.Random(9)
-for (gx, gy) in ((1347, 781), (1398, 783), (1352, 822), (1400, 824), (1346, 880), (1395, 880), (1355, 905), (1398, 906), (1374, 790)):
-    px, py = X(gx) + rr3.uniform(-0.05, 0.05), Y(gy) + rr3.uniform(-0.05, 0.05)
-    add((px - 0.15, py - 0.15, px + 0.15, py + 0.15, 0.46, 1.25),
-        touffe((px, py, 0.46), rr3, rr3.choice(['herbe', 'feuillage', 'fleurs']), rr3.uniform(0.85, 1.1)),
-        margin=int(0.7 * S), tag='plante')
+# mini potager à la place de la jardinière et de l'arbre : quatre carrés en bois autour d'une
+# allée de gravier (salades, tomates sur tuteurs, carottes, fraisiers et aromates), un arrosoir
+TERREAU = '#8a6a50'; GRAVIER = '#e6ddd0'
+VERTS_POTAGER = ['#9fb26f', '#b6c486', '#86a061', '#c7d19a']
+def carre_potager(x0, y0, x1, y1, h=0.42):
+    s = BOX(x0, y0, x1, y1, 0, h, WOOD2, FINE, top=WOOD)
+    s += P([(x0 + 0.05, y0 + 0.05, h + 0.002), (x1 - 0.05, y0 + 0.05, h + 0.002),
+            (x1 - 0.05, y1 - 0.05, h + 0.002), (x0 + 0.05, y1 - 0.05, h + 0.002)], TERREAU, INK, 0.4)
+    rr = random.Random(int(x0 * 7 + y0 * 13))
+    for k in range(int((x1 - x0) * (y1 - y0) * 60)):   # mottes de terre
+        x_ = rr.uniform(x0 + 0.08, x1 - 0.08); y_ = rr.uniform(y0 + 0.08, y1 - 0.08)
+        s += C((x_, y_, h + 0.004), 1.0, 0.6, shade(TERREAU, 0.85), None, 0)
+    shadow([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 0.08)
+    add((x0, y0, x1, y1, 0, h), s, tag='meuble')
+    return h
+
+def legume(x, y, z, kind, rr):
+    top = (x, y, z)
+    if kind == 'salade':
+        s = leaf_fan(top, rr, 11, 0.09, 0.16, 1.0, VERTS_POTAGER, spread=(-178, -2), up=0.04, sw=0.35)
+        s += [['C', r(x), r(y), r(z), 2.6, 1.8, '#d3dca6', INK, 0.3, {'dy': -2.2}]]
+        add((x - 0.12, y - 0.12, x + 0.12, y + 0.12, z, z + 0.18), G(top, s), margin=int(0.3 * S), tag='plante')
+    elif kind == 'tomate':
+        h = 1.05
+        s = L([top, (x, y, z + h)], INK, 2.0) + L([top, (x, y, z + h)], OAK_DARK, 1.1)
+        for k, zz in enumerate((0.35, 0.6, 0.85)):
+            a = (x, y, z + zz)
+            s += leaf_fan(a, rr, 7, 0.12, 0.22, 1.0, ['#6f8a55', '#86a061', '#5f7a4c'], spread=(-200, 20), up=0.02, sw=0.35)
+            for _ in range(2):
+                s += [['C', r(x), r(y), r(z + zz), 1.9, 1.9, rr.choice(['#c8553d', '#d9673f', '#b8452f']), INK, 0.3,
+                       {'dx': r(rr.uniform(-6, 6)), 'dy': r(rr.uniform(-3, 4))}]]
+        add((x - 0.15, y - 0.15, x + 0.15, y + 0.15, z, z + h), G((x, y, z + 0.5), s), margin=int(0.4 * S), tag='plante')
+    elif kind == 'carotte':
+        s = touffe(top, rr, 'herbe', 0.32)
+        s += [['C', r(x), r(y), r(z), 1.5, 1.0, '#e08a3c', INK, 0.3]]
+        add((x - 0.06, y - 0.06, x + 0.06, y + 0.06, z, z + 0.25), s, margin=int(0.2 * S), tag='plante')
+    elif kind == 'fraisier':
+        s = leaf_fan(top, rr, 8, 0.08, 0.13, 1.0, ['#6f8a55', '#86a061'], spread=(-178, -2), up=0.05, sw=0.35)
+        for _ in range(3):
+            s += [['C', r(x), r(y), r(z), 1.4, 1.6, '#c8453d', INK, 0.3, {'dx': r(rr.uniform(-5, 5)), 'dy': r(rr.uniform(-2, 1))}]]
+        add((x - 0.1, y - 0.1, x + 0.1, y + 0.1, z, z + 0.15), G(top, s), margin=int(0.3 * S), tag='plante')
+    else:   # aromatiques
+        add((x - 0.12, y - 0.12, x + 0.12, y + 0.12, z, z + 0.4), touffe(top, rr, 'feuillage', 0.6), margin=int(0.4 * S), tag='plante')
+
+PX0, PY0, PX1, PY1 = X(1326), Y(758), X(1420), Y(925)
+floor_poly([(PX0, PY0), (PX1, PY0), (PX1, PY1), (PX0, PY1)], GRAVIER, INK, 0.4, z=0.004)
+rrp = random.Random(17)
+for k in range(260):   # gravillons
+    FLOOR.extend(C((rrp.uniform(PX0 + 0.05, PX1 - 0.05), rrp.uniform(PY0 + 0.05, PY1 - 0.05), 0.006), 0.7, 0.45, '#cbbfae', None, 0))
+xa, xb = (PX0 + 0.08, PX0 + 1.2), (PX1 - 1.2, PX1 - 0.08)
+ya, yb = (PY0 + 0.08, PY0 + 2.15), (PY0 + 2.6, PY1 - 0.08)
+for (bx, by, kinds) in ((xa, ya, ['salade']), (xb, ya, ['tomate']), (xa, yb, ['carotte']), (xb, yb, ['fraisier', 'aromate'])):
+    hz = carre_potager(bx[0], by[0], bx[1], by[1])
+    rr = random.Random(int(bx[0] * 11 + by[0] * 3))
+    if kinds == ['tomate']:
+        pts = [(bx[0] + (bx[1] - bx[0]) * (i + 0.5) / 2, by[0] + (by[1] - by[0]) * (j + 0.5) / 3) for i in range(2) for j in range(3)]
+    elif kinds == ['carotte']:
+        pts = [(bx[0] + (bx[1] - bx[0]) * (i + 0.5) / 4, by[0] + 0.12 + (by[1] - by[0] - 0.24) * j / 11) for i in range(4) for j in range(12)]
+    else:
+        pts = [(bx[0] + (bx[1] - bx[0]) * (i + 0.5) / 3, by[0] + (by[1] - by[0]) * (j + 0.5) / 6) for i in range(3) for j in range(6)]
+    for n_, (px, py) in enumerate(pts):
+        kind = kinds[0] if len(kinds) == 1 else ('aromate' if n_ % 6 in (0, 5) else 'fraisier')
+        legume(px + rr.uniform(-0.03, 0.03), py + rr.uniform(-0.03, 0.03), hz, kind, rr)
+# arrosoir posé dans l'allée
+ax_, ay_ = PX0 + 1.38, PY0 + 2.38
+s = PR(circle_pts(ax_, ay_, 0.11, 16), 0, 0.24, PETROLE_M, FINE, smooth=True)
+s += L([(ax_ + 0.09, ay_ - 0.03, 0.08), (ax_ + 0.3, ay_ - 0.1, 0.3)], INK, 1.6) + L([(ax_ + 0.09, ay_ - 0.03, 0.08), (ax_ + 0.3, ay_ - 0.1, 0.3)], PETROLE_M, 0.8)
+s += L([(ax_ - 0.1, ay_, 0.2), (ax_ - 0.06, ay_, 0.34), (ax_ + 0.06, ay_, 0.34), (ax_ + 0.1, ay_, 0.2)], INK, 1.0)
+shadow(circle_pts(ax_, ay_, 0.12, 12), 0.08)
+add((ax_ - 0.12, ay_ - 0.12, ax_ + 0.32, ay_ + 0.12, 0, 0.34), s, tag='meuble')
+
 # pots
 plant(*Pt(1325, 530), 'olive', 0.26, 0.5, 0.95)
 plant(*Pt(1441, 530), 'olive', 0.27, 0.55, 1.0)

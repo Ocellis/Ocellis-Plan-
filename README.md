@@ -85,30 +85,33 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
   l'espace sélectionné s'ouvre d'elle-même. Pendant une recherche, les
   résultats s'affichent à plat. (Les anciens boutons de filtre, qui faisaient
   doublon, ont été retirés.)
-- **Chasse aux objets** : bouton **Jeu** pour chercher les 5 objets cachés dans
-  les bureaux (voir plus bas).
+- **Chasse aux objets cachés** : bouton **Jeu** pour chercher les objets cachés
+  dans les bureaux (voir plus bas).
 
-## Chasse aux objets (« Trouve les 5 objets cachés »)
+## Chasse aux objets cachés
 
-Un petit jeu pour faire découvrir les nouveaux bureaux aux équipes : cinq
-objets dessinés (une tasse de café, une plante, un parapluie, une clé et un
-canard en plastique) sont cachés dans les pièces, en 3D comme sur le plan.
+Un petit jeu pour faire découvrir les nouveaux bureaux aux équipes. Les objets
+cachés font partie du dessin, sur le lien habituel du plan, en 3D comme sur le
+plan : ils sont dessinés au même trait que le mobilier et se fondent dans le
+décor. Pour l'instant, un seul objet : **un cocker endormi sur la banquette de
+la salle Ocelle**. En 3D, le mur sud d'Ocelle le cache : il faut pivoter la vue
+pour le voir.
 
-- Le bouton **Jeu** (canard, à côté de « 3D / Plan ») lance ou quitte la
-  partie. Les objets n'apparaissent que pendant une partie.
-- Un compteur (`n/5`) s'affiche en haut du plan : chaque objet cliqué se coche
-  et le lieu où il était caché est indiqué. Quand les cinq sont trouvés, un
-  message de félicitations s'affiche (boutons **Terminer** et **Rejouer**,
-  `Échap` pour fermer).
-- La partie est gardée dans le navigateur (`localStorage`, clé `ocellis.jeu`) :
-  on peut fermer la page et reprendre plus tard.
-- **Lien à partager** : ajouter `?jeu` à l'adresse
-  (`https://ocellis.github.io/Ocellis-Plan-/?jeu`) ouvre le site avec la partie
-  déjà lancée ; une partie déjà terminée repart alors de zéro.
-- **Déplacer un objet** : modifier `u`, `v` (repère du plan, 624 × 625, comme
-  les contours) et `z` (hauteur en mètres dans la 3D : 0 au sol, 0,75 sur un
-  bureau) dans `src/jeu/objets.ts`. Le dessin des objets est dans
-  `src/jeu/IconesJeu.tsx`.
+- Le bouton **Jeu** (loupe, à côté de « 3D / Plan ») lance ou quitte la partie.
+- Un compteur s'affiche en haut du plan : un clic sur l'objet le coche (une
+  pastille verte apparaît dessus). Quand tout est trouvé, un message de
+  félicitations s'affiche (boutons **Terminer** et **Rejouer**, `Échap` pour
+  fermer).
+- La partie est gardée dans le navigateur (`localStorage`, clé `ocellis.jeu`).
+- `?jeu` à la fin de l'adresse (`https://ocellis.github.io/Ocellis-Plan-/?jeu`)
+  ouvre le site avec la partie déjà lancée.
+- **Le dessin du cocker** est dans `src/jeu/cocker.json` (chemins SVG) : il sert
+  au plan (`CockerDort` dans `src/plan/PlanDessin.tsx`), à la 3D (`cocker_dort`
+  dans `outils/maquette/meubles.py`, posé dans `plateau.py`) et au compteur.
+- **Ajouter ou déplacer un objet** : le dessiner dans la 3D et sur le plan, puis
+  régler sa zone cliquable dans `src/jeu/objets.ts` (`plan` : centre et rayon
+  dans le repère du plan ; `maquette` : centre, hauteur et taille en mètres,
+  `face` pour ne le rendre cliquable que du côté où on le voit).
 
 ## Maquette illustrée (vue d'ouverture)
 
@@ -312,7 +315,7 @@ src/
   components/Sidebar.tsx     Recherche et liste des espaces par catégorie
   components/ZoneDetails.tsx Fiche de l'espace sélectionné
   components/editor/         Mode édition des contours
-  jeu/                       Chasse aux objets (objets cachés, compteur, félicitations)
+  jeu/                       Chasse aux objets cachés (dessin du cocker, compteur, félicitations)
   hooks/usePanZoom.ts        Zoom, déplacement, pincement, animations
   hooks/usePlanEditor.ts     Logique d'édition des polygones
   hooks/useEditableConfig.ts Brouillon local, annuler / rétablir

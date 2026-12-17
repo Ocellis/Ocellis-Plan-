@@ -250,6 +250,52 @@ h3 {
   stroke-width: var(--plan-line-width);
 }
 
+.d-gravier {
+  fill: #e6ddd0;
+  stroke: var(--plan-line);
+  stroke-width: var(--plan-line-width);
+}
+
+.d-potager-bois {
+  fill: #d3b9a0;
+  stroke: var(--plan-line);
+  stroke-width: var(--plan-line-width);
+}
+
+.d-potager-terre {
+  fill: #9a7a5f;
+  stroke: var(--plan-line);
+  stroke-width: 0.3;
+}
+
+.d-potager-plant {
+  fill: #9fb26f;
+  stroke: var(--plan-line);
+  stroke-width: 0.3;
+}
+
+.d-potager-plant.is-salade {
+  fill: #b6c486;
+}
+
+.d-potager-plant.is-tomate {
+  fill: #7d9a5c;
+  fill-opacity: 0.9;
+}
+
+.d-potager-rang {
+  stroke: #86a061;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.6 1.4;
+}
+
+.d-potager-fruit {
+  fill: #c8553d;
+  stroke: var(--plan-line);
+  stroke-width: 0.2;
+}
+
 .d-tree circle {
   fill: var(--plan-tree);
   stroke: var(--plan-line);
@@ -2730,34 +2776,44 @@ kbd {
   color: var(--ink-2);
 }
 
-/* Les objets sur la maquette 3D (calque des étiquettes) */
+/* Les objets sont dessinés dans la maquette et le plan, au même trait que le mobilier :
+   pendant une partie, seule une zone cliquable invisible est posée dessus. */
 .plan3d-etiquettes > .jeu-objet {
-  width: clamp(16px, calc(var(--echelle, 30) * 0.5px), 44px);
-  height: clamp(16px, calc(var(--echelle, 30) * 0.5px), 44px);
+  display: grid;
+  place-items: center;
+  width: max(18px, calc(var(--echelle, 30) * var(--l, 0.6) * 1px));
+  height: max(14px, calc(var(--echelle, 30) * var(--h, 0.45) * 1px));
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
   pointer-events: auto;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
-}
-
-.jeu-objet > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: transform var(--dur-fast) ease;
-}
-
-.jeu-objet:hover > svg {
-  transform: scale(1.18) rotate(-6deg);
+  opacity: 1;
 }
 
 .plan3d-etiquettes > .jeu-objet.is-trouve {
   pointer-events: none;
-  opacity: 0.5;
 }
 
-/* Les objets sur le plan 2D */
+.jeu-objet:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.jeu-objet .jeu-trouve-marque {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--da-sauge);
+  color: #fff;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    var(--shadow-2);
+  animation: jeu-pop 0.5s var(--ease);
+}
+
 .jeu-objet-plan {
   cursor: pointer;
   outline: none;
@@ -2768,18 +2824,6 @@ kbd {
   stroke: none;
 }
 
-.jeu-objet-plan > svg {
-  overflow: visible;
-  transition: transform var(--dur-fast) ease;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.jeu-objet-plan:hover > svg,
-.jeu-objet-plan:focus-visible > svg {
-  transform: scale(1.2) rotate(-6deg);
-}
-
 .jeu-objet-plan:focus-visible .jeu-objet-cible {
   stroke: var(--brand);
   stroke-width: 0.8;
@@ -2787,7 +2831,16 @@ kbd {
 
 .jeu-objet-plan.is-trouve {
   cursor: default;
-  opacity: 0.45;
+}
+
+.jeu-trouve-marque > circle {
+  fill: var(--da-sauge);
+  stroke: var(--plan-floor);
+  stroke-width: 0.8;
+}
+
+.jeu-trouve-marque > svg {
+  color: #fff;
 }
 
 /* Le message de fin */
@@ -2824,6 +2877,14 @@ kbd {
 .jeu-bravo p {
   margin: 0 0 var(--sp-4);
   color: var(--ink-2);
+}
+
+.jeu-bravo .jeu-bravo-objet {
+  margin-top: calc(-1 * var(--sp-2));
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--ink);
 }
 
 .jeu-objets.is-grand {

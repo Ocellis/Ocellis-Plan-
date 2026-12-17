@@ -12,7 +12,7 @@ import { toSvgPoints } from '../lib/geometry';
 import type { PlanInfo } from '../types';
 import type { ZoneGeom } from '../lib/zones';
 import { PlanDessin } from '../plan/PlanDessin';
-import { IconeObjet } from '../jeu/IconesJeu';
+import { CheckIcon } from './Icons';
 import { OBJETS, type JeuVue } from '../jeu/objets';
 
 interface PlanViewProps {
@@ -35,9 +35,6 @@ interface PlanViewProps {
   /** Partie de chasse aux objets en cours : objets posés sur le plan. */
   jeu?: JeuVue | null;
 }
-
-/** Taille d'un objet du jeu, en unités du plan (il grandit avec le zoom). */
-const TAILLE_OBJET = 11;
 
 /** `?calque` superpose le plan d'origine au dessin pour contrôler l'alignement. */
 const calque = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('calque');
@@ -166,12 +163,11 @@ export function PlanView({
           </g>
         )}
 
-        {/* Chasse aux objets : petits objets cliquables, au-dessus des zones */}
+        {/* Chasse aux objets : zones cliquables sur les objets cachés, au-dessus des zones */}
         {jeu && !editing && (
           <g className="jeu-objets-plan">
             {OBJETS.map((o) => {
               const ok = jeu.trouves.has(o.id);
-              const t = TAILLE_OBJET;
               return (
                 <g
                   key={o.id}
@@ -192,8 +188,14 @@ export function PlanView({
                     }
                   }}
                 >
-                  <circle className="jeu-objet-cible" cx={o.u} cy={o.v} r={t * 0.62} />
-                  <IconeObjet id={o.id} x={o.u - t / 2} y={o.v - t / 2} width={t} height={t} />
+                  {/* Zone cliquable invisible : l'objet lui-même est dessiné dans le plan. */}
+                  <circle className="jeu-objet-cible" cx={o.plan.u} cy={o.plan.v} r={o.plan.r} />
+                  {ok && (
+                    <g className="jeu-trouve-marque" transform={`translate(${o.plan.u + o.plan.r * 0.7} ${o.plan.v - o.plan.r * 0.7})`}>
+                      <circle r={3.2} />
+                      <CheckIcon x={-2.2} y={-2.2} width={4.4} height={4.4} />
+                    </g>
+                  )}
                 </g>
               );
             })}

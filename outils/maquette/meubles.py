@@ -258,7 +258,7 @@ def table_shape(P2, h=0.74, top=WHITE, legs=(), items=(), leg=CHAR, ped=None):
     return add(bb2(P2, 0, h + 0.3), parts, tag='table')
 
 # ---------------------------------------------------------------- assises longues
-def sofa(x0, y0, x1, y1, back='n', col=ROSE, arms=True, seat_h=0.42, back_h=0.8, persons=(), pillows=0, pcol=None, modules=None):
+def sofa(x0, y0, x1, y1, back='n', col=ROSE, arms=True, seat_h=0.42, back_h=0.8, persons=(), pillows=0, pcol=None, modules=None, items=()):
     if x0 > x1: x0, x1 = x1, x0
     if y0 > y1: y0, y1 = y1, y0
     parts = []
@@ -306,6 +306,8 @@ def sofa(x0, y0, x1, y1, back='n', col=ROSE, arms=True, seat_h=0.42, back_h=0.8,
         else:
             py = y0 + Ln * t; px = (x0 + bt + 0.22) if back == 'w' else (x1 - bt - 0.22)
         parts += G((px, py, seat_h), person_prims(px, py, face, pose, seat_h, lean=0.06), 0.1)
+    for f in items:   # objets posés sur l'assise (ex. le cocker du jeu)
+        parts += f(seat_h)
     shadow([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], op=0.08, grow=0.02)
     return add((x0, y0, x1, y1, 0, 1.3 if persons else back_h), parts, tag='siege')
 
@@ -541,3 +543,57 @@ def door_arc(hx, hy, w, a0, a1):
 def column(x, y, s_=0.4, h=2.0):
     return add((x - s_ / 2, y - s_ / 2, x + s_ / 2, y + s_ / 2, 0, h),
                BOX(x - s_ / 2, y - s_ / 2, x + s_ / 2, y + s_ / 2, 0, h, WALL_S, 0.9, top='#2b2724'), tag='poteau')
+
+
+# ---------------------------------------------------------------- jeu : objets cachés
+import json as _json, os as _os, re as _re
+
+def chemin_svg(d, pas=6):
+    """Chemin SVG absolu (M, C, Q, Z) → liste de sous-chemins [(x, y)…], courbes échantillonnées."""
+    jetons = _re.findall(r'[MCQZ]|-?\d*\.?\d+', d)
+    out, cur, k, cmd = [], [], 0, None
+    def num():
+        nonlocal k
+        k += 1
+        return float(jetons[k - 1])
+    while k < len(jetons):
+        if jetons[k] in 'MCQZ':
+            cmd = jetons[k]; k += 1
+        if cmd == 'M':
+            if cur: out.append(cur)
+            cur = [(num(), num())]
+        elif cmd == 'C':
+            p0 = cur[-1]; p1 = (num(), num()); p2 = (num(), num()); p3 = (num(), num())
+            for t in [(j + 1) / pas for j in range(pas)]:
+                a = (1 - t) ** 3; b = 3 * (1 - t) ** 2 * t; c = 3 * (1 - t) * t * t; e = t ** 3
+                cur.append((a * p0[0] + b * p1[0] + c * p2[0] + e * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + e * p3[1]))
+        elif cmd == 'Q':
+            p0 = cur[-1]; p1 = (num(), num()); p2 = (num(), num())
+            for t in [(j + 1) / pas for j in range(pas)]:
+                a = (1 - t) ** 2; b = 2 * (1 - t) * t; c = t * t
+                cur.append((a * p0[0] + b * p1[0] + c * p2[0], a * p0[1] + b * p1[1] + c * p2[1]))
+        elif cmd == 'Z':
+            cmd = None
+    if cur: out.append(cur)
+    return out
+
+_COCKER = _json.load(open(_os.path.join(_os.path.dirname(__file__), '..', '..', 'src', 'jeu', 'cocker.json'), encoding='utf-8'))
+
+def cocker_dort(x, y, z, ang=0, taille=0.019):
+    """Cocker endormi, roulé en boule (≈ 0,55 × 0,4 m), dessiné d'après src/jeu/cocker.json :
+    objet caché du jeu. Volumes bas (corps, tête, patte) coiffés du dessin à plat ;
+    tête vers `ang` degrés, `taille` : mètres par unité du dessin."""
+    cx, cy = _COCKER['centre']
+    prims = []
+    for part in _COCKER['parties']:
+        sw = part['trait'] * 1.1
+        for sp in chemin_svg(part['d']):
+            P2 = rot([((px - cx) * taille, (py - cy) * taille) for px, py in sp], x, y, ang)
+            zz = part['z']
+            if part['fond'] is None:
+                prims += L([(px, py, z + zz) for px, py in P2], INK, sw)
+            elif isinstance(zz, list):
+                prims += PR(P2, z + zz[0], z + zz[1], part['fond'], sw, smooth=True)
+            else:
+                prims += P([(px, py, z + zz) for px, py in P2], part['fond'], INK, sw)
+    return G((x, y, z + 0.1), prims)

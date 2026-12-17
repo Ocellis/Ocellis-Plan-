@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import type { Insets } from '../hooks/usePanZoom';
 import { Bulle } from '../components/Bulle';
-import { IconeObjet } from '../jeu/IconesJeu';
+import { CheckIcon } from '../components/Icons';
 import { OBJETS, type JeuVue } from '../jeu/objets';
 import type { PositionDefilement } from '../components/BarresDefilement';
 import { labelPoint, pointInPolygon } from '../lib/geometry';
@@ -367,7 +367,8 @@ export default function PlanMaquette({
           // La bulle part vers la droite, ou vers la gauche près du bord droit (fiche ouverte).
           el.classList.toggle('is-gauche', sx > w - (rappels.current.getInsets().right + 260));
           el.style.transform = `translate(${sx}px, ${sy}px)`;
-        } else el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -100%)`;
+        } else
+          el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, ${el.dataset.centre === undefined ? -100 : -50}%)`;
       });
     };
 
@@ -938,19 +939,29 @@ export default function PlanMaquette({
               OBJETS.map((o) => {
                 const { ox, oy, kx, ky } = scene.scene.repere;
                 const ok = jeu.trouves.has(o.id);
+                const { u, v, z, l, h, face } = o.maquette;
                 return (
+                  // Zone cliquable invisible posée sur l'objet, dessiné dans la maquette.
                   <button
                     key={o.id}
                     type="button"
                     className={`jeu-objet${ok ? ' is-trouve' : ''}`}
-                    data-x={(o.u - ox) / kx}
-                    data-y={(o.v - oy) / ky}
-                    data-z={o.z}
+                    data-x={(u - ox) / kx}
+                    data-y={(v - oy) / ky}
+                    data-z={z}
+                    data-centre=""
+                    data-nx={face?.[0]}
+                    data-ny={face?.[1]}
+                    style={{ '--l': l, '--h': h } as React.CSSProperties}
                     aria-label={ok ? `${o.nom} (déjà trouvé)` : 'Objet caché'}
                     disabled={ok}
                     onClick={() => jeu.onTrouve(o.id)}
                   >
-                    <IconeObjet id={o.id} />
+                    {ok && (
+                      <span className="jeu-trouve-marque">
+                        <CheckIcon width={12} height={12} />
+                      </span>
+                    )}
                   </button>
                 );
               })}

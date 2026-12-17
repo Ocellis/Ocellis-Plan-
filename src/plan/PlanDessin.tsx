@@ -13,6 +13,7 @@
  */
 import { memo, type CSSProperties, type ReactNode } from 'react';
 import type { Point } from '../types';
+import cocker from '../jeu/cocker.json';
 import { CADRE_SPIX, FACADE_TERRASSE_SVG, MURS, NOYAU, PORTES } from './structure';
 
 // --- Primitives ----------------------------------------------------------------
@@ -42,6 +43,78 @@ function Porte({ h, ferme, ouvert }: { h: Point; ferme: Point; ouvert: Point }) 
 const M = ({ x, y, w, h, r = 1, className = 'd-furniture' }: { x: number; y: number; w: number; h: number; r?: number; className?: string }) => (
   <rect className={className} x={x} y={y} width={w} height={h} rx={r} />
 );
+
+/**
+ * Cocker endormi, roulé en boule, vu de dessus : objet caché du jeu (src/jeu). Même dessin
+ * que dans la 3D et le compteur (src/jeu/cocker.json) ; `a` : orientation de la tête en
+ * degrés (0 = vers la droite), `t` : unités du plan par unité du dessin.
+ */
+export function CockerDort({ x, y, a = 0, t = 0.45 }: { x: number; y: number; a?: number; t?: number }) {
+  const [cx, cy] = cocker.centre;
+  return (
+    <g
+      className="d-chien"
+      transform={`translate(${x} ${y}) rotate(${a}) scale(${t}) translate(${-cx} ${-cy})`}
+      stroke={cocker.encre}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      {cocker.parties.map((p) => (
+        <path key={p.nom} d={p.d} fill={p.fond ?? 'none'} strokeWidth={p.trait} />
+      ))}
+    </g>
+  );
+}
+
+/** Mini potager de la terrasse vu de dessus : salades, tomates, carottes, fraisiers et aromates. */
+function Potager() {
+  const carres = [
+    { x: 530, y: 479, w: 23, h: 52, sorte: 'salade' },
+    { x: 563, y: 479, w: 23, h: 52, sorte: 'tomate' },
+    { x: 530, y: 541, w: 23, h: 57, sorte: 'carotte' },
+    { x: 563, y: 541, w: 23, h: 57, sorte: 'fraisier' },
+  ] as const;
+  return (
+    <g className="d-potager">
+      {carres.map(({ x, y, w, h, sorte }) => (
+        <g key={sorte}>
+          <rect className="d-potager-bois" x={x} y={y} width={w} height={h} rx={0.6} />
+          <rect className="d-potager-terre" x={x + 1.4} y={y + 1.4} width={w - 2.8} height={h - 2.8} />
+          {sorte === 'carotte'
+            ? [0, 1, 2, 3].map((i) => (
+                <line
+                  key={i}
+                  className="d-potager-rang"
+                  x1={x + 4 + i * 5}
+                  y1={y + 4}
+                  x2={x + 4 + i * 5}
+                  y2={y + h - 4}
+                />
+              ))
+            : (sorte === 'tomate' ? [0, 1, 2] : [0, 1, 2, 3, 4, 5]).flatMap((j, _, rangs) =>
+                (sorte === 'tomate' ? [0, 1] : [0, 1, 2]).map((i, __, cols) => {
+                  const cx = x + (w * (i + 0.5)) / cols.length;
+                  const cy = y + (h * (j + 0.5)) / rangs.length;
+                  const r = sorte === 'tomate' ? 5.2 : sorte === 'salade' ? 2.9 : 2.2;
+                  return (
+                    <g key={`${i}-${j}`}>
+                      <circle className={`d-potager-plant is-${sorte}`} cx={cx} cy={cy} r={r} />
+                      {sorte === 'tomate' && (
+                        <>
+                          <circle className="d-potager-fruit" cx={cx - 1.6} cy={cy + 1} r={1} />
+                          <circle className="d-potager-fruit" cx={cx + 1.8} cy={cy - 1.2} r={0.9} />
+                        </>
+                      )}
+                      {sorte === 'fraisier' && j % 2 === 0 && <circle className="d-potager-fruit" cx={cx + 0.8} cy={cy + 0.6} r={0.6} />}
+                    </g>
+                  );
+                }),
+              )}
+        </g>
+      ))}
+    </g>
+  );
+}
 
 /** Chaise vue de dessus, orientée vers `a` degrés (0 = dossier en haut). */
 function Chaise({ x, y, a = 0, s = 7 }: { x: number; y: number; a?: number; s?: number }) {
@@ -260,6 +333,8 @@ function PlanDessinBrut({ largeur, hauteur, teintes }: PlanDessinProps) {
           </g>
         ))}
         <M x={412} y={203} w={70} h={7} />
+        {/* Jeu « objets cachés » : le cocker dort sur la banquette (src/jeu/objets.ts) */}
+        <CockerDort x={452} y={206.6} a={180} t={0.38} />
         {[437, 459, 478].map((x) => (
           <circle key={x} className="d-furniture" cx={x} cy={216} r={4} />
         ))}
@@ -354,14 +429,9 @@ function PlanDessinBrut({ largeur, hauteur, teintes }: PlanDessinProps) {
           <M key={x} x={x} y={565} w={12} h={13} r={2} />
         ))}
 
-        {/* Terrasse : jardinière plantée, fauteuils et tables basses */}
-        <rect className="d-planter" x={528} y={477} width={60} height={123} rx={1} />
-        <rect className="d-furniture" x={535} y={484} width={47} height={110} />
-        <g className="d-tree">
-          <circle cx={559} cy={530} r={20} />
-          <circle cx={551} cy={552} r={13} />
-          <circle cx={566} cy={515} r={11} />
-        </g>
+        {/* Terrasse : mini potager (quatre carrés en bois autour d'une allée de gravier), fauteuils et tables basses */}
+        <rect className="d-gravier" x={528} y={477} width={60} height={123} rx={1} />
+        <Potager />
         {[362, 386, 410, 433].map((y) => (
           <path key={y} className="d-furniture" d={`M538 ${y - 7}h6a7 7 0 0 1 0 14h-6Z`} />
         ))}
