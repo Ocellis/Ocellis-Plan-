@@ -597,3 +597,16 @@ def cocker_dort(x, y, z, ang=0, taille=0.019):
             else:
                 prims += P([(px, py, z + zz) for px, py in P2], part['fond'], INK, sw)
     return G((x, y, z + 0.1), prims)
+
+
+# ---------------------------------------------------------------- écrans des salles
+ECRAN_NOIR = '#141416'
+LOGO_RATIO = 750 / 156   # logo Ocellis (src/assets/ocellis-logo.png) : largeur / hauteur
+
+def logo_ecran(cx, cy, cz, nx, ny, larg):
+    """Logo Ocellis blanc sur la face d'un écran (dessiné par le rendu à partir du logo de la
+    charte) : face centrée en (cx, cy, cz), normale (nx, ny), logo de `larg` mètres de large."""
+    rx, ry = ny, -nx                       # droite de quelqu'un qui regarde l'écran
+    h = larg / LOGO_RATIO
+    x0 = cx + nx * 0.004 - rx * larg / 2; y0 = cy + ny * 0.004 - ry * larg / 2
+    return [['I', [r(x0), r(y0), r(cz + h / 2), r(rx * larg), r(ry * larg), 0, 0, 0, r(-h)], r(nx), r(ny)]]

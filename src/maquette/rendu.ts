@@ -9,8 +9,40 @@
  * Repère : mètres, X vers l'est, Y vers le sud, Z vers le haut.
  */
 
+import logoUrl from '../assets/ocellis-logo.png';
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Prim = any[];
+
+/**
+ * Logo Ocellis en blanc, affiché sur les écrans des salles (primitive « I » de la scène) :
+ * préparé une fois à partir du logo de la charte (formes sombres sur fond transparent).
+ */
+let logoEcran: HTMLCanvasElement | null = null;
+let chargementLogo: Promise<void> | null = null;
+export function chargerLogoEcran(): Promise<void> {
+  if (!chargementLogo)
+    chargementLogo = new Promise((ok) => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas');
+        cv.width = img.naturalWidth;
+        cv.height = img.naturalHeight;
+        const c = cv.getContext('2d');
+        if (c) {
+          c.drawImage(img, 0, 0);
+          c.globalCompositeOperation = 'source-in';
+          c.fillStyle = '#ffffff';
+          c.fillRect(0, 0, cv.width, cv.height);
+          logoEcran = cv;
+        }
+        ok();
+      };
+      img.onerror = () => ok();
+      img.src = logoUrl;
+    });
+  return chargementLogo;
+}
 
 export interface Mur {
   r: [number, number, number, number];
@@ -453,6 +485,22 @@ class Peintre {
         if (o?.nf && o.nf[0] * this.dx + o.nf[1] * this.dy <= 0) fill = o.nf[2];
         this.remplir(fill, o?.op ?? 1);
         this.tracer(q[3], q[4], o?.sop ?? 1, o?.dash);
+        return;
+      }
+      case 'I': {
+        // Logo sur la face d'un écran : [I, [origine, largeur, hauteur] (9 nombres), nx, ny].
+        // Projection parallèle : la face se déforme de façon affine, le logo suit.
+        if (!logoEcran || !this.visible([q[2], q[3]])) return;
+        const [x0, y0, z0, ux, uy, uz, vx, vy, vz] = q[1];
+        const ax = p.x(x0, y0), ay = p.y(x0, y0, z0);
+        c.save();
+        c.transform(
+          p.x(x0 + ux, y0 + uy) - ax, p.y(x0 + ux, y0 + uy, z0 + uz) - ay,
+          p.x(x0 + vx, y0 + vy) - ax, p.y(x0 + vx, y0 + vy, z0 + vz) - ay,
+          ax, ay,
+        );
+        c.drawImage(logoEcran, 0, 0, 1, 1);
+        c.restore();
         return;
       }
       case 'L':

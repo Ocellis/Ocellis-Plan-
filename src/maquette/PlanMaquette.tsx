@@ -18,7 +18,7 @@ import type { PositionDefilement } from '../components/BarresDefilement';
 import { labelPoint, pointInPolygon } from '../lib/geometry';
 import type { ZoneGeom } from '../lib/zones';
 import { boucleMarcheur } from './marcheur';
-import { dessinerScene, ecranMarcheur, emprise, preparer, projeter, solSousEcran, type Camera, type EtatMarcheur, type Preparee, type Scene, type ZoneRendu } from './rendu';
+import { chargerLogoEcran, dessinerScene, ecranMarcheur, emprise, preparer, projeter, solSousEcran, type Camera, type EtatMarcheur, type Preparee, type Scene, type ZoneRendu } from './rendu';
 
 export interface PlanMaquetteHandle {
   zoomBy: (factor: number) => void;
@@ -550,6 +550,15 @@ export default function PlanMaquette({
     etatChange.current = true;
     invalider();
   }, [selectedId, hoveredId, matchIds, zonesRendu, invalider]);
+
+  // Logo des écrans des salles : redessiner dès qu'il est prêt.
+  useEffect(() => {
+    let actif = true;
+    chargerLogoEcran().then(() => actif && invalider());
+    return () => {
+      actif = false;
+    };
+  }, [invalider]);
 
   // Objets du jeu apparus ou trouvés : les replacer à la prochaine image.
   useEffect(() => {

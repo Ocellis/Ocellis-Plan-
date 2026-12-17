@@ -222,7 +222,9 @@ add(bb2(Pc, 0, 0.42), PR(Pc, 0, 0.42, ROSE_D, FINE, smooth=True), tag='siege')
 def wall_screen(x, y, ang, z0=1.0, w=1.1, hgt=0.65, tag=None):
     f = (math.cos(math.radians(ang)), math.sin(math.radians(ang)))
     Pp = rect_pts(x, y, 0.04, w, ang)
-    return add(bb2(Pp, z0, z0 + hgt), PR(Pp, z0, z0 + hgt, '#c9c5bf', 0.5, face=[r(f[0]), r(f[1]), '#4d535b']), tag=tag)
+    s = PR(Pp, z0, z0 + hgt, '#c9c5bf', 0.5, face=[r(f[0]), r(f[1]), ECRAN_NOIR])
+    s += logo_ecran(x + f[0] * 0.02, y + f[1] * 0.02, z0 + hgt / 2, f[0], f[1], w * 0.55)   # écran noir, logo blanc
+    return add(bb2(Pp, z0, z0 + hgt), s, tag=tag)
 wall_screen(X(805), Y(114), 0)
 wall_screen(X(704), Y(159.75) - 0.025, -90, 1.05, 1.5, 0.84, tag='ecran')   # NOVA : écran TV sur le mur de façade
 
@@ -266,7 +268,8 @@ def tv_stand(x, y, ang):
         s += L([(bx, by, 0), (bx, by, 1.0)], INK, 1.4)
         s += L([(bx - math.cos(fa) * 0.2, by - math.sin(fa) * 0.2, 0), (bx + math.cos(fa) * 0.2, by + math.sin(fa) * 0.2, 0)], INK, 1.2)
     Pp = rect_pts(x, y, 0.06, 1.25, ang)
-    s += PR(Pp, 0.95, 1.68, '#c9c5bf', 0.5, face=[r(math.cos(fa)), r(math.sin(fa)), '#4d535b'])
+    s += PR(Pp, 0.95, 1.68, '#c9c5bf', 0.5, face=[r(math.cos(fa)), r(math.sin(fa)), ECRAN_NOIR])
+    s += logo_ecran(x + math.cos(fa) * 0.03, y + math.sin(fa) * 0.03, (0.95 + 1.68) / 2, math.cos(fa), math.sin(fa), 1.25 * 0.55)
     s += C((x, y, 1.72), 1.2, 1.2, INK, 'none', 0)
     return add((x - 0.22, y - 0.66, x + 0.22, y + 0.66, 0, 1.75), s)
 tv_stand(*Pt(1087, 116), 0)
