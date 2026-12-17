@@ -23,9 +23,13 @@ import { usePlanEditor } from './hooks/usePlanEditor';
 import { searchEspaces } from './lib/search';
 import { buildZones, type ZoneGeom } from './lib/zones';
 import PlanMaquette, { type PlanMaquetteHandle } from './maquette/PlanMaquette';
+import { PanneauJeu } from './jeu/PanneauJeu';
+import { ecrireTrouves, lireTrouves, TOTAL_OBJETS, type JeuVue, type ObjetId } from './jeu/objets';
 
 /** L'éditeur de zones n'est proposé qu'avec `?edition` dans l'adresse. */
 const editionActivee = new URLSearchParams(window.location.search).has('edition');
+/** `?jeu` dans l'adresse (lien ou QR code à partager) lance directement la chasse aux objets. */
+const jeuDemande = new URLSearchParams(window.location.search).has('jeu');
 
 function idFromHash(): string | null {
   // Format actuel « #<identifiant> » ; l'ancien « #espace=<identifiant> » reste accepté.
@@ -57,6 +61,14 @@ export default function App() {
   const [query, setQuery] = useState('');
   // Le panneau de recherche est un menu (burger), replié au départ pour laisser voir le plan.
   const [menuOuvert, setMenuOuvert] = useState(false);
+  // Chasse aux objets : partie en cours, objets trouvés (gardés dans le navigateur).
+  const [jeuActif, setJeuActif] = useState(jeuDemande && !editionActivee);
+  const [trouves, setTrouves] = useState<Set<ObjetId>>(() => {
+    // Une partie déjà terminée repart de zéro quand on rouvre le lien du jeu.
+    const deja = lireTrouves();
+    return jeuDemande && deja.size === TOTAL_OBJETS ? new Set() : deja;
+  });
+  const [dernierTrouve, setDernierTrouve] = useState<ObjetId | null>(null);
   // La maquette illustrée est la vue d'ouverture ; l'éditeur de zones s'ouvre sur le plan 2D.
   const [variant, setVariant] = useState<PlanVariant>(editionActivee ? 'dessin' : '3d');
 
@@ -90,6 +102,28 @@ export default function App() {
   /** Position du plan, poussée aux barres de défilement sans re-rendre l'application. */
   const defilRef = useRef<((p: PositionDefilement) => void) | null>(null);
   const is3d = variant === '3d' && !editorOpen;
+
+  // --- Chasse aux objets ---------------------------------------------------------------
+
+  useEffect(() => ecrireTrouves(trouves), [trouves]);
+  const trouverObjet = useCallback((id: ObjetId) => {
+    setTrouves((avant) => (avant.has(id) ? avant : new Set(avant).add(id)));
+    setDernierTrouve(id);
+  }, []);
+  const rejouer = useCallback(() => {
+    setTrouves(new Set());
+    setDernierTrouve(null);
+  }, []);
+  const quitterJeu = useCallback(() => setJeuActif(false), []);
+  const basculerJeu = useCallback(() => {
+    // Relancer une partie terminée repart de zéro.
+    if (!jeuActif && trouves.size === TOTAL_OBJETS) rejouer();
+    setJeuActif(!jeuActif);
+  }, [jeuActif, rejouer, trouves.size]);
+  const jeu = useMemo<JeuVue | null>(
+    () => (jeuActif && !editorOpen ? { trouves, onTrouve: trouverObjet } : null),
+    [editorOpen, jeuActif, trouverObjet, trouves],
+  );
   // Le plan Dessin (SVG, caché sous la maquette) n'est construit qu'une fois la maquette affichée :
   // l'ouverture du site n'attend que ce qui se voit.
   const [dessinMonte, setDessinMonte] = useState(!is3d);
@@ -313,6 +347,7 @@ export default function App() {
             onZoneClick={onZoneClick}
             onZoneHover={setHoveredId}
             onZonePointerDown={editorOpen ? editor.onZonePointerDown : undefined}
+            jeu={jeu}
             svgProps={
               editorOpen
                 ? {
@@ -352,9 +387,14 @@ export default function App() {
             animations={!animationsEnPause}
             onPremiereImage={monterDessin}
             onAnimationsDisponibles={setAnimationsDispo}
+            jeu={jeu}
           />
         )}
       </main>
+
+      {jeu && (isDesktop || !menuOuvert) && (
+        <PanneauJeu trouves={trouves} dernier={dernierTrouve} onFermer={quitterJeu} onRejouer={rejouer} />
+      )}
 
       {!editorOpen && (
         <Sidebar
@@ -401,6 +441,7 @@ export default function App() {
         onVariantChange={setVariant}
         allow3d={!editorOpen}
         animations={is3d && animationsDispo ? { enPause: animationsEnPause, onToggle: basculerAnimations } : undefined}
+        jeu={editorOpen ? undefined : { actif: jeuActif, onToggle: basculerJeu }}
       />
 
       {editionActivee &&

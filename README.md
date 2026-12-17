@@ -85,6 +85,30 @@ dans `public/plan/plan-pdf.jpg` (ignoré par git) et créer un fichier
   l'espace sélectionné s'ouvre d'elle-même. Pendant une recherche, les
   résultats s'affichent à plat. (Les anciens boutons de filtre, qui faisaient
   doublon, ont été retirés.)
+- **Chasse aux objets** : bouton **Jeu** pour chercher les 5 objets cachés dans
+  les bureaux (voir plus bas).
+
+## Chasse aux objets (« Trouve les 5 objets cachés »)
+
+Un petit jeu pour faire découvrir les nouveaux bureaux aux équipes : cinq
+objets dessinés (une tasse de café, une plante, un parapluie, une clé et un
+canard en plastique) sont cachés dans les pièces, en 3D comme sur le plan.
+
+- Le bouton **Jeu** (canard, à côté de « 3D / Plan ») lance ou quitte la
+  partie. Les objets n'apparaissent que pendant une partie.
+- Un compteur (`n/5`) s'affiche en haut du plan : chaque objet cliqué se coche
+  et le lieu où il était caché est indiqué. Quand les cinq sont trouvés, un
+  message de félicitations s'affiche (boutons **Terminer** et **Rejouer**,
+  `Échap` pour fermer).
+- La partie est gardée dans le navigateur (`localStorage`, clé `ocellis.jeu`) :
+  on peut fermer la page et reprendre plus tard.
+- **Lien à partager** : ajouter `?jeu` à l'adresse
+  (`https://ocellis.github.io/Ocellis-Plan-/?jeu`) ouvre le site avec la partie
+  déjà lancée ; une partie déjà terminée repart alors de zéro.
+- **Déplacer un objet** : modifier `u`, `v` (repère du plan, 624 × 625, comme
+  les contours) et `z` (hauteur en mètres dans la 3D : 0 au sol, 0,75 sur un
+  bureau) dans `src/jeu/objets.ts`. Le dessin des objets est dans
+  `src/jeu/IconesJeu.tsx`.
 
 ## Maquette illustrée (vue d'ouverture)
 
@@ -288,6 +312,7 @@ src/
   components/Sidebar.tsx     Recherche et liste des espaces par catégorie
   components/ZoneDetails.tsx Fiche de l'espace sélectionné
   components/editor/         Mode édition des contours
+  jeu/                       Chasse aux objets (objets cachés, compteur, félicitations)
   hooks/usePanZoom.ts        Zoom, déplacement, pincement, animations
   hooks/usePlanEditor.ts     Logique d'édition des polygones
   hooks/useEditableConfig.ts Brouillon local, annuler / rétablir

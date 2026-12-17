@@ -12,6 +12,8 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import type { Insets } from '../hooks/usePanZoom';
 import { Bulle } from '../components/Bulle';
+import { IconeObjet } from '../jeu/IconesJeu';
+import { OBJETS, type JeuVue } from '../jeu/objets';
 import type { PositionDefilement } from '../components/BarresDefilement';
 import { labelPoint, pointInPolygon } from '../lib/geometry';
 import type { ZoneGeom } from '../lib/zones';
@@ -49,6 +51,8 @@ interface PlanMaquetteProps {
   onPremiereImage?: () => void;
   /** Signale si la maquette contient des personnages animés (bouton de pause). */
   onAnimationsDisponibles?: (oui: boolean) => void;
+  /** Partie de chasse aux objets en cours : objets posés sur la maquette. */
+  jeu?: JeuVue | null;
 }
 
 /** État de la vue : azimut et inclinaison (radians), échelle (px / m), point du plan au centre de la zone libre. */
@@ -109,6 +113,7 @@ export default function PlanMaquette({
   animations = true,
   onPremiereImage,
   onAnimationsDisponibles,
+  jeu = null,
 }: PlanMaquetteProps) {
   const conteneurRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -350,6 +355,8 @@ export default function PlanMaquette({
       if (!couche) return;
       const w = conteneur.clientWidth,
         h = conteneur.clientHeight;
+      // Échelle (px par mètre) : les objets du jeu grandissent quand on zoome.
+      couche.style.setProperty('--echelle', cam.k.toFixed(2));
       couche.querySelectorAll<HTMLElement>('[data-x]').forEach((el) => {
         const [sx, sy] = projeter(cam, Number(el.dataset.x), Number(el.dataset.y), Number(el.dataset.z));
         // Repère posé sur une face (porte d'entrée) : caché quand cette face est tournée vers l'arrière.
@@ -542,6 +549,11 @@ export default function PlanMaquette({
     etatChange.current = true;
     invalider();
   }, [selectedId, hoveredId, matchIds, zonesRendu, invalider]);
+
+  // Objets du jeu apparus ou trouvés : les replacer à la prochaine image.
+  useEffect(() => {
+    invalider();
+  }, [jeu, invalider]);
 
   // --- Gestes
   useEffect(() => {
@@ -921,6 +933,27 @@ export default function PlanMaquette({
                 </svg>
               </div>
             ))}
+            {jeu &&
+              scene &&
+              OBJETS.map((o) => {
+                const { ox, oy, kx, ky } = scene.scene.repere;
+                const ok = jeu.trouves.has(o.id);
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    className={`jeu-objet${ok ? ' is-trouve' : ''}`}
+                    data-x={(o.u - ox) / kx}
+                    data-y={(o.v - oy) / ky}
+                    data-z={o.z}
+                    aria-label={ok ? `${o.nom} (déjà trouvé)` : 'Objet caché'}
+                    disabled={ok}
+                    onClick={() => jeu.onTrouve(o.id)}
+                  >
+                    <IconeObjet id={o.id} />
+                  </button>
+                );
+              })}
             {bulle(selectedId)}
           </div>
         </>

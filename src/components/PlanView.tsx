@@ -12,6 +12,8 @@ import { toSvgPoints } from '../lib/geometry';
 import type { PlanInfo } from '../types';
 import type { ZoneGeom } from '../lib/zones';
 import { PlanDessin } from '../plan/PlanDessin';
+import { IconeObjet } from '../jeu/IconesJeu';
+import { OBJETS, type JeuVue } from '../jeu/objets';
 
 interface PlanViewProps {
   plan: PlanInfo;
@@ -30,7 +32,12 @@ interface PlanViewProps {
   svgProps?: SVGProps<SVGSVGElement>;
   /** Calques supplémentaires dessinés dans le repère du plan (éditeur). */
   children?: ReactNode;
+  /** Partie de chasse aux objets en cours : objets posés sur le plan. */
+  jeu?: JeuVue | null;
 }
+
+/** Taille d'un objet du jeu, en unités du plan (il grandit avec le zoom). */
+const TAILLE_OBJET = 11;
 
 /** `?calque` superpose le plan d'origine au dessin pour contrôler l'alignement. */
 const calque = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('calque');
@@ -56,6 +63,7 @@ export function PlanView({
   onZonePointerDown,
   svgProps,
   children,
+  jeu = null,
 }: PlanViewProps) {
   const selected = zones.find((z) => z.espace.id === selectedId) ?? null;
   // Teinte de chaque espace (couleur de sa catégorie), les plus petits dessinés par-dessus.
@@ -155,6 +163,40 @@ export function PlanView({
           <g className="selection">
             <polygon className="selection-halo" points={toSvgPoints(selected.espace.contour)} vectorEffect="non-scaling-stroke" />
             <polygon className="selection-line" points={toSvgPoints(selected.espace.contour)} vectorEffect="non-scaling-stroke" />
+          </g>
+        )}
+
+        {/* Chasse aux objets : petits objets cliquables, au-dessus des zones */}
+        {jeu && !editing && (
+          <g className="jeu-objets-plan">
+            {OBJETS.map((o) => {
+              const ok = jeu.trouves.has(o.id);
+              const t = TAILLE_OBJET;
+              return (
+                <g
+                  key={o.id}
+                  className={`jeu-objet-plan${ok ? ' is-trouve' : ''}`}
+                  data-no-pan
+                  role="button"
+                  tabIndex={ok ? -1 : 0}
+                  aria-label={ok ? `${o.nom} (déjà trouvé)` : 'Objet caché'}
+                  aria-disabled={ok || undefined}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!ok) jeu.onTrouve(o.id);
+                  }}
+                  onKeyDown={(e) => {
+                    if (!ok && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      jeu.onTrouve(o.id);
+                    }
+                  }}
+                >
+                  <circle className="jeu-objet-cible" cx={o.u} cy={o.v} r={t * 0.62} />
+                  <IconeObjet id={o.id} x={o.u - t / 2} y={o.v - t / 2} width={t} height={t} />
+                </g>
+              );
+            })}
           </g>
         )}
 

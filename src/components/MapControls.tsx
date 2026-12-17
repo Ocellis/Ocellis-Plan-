@@ -1,3 +1,4 @@
+import { IconeObjet } from '../jeu/IconesJeu';
 import { FitIcon, MinusIcon, PauseIcon, PlayIcon, PlusIcon, RotateLeftIcon, RotateRightIcon } from './Icons';
 
 interface MapControlsProps {
@@ -13,6 +14,8 @@ interface MapControlsProps {
   allow3d?: boolean;
   /** Animations de la maquette (personnage qui marche) : présent seulement en vue Maquette. */
   animations?: { enPause: boolean; onToggle: () => void };
+  /** Chasse aux objets : lance ou quitte la partie. */
+  jeu?: { actif: boolean; onToggle: () => void };
 }
 
 export type PlanVariant = 'dessin' | '3d';
@@ -22,28 +25,52 @@ const VARIANTES: { value: PlanVariant; label: string; title: string }[] = [
   { value: 'dessin', label: 'Plan', title: 'Plan redessiné et simplifié' },
 ];
 
-export function MapControls({ onZoomIn, onZoomOut, onReset, onRotate, variant, onVariantChange, allow3d = true, animations }: MapControlsProps) {
+export function MapControls({
+  onZoomIn,
+  onZoomOut,
+  onReset,
+  onRotate,
+  variant,
+  onVariantChange,
+  allow3d = true,
+  animations,
+  jeu,
+}: MapControlsProps) {
   // Sans la maquette (édition des contours), il ne reste que le dessin : pas de sélecteur.
   const variantes = VARIANTES.filter((v) => allow3d || v.value !== '3d');
   return (
     <div className="map-controls" data-no-pan>
-      {variant && onVariantChange && variantes.length > 1 && (
-        <div className="segmented" role="radiogroup" aria-label="Rendu du plan">
-          {variantes.map(({ value, label, title }) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={variant === value}
-              className={variant === value ? 'is-active' : ''}
-              title={title}
-              onClick={() => onVariantChange(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="controls-gauche">
+        {variant && onVariantChange && variantes.length > 1 && (
+          <div className="segmented" role="radiogroup" aria-label="Rendu du plan">
+            {variantes.map(({ value, label, title }) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={variant === value}
+                className={variant === value ? 'is-active' : ''}
+                title={title}
+                onClick={() => onVariantChange(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        {jeu && (
+          <button
+            type="button"
+            className={`control-button control-jeu${jeu.actif ? ' is-active' : ''}`}
+            aria-pressed={jeu.actif}
+            title={jeu.actif ? 'Quitter la chasse aux objets' : 'Jeu : trouve les 5 objets cachés dans les bureaux'}
+            onClick={jeu.onToggle}
+          >
+            <IconeObjet id="canard" width={22} height={22} />
+            <span>Jeu</span>
+          </button>
+        )}
+      </div>
       <div className="control-stack">
         {animations && (
           <div className="zoom-group" role="group" aria-label="Animations">
@@ -60,10 +87,22 @@ export function MapControls({ onZoomIn, onZoomOut, onReset, onRotate, variant, o
         )}
         {onRotate && (
           <div className="zoom-group" role="group" aria-label="Rotation">
-            <button type="button" className="control-button" aria-label="Pivoter vers la gauche" title="Pivoter d'un quart de tour" onClick={() => onRotate(-1)}>
+            <button
+              type="button"
+              className="control-button"
+              aria-label="Pivoter vers la gauche"
+              title="Pivoter d'un quart de tour"
+              onClick={() => onRotate(-1)}
+            >
               <RotateLeftIcon />
             </button>
-            <button type="button" className="control-button" aria-label="Pivoter vers la droite" title="Pivoter d'un quart de tour" onClick={() => onRotate(1)}>
+            <button
+              type="button"
+              className="control-button"
+              aria-label="Pivoter vers la droite"
+              title="Pivoter d'un quart de tour"
+              onClick={() => onRotate(1)}
+            >
               <RotateRightIcon />
             </button>
           </div>
@@ -72,7 +111,13 @@ export function MapControls({ onZoomIn, onZoomOut, onReset, onRotate, variant, o
           <button type="button" className="control-button" aria-label="Zoomer" title="Zoomer (+)" onClick={onZoomIn}>
             <PlusIcon />
           </button>
-          <button type="button" className="control-button" aria-label="Dézoomer" title="Dézoomer (−)" onClick={onZoomOut}>
+          <button
+            type="button"
+            className="control-button"
+            aria-label="Dézoomer"
+            title="Dézoomer (−)"
+            onClick={onZoomOut}
+          >
             <MinusIcon />
           </button>
         </div>
