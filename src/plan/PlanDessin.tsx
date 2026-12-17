@@ -49,7 +49,7 @@ const M = ({ x, y, w, h, r = 1, className = 'd-furniture' }: { x: number; y: num
  * que dans la 3D et le compteur (src/jeu/cocker.json) ; `a` : orientation de la tête en
  * degrés (0 = vers la droite), `t` : unités du plan par unité du dessin.
  */
-export function CockerDort({ x, y, a = 0, t = 0.45 }: { x: number; y: number; a?: number; t?: number }) {
+export function CockerDort({ x, y, a = 0, t = 0.34 }: { x: number; y: number; a?: number; t?: number }) {
   const [cx, cy] = cocker.centre;
   return (
     <g
@@ -334,7 +334,7 @@ function PlanDessinBrut({ largeur, hauteur, teintes }: PlanDessinProps) {
         ))}
         <M x={412} y={203} w={70} h={7} />
         {/* Jeu « objets cachés » : le cocker dort sur la banquette (src/jeu/objets.ts) */}
-        <CockerDort x={452} y={206.6} a={180} t={0.38} />
+        <CockerDort x={452} y={206.6} a={180} t={0.34} />
         {[437, 459, 478].map((x) => (
           <circle key={x} className="d-furniture" cx={x} cy={216} r={4} />
         ))}

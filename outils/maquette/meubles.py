@@ -549,19 +549,21 @@ def column(x, y, s_=0.4, h=2.0):
 import json as _json, os as _os, re as _re
 
 def chemin_svg(d, pas=6):
-    """Chemin SVG absolu (M, C, Q, Z) → liste de sous-chemins [(x, y)…], courbes échantillonnées."""
-    jetons = _re.findall(r'[MCQZ]|-?\d*\.?\d+', d)
+    """Chemin SVG absolu (M, L, C, Q, Z) → liste de sous-chemins [(x, y)…], courbes échantillonnées."""
+    jetons = _re.findall(r'[MLCQZ]|-?\d*\.?\d+', d)
     out, cur, k, cmd = [], [], 0, None
     def num():
         nonlocal k
         k += 1
         return float(jetons[k - 1])
     while k < len(jetons):
-        if jetons[k] in 'MCQZ':
+        if jetons[k] in 'MLCQZ':
             cmd = jetons[k]; k += 1
         if cmd == 'M':
             if cur: out.append(cur)
             cur = [(num(), num())]
+        elif cmd == 'L':
+            cur.append((num(), num()))
         elif cmd == 'C':
             p0 = cur[-1]; p1 = (num(), num()); p2 = (num(), num()); p3 = (num(), num())
             for t in [(j + 1) / pas for j in range(pas)]:
@@ -579,8 +581,8 @@ def chemin_svg(d, pas=6):
 
 _COCKER = _json.load(open(_os.path.join(_os.path.dirname(__file__), '..', '..', 'src', 'jeu', 'cocker.json'), encoding='utf-8'))
 
-def cocker_dort(x, y, z, ang=0, taille=0.019):
-    """Cocker endormi, roulé en boule (≈ 0,55 × 0,4 m), dessiné d'après src/jeu/cocker.json :
+def cocker_dort(x, y, z, ang=0, taille=0.017):
+    """Cocker endormi, couché en boule (≈ 0,6 × 0,35 m), dessiné d'après src/jeu/cocker.json :
     objet caché du jeu. Volumes bas (corps, tête, patte) coiffés du dessin à plat ;
     tête vers `ang` degrés, `taille` : mètres par unité du dessin."""
     cx, cy = _COCKER['centre']
@@ -596,7 +598,7 @@ def cocker_dort(x, y, z, ang=0, taille=0.019):
                 prims += PR(P2, z + zz[0], z + zz[1], part['fond'], sw, smooth=True)
             else:
                 prims += P([(px, py, z + zz) for px, py in P2], part['fond'], INK, sw)
-    return G((x, y, z + 0.1), prims)
+    return G((x, y, z + 0.1), prims, 0.3)   # dessiné après l'assise et ses coussins
 
 
 # ---------------------------------------------------------------- écrans des salles

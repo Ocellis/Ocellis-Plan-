@@ -7,7 +7,7 @@ function Chien() {
   return (
     <g stroke={cocker.encre} strokeLinejoin="round" strokeLinecap="round">
       {cocker.parties.map((p) => (
-        <path key={p.nom} d={p.d} fill={p.fond ?? 'none'} strokeWidth={p.trait * 1.6} />
+        <path key={p.nom} d={p.d} fill={p.fond ?? 'none'} strokeWidth={p.trait * 2} />
       ))}
     </g>
   );
@@ -15,7 +15,7 @@ function Chien() {
 
 /** Dessin de chaque objet et cadrage (viewBox) dans ses propres unités. */
 const DESSINS: Record<ObjetId, { Dessin: () => React.JSX.Element; cadre: string }> = {
-  chien: { Dessin: Chien, cadre: '-14.5 -14.5 31 31' },
+  chien: { Dessin: Chien, cadre: '-13.5 -17.6 36 36' },
 };
 
 export function IconeObjet({ id, ...props }: { id: ObjetId } & SVGProps<SVGSVGElement>) {
