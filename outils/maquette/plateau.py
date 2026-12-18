@@ -29,7 +29,11 @@ def Gl(a, b, c, d, h=2.45, post=1.2):
     return glass(X(a), Y(b), X(c), Y(d), h, post)
 
 # Portes vitrées dessinées fermées (on voit déjà à travers), portes-fenêtres de la terrasse comprises.
-def D(hgx, hgy, wgx, ang, kind='wood', h=2.1):
+# Hauteur par défaut : celle de la paroi qui les reçoit (cloison pleine 2,35 m, cloison vitrée 2,45 m).
+# h=2.1 seulement quand une imposte (W(..., z0=2.1)) ou une paroi de 2,10 m les surmonte.
+H_VITRE = 2.45
+def D(hgx, hgy, wgx, ang, kind='wood', h=None):
+    h = h if h is not None else (H_VITRE if kind == 'glass' else H_PART)
     return door(X(hgx), Y(hgy), m(wgx), ang, h, kind)
 
 def T(a, b, c, d):
@@ -182,8 +186,8 @@ W(1298, 577, 1304, 732, H_BACK, 'ext', out=[1, 0], glazed=True)
 W(1298, 763, 1304, 937, H_BACK, 'ext', out=[1, 0], glazed=True)
 # accès terrasse : deux portes-fenêtres, dessinées fermées (on voit déjà à travers)
 T(1296, 545, 1306, 577); T(1296, 732, 1306, 763)
-D(1300, 545, 32, 90, 'glass')
-D(1300, 732, 31, 90, 'glass')
+D(1300, 545, 32, 90, 'glass', 2.1)
+D(1300, 732, 31, 90, 'glass', 2.1)
 # (le poteau des benchs, côté rue près de l'Îlot 1, a été retiré)
 column(*Pt(1276, 485), 0.42, 2.0)
 column(*Pt(1278, 718), 0.42, 2.0)
@@ -253,10 +257,10 @@ wall_screen(X(704), Y(159.75) - 0.025, -90, 1.05, 1.5, 0.84, tag='ecran')   # NO
 # Fermé comme le noyau : portes fermées, imposte au-dessus et plafond posé sur les murs
 # (l'intérieur apparaît quand on sélectionne l'escalier).
 W(916, 157, 965, 162)
-T(965, 156, 1015, 163); D(965, 160, 25, 0); D(1015, 160, 25, 180)
+T(965, 156, 1015, 163); D(965, 160, 25, 0, h=2.1); D(1015, 160, 25, 180, h=2.1)
 W(965, 157, 1015, 162, H_PART, z0=2.1)
 W(1015, 157, 1035, 162)
-T(1035, 156, 1068, 163); D(1068, 160, 33, 180)
+T(1035, 156, 1068, 163); D(1068, 160, 33, 180, h=2.1)
 W(1035, 157, 1068, 162, H_PART, z0=2.1)
 W(1068, 157, 1072, 162)
 W(1015, 68, 1019, 157)
@@ -630,7 +634,7 @@ tabouret_oscillant(*Pt(836, 264))
 # Box A : façade vitrée, double porte ; table haute ronde, pouf à poignée, pouf boule, banquette
 W(805, 289, 808, 420, H_CUT, z0=2.1)                                  # imposte blanche des box A et B
 vitrage(806.5, 289, 313)
-D(806.5, 313, 12, 90, 'glass'); D(806.5, 337, 12, -90, 'glass'); T(803, 313, 810, 337)
+D(806.5, 313, 12, 90, 'glass', 2.1); D(806.5, 337, 12, -90, 'glass', 2.1); T(803, 313, 810, 337)
 vitrage(806.5, 337, 348.5)
 W(808, 289, 858, 292, H_CUT); W(808, 347, 858, 350, H_CUT); W(808, 417, 858, 420, H_CUT)
 for gy in (290.5, 348.5, 418.5):
@@ -645,7 +649,7 @@ pouf(*Pt(817, 338), 0.18, 0.4, '#c9a6a0')
 applique_laiton(858, 306)
 # Box B : façade vitrée à bande dépolie, porte vitrée ; banquettes vieux rose face à face
 vitrage(806.5, 348.5, 372)
-D(806.5, 372, 24, 90, 'glass'); T(803, 372, 810, 396)
+D(806.5, 372, 24, 90, 'glass', 2.1); T(803, 372, 810, 396)
 vitrage(806.5, 396, 420, depoli=True)
 chevrons(808, 350, 858, 417)
 sofa(*Pt(814, 354), *Pt(852, 368), back='n', col=VIEUX_ROSE, arms=False, modules=2, persons=[(0.5, 'sit_talk')])
@@ -663,7 +667,7 @@ for gy in (525, 598):
 chevrons(812, 527, 856, 596)
 vitrage(812, 527, 547)
 T(808, 547, 816, 577)
-D(812, 577, 28, -90, 'glass')
+D(812, 577, 28, -90, 'glass', H_PORTE)
 vitrage(812, 577, 596, depoli=True)
 sofa(*Pt(814, 527), *Pt(852, 543), back='n', col=VIEUX_ROSE, arms=False, modules=2, persons=[(0.5, 'sit_phone')])
 sofa(*Pt(814, 580), *Pt(852, 596), back='s', col=VIEUX_ROSE, arms=False, modules=2)
@@ -687,10 +691,10 @@ lockers(*Pt(811, 657), *Pt(857, 674), 1.35, 3, 3, WOOD)
 # quand on sélectionne un espace du noyau (le sol de l'espace est redessiné par-dessus).
 HC = H_PART
 W(858, 203, 863, 452, HC); W(858, 492, 863, 690, HC)
-T(856, 452, 865, 492); D(860.5, 452, 20, 90); D(860.5, 492, 20, -90)
+T(856, 452, 865, 492); D(860.5, 452, 20, 90, h=2.1); D(860.5, 492, 20, -90, h=2.1)
 W(858, 452, 863, 492, HC, z0=2.1)
 W(858, 203, 1078, 208, HC)
-W(1072, 208, 1078, 450, HC); T(1070, 450, 1080, 490); D(1075, 450, 20, 180); D(1075, 490, 20, 180)   # entrée, ouverte
+W(1072, 208, 1078, 450, HC); T(1070, 450, 1080, 490); D(1075, 450, 20, 180, h=2.1); D(1075, 490, 20, 180, h=2.1)   # entrée, ouverte
 W(1072, 450, 1078, 490, HC, z0=2.1)
 W(1072, 490, 1078, 690, HC)
 W(858, 686, 1078, 692, HC)
