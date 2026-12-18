@@ -513,10 +513,10 @@ for tag, seats in (('A', seatsA), ('B', seatsB), ('C', seatsC)):
 
 
 # Horizon (poste à 2) et salle Quatro (réunion à 4), d'après le rendu de l'open space. Horizon est
-# ouverte au nord (entrée), vitrée au sud ; Quatro est une cabine en chêne plein (côtés nord et sud
-# et cloison commune), vitrée avec cadres en chêne côté porte. Bureaux blancs sur piètement chêne,
+# ouverte au nord (entrée), en chêne plein au sud ; Quatro est une cabine en chêne plein (côtés nord
+# et sud et cloison commune), vitrée avec cadres en chêne côté porte. Bureaux blancs sur piètement chêne,
 # fauteuils noirs à assise lin, écrans, plante, gourde, lampe noire.
-Gl(617, 524, 690, 527)                       # Horizon : vitrage sud
+Box(617, 524, 690, 527, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Horizon : côté sud en chêne plein
 Box(693, 452, 747, 455, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Quatro : côté nord en chêne plein
 Box(693, 524, 747, 527, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Quatro : côté sud en chêne plein
 Gl(744, 455, 747, 472); Gl(744, 503, 747, 524)
