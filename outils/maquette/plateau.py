@@ -834,11 +834,19 @@ def verre_degrade(a, b, c, d):
     ym = Y((b + d) / 2)
     o['p'] += P([(X(a), ym, 1.25), (X(c), ym, 1.25), (X(c), ym, 2.45), (X(a), ym, 2.45)], '#e8a05e', None, 0, op=0.25)
     return o
+def porte_degradee(hgx, hgy, wgx, ang):
+    """Porte vitrée teintée du même dégradé que les façades de O'1 et O'2."""
+    o = D(hgx, hgy, wgx, ang, 'glass')
+    fa = math.radians(ang); hx, hy = X(hgx), Y(hgy)
+    bx, by = hx + m(wgx) * math.cos(fa), hy + m(wgx) * math.sin(fa); h = H_VITRE
+    o['p'] += P([(hx, hy, 0.01), (bx, by, 0.01), (bx, by, h), (hx, hy, h)], '#c9558e', None, 0, op=0.32)
+    o['p'] += P([(hx, hy, 1.25), (bx, by, 1.25), (bx, by, h), (hx, hy, h)], '#e8a05e', None, 0, op=0.25)
+    return o
 verre_degrade(640, 716, 668, 719)
-T(668, 715, 700, 721); D(700, 718, 32, 180, 'glass')
+T(668, 715, 700, 721); porte_degradee(700, 718, 32, 180)
 Gl(700, 719, 705, 780); W(703, 780, 707, 815, H_CUT)
 verre_degrade(705, 716, 740, 719)
-T(740, 715, 772, 721); D(772, 718, 32, 180, 'glass')
+T(740, 715, 772, 721); porte_degradee(772, 718, 32, 180)
 Gl(772, 719, 775, 787)
 W(640, 815, 775, 819, H_CUT)
 desk(*Pt(647, 788), *Pt(701, 813), h=0.74, top=WOOD, leg=PETROLE_L, frame='trestle',
