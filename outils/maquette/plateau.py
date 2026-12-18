@@ -110,7 +110,7 @@ zone(640, 819, 823, 937, WOODF, 'x', 0.16)
 zone(647, 719, 772, 815, WOODF, 'x', 0.16)
 zone(617, 455, 744, 524, WOODF, 'x', 0.16)
 # Bistro et Lobby : béton ciré clair, finement moucheté (rendus du café)
-moquette(rect(1097, 395, 1298, 937), '#ebe6df', ['#d9d2c9', '#f5f2ed', '#cfc6bb'], 12, 18)
+moquette(rect(1097, 395, 1298, 937), '#e6dfd5', ['#d0c5b8', '#f3efe9', '#bfb2a3'], 12, 20)
 zone(1078, 555, 1126, 665, WOODF, 'x', 0.16)
 zone(847, 774, 1092, 937, TILE, 'grid', 0.3, 0.35)
 zone(863, 208, 1072, 686, CORE)
@@ -352,15 +352,94 @@ task_chair(*Pt(1260, 176), 0, CH_BLANCHE, seat='#bdb2a6', base='#e8e4de')
 
 # --- Matériauthèque + OCELLE (salle de réunion)
 ECHANTILLONS = ['#d9cfc2', '#b9a58f', '#e8e2d8', '#9d8f80', '#c9b49a', '#7f8a72', '#d6c2a8', '#efece6', '#a88f75', '#c4c0b8']
-bookshelf(*Pt(1147, 192), *Pt(1220, 203), 1.25, 4, palette=ECHANTILLONS)
-bookshelf(*Pt(1147, 203), *Pt(1160, 326), 1.25, 4, palette=ECHANTILLONS)
-def curved_shelf(cx, cy, r0, r1, a0, a1, h, n=6):
+# Rendu « Matériauthèque » : volume habillé de chêne, couloir de rayonnages en chêne à niches
+# blanches éclairées, portique et nervures cintrés au plafond (voir « DÉCORS DES SALLES »),
+# comptoir blanc à bout arrondi et plateau en marbre, vitrine courbe à tablettes éclairées sur
+# soubassement blanc, moquette grise chinée qui déborde en courbe sur le béton du Lobby.
+BLANC_NICHE, RUBAN = '#f4f1ec', '#ffedc4'
+def echantillons(F, n, ta, tb, z, hmax, Lf, rr):
+    """Échantillons posés dans une niche (face F) : plaques debout et piles de plaques."""
+    s = []
+    t = ta + 0.03 / Lf
+    while t < tb - 0.08 / Lf:
+        if rr.random() < 0.55:   # plaque debout
+            w = rr.uniform(0.1, 0.2) / Lf; hh = min(hmax, rr.uniform(0.14, 0.3))
+            s += P([F(t, z), F(t + w, z), F(t + w, z + hh), F(t, z + hh)], rr.choice(ECHANTILLONS), INK, 0.25, n=n, det=1)
+            t += w + 0.015 / Lf
+        else:                    # pile de plaques à plat
+            w = rr.uniform(0.18, 0.28) / Lf; zz = z
+            for _ in range(rr.randint(2, 4)):
+                e = rr.uniform(0.02, 0.035)
+                s += P([F(t, zz), F(t + w, zz), F(t + w, zz + e), F(t, zz + e)], rr.choice(ECHANTILLONS), INK, 0.2, n=n, det=1)
+                zz += e
+            t += w + 0.03 / Lf
+        if rr.random() < 0.25: t += rr.uniform(0.05, 0.15) / Lf
+    return s
+def etagere_materio(a, b, c, d, h, face, niveaux=5, pas=0.62, seed=3):
+    """Rayonnage en chêne à niches blanches éclairées, garni d'échantillons, côté face."""
+    x0, y0, x1, y1 = X(a), Y(b), X(c), Y(d)
+    rr = random.Random(seed)
+    s = BOX(x0, y0, x1, y1, 0, h, CHENE, FINE)
+    n = list(FACES[face]); F = meubles._face_geom(face, x0, y0, x1, y1)
+    Lf = (x1 - x0) if face in 'sn' else (y1 - y0)
+    nc = max(1, round(Lf / pas))
+    zs = [0.1 + (h - 0.16) * k / niveaux for k in range(niveaux + 1)]
+    for c_ in range(nc):
+        ta, tb = c_ / nc + 0.03 / Lf, (c_ + 1) / nc - 0.03 / Lf
+        for k in range(niveaux):
+            za, zb = zs[k] + 0.025, zs[k + 1] - 0.01
+            s += P([F(ta, za), F(tb, za), F(tb, zb), F(ta, zb)], BLANC_NICHE, INK, 0.3, n=n)
+            s += L([F(ta + 0.01 / Lf, zb - 0.012), F(tb - 0.01 / Lf, zb - 0.012)], RUBAN, 1.5, n=n)
+            if k > 0:
+                s += echantillons(F, n, ta, tb, za, zb - za - 0.05, Lf, rr)
+    shadow([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], op=0.08, grow=0.02)
+    return add((x0, y0, x1, y1, 0, h), s, tag='meuble')
+moquette([Pt(1078, 207), Pt(1147, 207), Pt(1147, 364), Pt(1141, 383), Pt(1129, 397), Pt(1113, 409), Pt(1101, 425), Pt(1097, 447), Pt(1078, 447)],
+         '#cfcecb', ['#b9b8b4', '#e4e3e0', '#a9a7a3'], 13, 32)
+etagere_materio(1147, 192, 1220, 203, 1.25, 's', 3, 0.62, 21)
+etagere_materio(1147, 203, 1160, 326, 2.0, 'w', 5, 0.62, 22)
+# comptoir blanc à bout arrondi, plateau en marbre, échantillons posés dessus
+_cx0, _cx1, _cy0, _cy1 = X(1098), X(1112), Y(300), Y(442)
+_rc = (_cx1 - _cx0) / 2
+_cp = [(_cx0, _cy0), (_cx1, _cy0)] + [(_cx0 + _rc + _rc * math.cos(math.radians(a)), _cy1 - _rc + _rc * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+_cs = PR(_cp, 0, 0.07, CHENE, FINE, smooth=True) + PR(_cp, 0.07, 0.87, '#f3f1ed', FINE, smooth=True)
+_cs += PR(_cp, 0.87, 0.91, MARBRE, FINE, smooth=True)
+_cs += SEGS([((_cx0 + 0.08, _cy0 + 0.5 + 1.1 * k_, 0.911), (_cx0 + 0.3, _cy0 + 0.8 + 1.1 * k_, 0.911)) for k_ in range(3)], '#cfcac3', 0.4)
+for k_, (yy, col, e) in enumerate(((0.35, '#c9b49a', 0.03), (1.0, '#e8e2d8', 0.05), (1.6, '#9d8f80', 0.025), (2.3, '#d6c2a8', 0.04), (3.1, '#7f8a72', 0.03))):
+    _cs += BOX(_cx0 + 0.08, _cy0 + yy, _cx1 - 0.08, _cy0 + yy + 0.3, 0.91, 0.91 + e, col, 0.35)
+shadow(_cp, op=0.08, grow=0.02)
+add(bb2(_cp, 0, 0.96), _cs, tag='meuble')
+# vitrine courbe : soubassement blanc, tablettes cintrées éclairées, joues et bandeau en chêne
+def vitrine_courbe(cx, cy, r0, r1, a0, a1, h, n=6, seed=5):
+    rr = random.Random(seed)
+    def seg(t0, t1, ra, rb):
+        return [(cx + ra * math.cos(t0), cy + ra * math.sin(t0)), (cx + rb * math.cos(t0), cy + rb * math.sin(t0)),
+                (cx + rb * math.cos(t1), cy + rb * math.sin(t1)), (cx + ra * math.cos(t1), cy + ra * math.sin(t1))]
     for k in range(n):
         t0 = math.radians(a0 + (a1 - a0) * k / n); t1 = math.radians(a0 + (a1 - a0) * (k + 1) / n)
-        Pp = [(cx + r0 * math.cos(t0), cy + r0 * math.sin(t0)), (cx + r1 * math.cos(t0), cy + r1 * math.sin(t0)),
-              (cx + r1 * math.cos(t1), cy + r1 * math.sin(t1)), (cx + r0 * math.cos(t1), cy + r0 * math.sin(t1))]
-        add(bb2(Pp, 0, h), PR(Pp, 0, h, WOOD, FINE))
-curved_shelf(X(1193), Y(362), m(33), m(46), 90, 180, 1.25)
+        Pp = seg(t0, t1, r0, r1); Pb = seg(t0, t1, r0, r1 - 0.12)
+        s = PR(Pp, 0, 0.06, CHENE, FINE) + PR(Pb, 0.06, 0.84, '#f3f1ed', FINE) + PR(Pp, 0.84, 0.88, CHENE, FINE)
+        for z in (1.3, 1.72):
+            s += PR(Pp, z, z + 0.035, CHENE, FINE)
+        for z in (0.88, 1.335, 1.755):
+            tm = (t0 + t1) / 2; ro = (r0 + r1) / 2
+            for j in range(rr.randint(1, 2)):
+                ta = tm + (j - 0.5) * (t1 - t0) * 0.45; d_ = 0.11
+                p0 = (cx + ro * math.cos(ta), cy + ro * math.sin(ta)); u_ = (-math.sin(ta), math.cos(ta))
+                col = rr.choice(ECHANTILLONS); hh = rr.uniform(0.14, 0.26)
+                s += P([(p0[0] - u_[0] * d_, p0[1] - u_[1] * d_, z), (p0[0] + u_[0] * d_, p0[1] + u_[1] * d_, z),
+                        (p0[0] + u_[0] * d_, p0[1] + u_[1] * d_, z + hh), (p0[0] - u_[0] * d_, p0[1] - u_[1] * d_, z + hh)], col, INK, 0.25)
+        arc_e = [(cx + r1 * math.cos(t0), cy + r1 * math.sin(t0)), (cx + r1 * math.cos(t1), cy + r1 * math.sin(t1))]
+        for z in (1.295, 1.715, 2.075):
+            tm_ = (t0 + t1) / 2   # rubans lumineux visibles du côté de la face avant seulement
+            s += L([(arc_e[0][0], arc_e[0][1], z), (arc_e[1][0], arc_e[1][1], z)], RUBAN, 1.3, n=[r(math.cos(tm_)), r(math.sin(tm_))])
+        s += PR(Pp, 2.08, 2.32, CHENE, FINE)
+        for (tt, fin) in ((t0, k == 0), (t1, k == n - 1)):
+            if fin:   # joues pleine hauteur aux deux bouts
+                Pj = seg(tt - 0.02, tt + 0.02, r0, r1) if k == 0 else seg(tt - 0.02, tt, r0, r1)
+                s += PR(Pj, 0, 2.32, CHENE, FINE)
+        add(bb2(Pp, 0, 2.32), s, tag='meuble')
+vitrine_courbe(X(1193), Y(362), m(33), m(46), 90, 180, 2.32)
 W(1160, 203, 1298, 207, H_CUT)
 Gl(1160, 207, 1164, 328)
 T(1158, 328, 1166, 360); D(1162, 330, 30, 90, 'glass')
@@ -613,7 +692,7 @@ W(935, 550, 1000, 554, HC); W(935, 554, 939, 610, HC); W(996, 554, 1000, 610, HC
 zone(939, 554, 996, 606, '#d4d3cf')
 
 # ====================================================================== EST : CONSULTATION, CAFÉTÉRIA
-bookshelf(*Pt(1078, 210), *Pt(1097, 447), 1.25, 4, faces='e')
+etagere_materio(1078, 210, 1097, 447, 2.2, 'e', 6, 0.62, 23)   # Matériauthèque : rayonnage le long du noyau
 cxb, cyb, rb = X(1150), Y(513), m(23.5)
 bar_pts = [(cxb + rb * math.cos(math.radians(a)), cyb + rb * math.sin(math.radians(a))) for a in range(180, 361, 15)]
 bar_pts += [(X(1173), Y(553)), (X(1126), Y(553))]
@@ -1248,6 +1327,31 @@ for xb_ in (_sx0 + 0.12, _sx1 - 0.12):
 f += G((X(826), _yT - 0.1, 1.75), PR(circle_pts(X(826), _yT - 0.1, 0.085, 14), 1.65, 1.8, '#2f2d2c', 0.4, smooth=True)
        + plant_small(X(826), _yT - 0.1, 1.72, pot='#2f2d2c'))
 mural((_sx0, _yT - 0.22, _sx1, _yT, 1.5, 2.05), f)
+
+# --- MATÉRIAUTHÈQUE : portique cintré en chêne à l'entrée du couloir, nervures cintrées au plafond
+_mx0, _mx1 = X(1097) + 0.006, X(1147) - 0.006
+def profil_cintre(W_, z_bas, z_haut, rayon, z_top=2.32, k=7):
+    """Bande sous plafond (t, z) : intrados à angles arrondis entre z_bas (côtés) et z_haut."""
+    pts = [(0, z_top), (W_, z_top), (W_, z_bas)]
+    pts += [(W_ - rayon + rayon * math.cos(math.pi / 2 * i / k), z_haut - rayon + rayon * math.sin(math.pi / 2 * i / k)) for i in range(k + 1)]
+    pts += [(rayon - rayon * math.cos(math.pi / 2 * (k - i) / k), z_haut - rayon + rayon * math.sin(math.pi / 2 * (k - i) / k)) for i in range(k + 1)]
+    pts += [(0, z_bas)]
+    return pts
+def nervure(y, ep, z_bas, z_haut, rayon, col, x0=_mx0, x1=_mx1):
+    W_ = x1 - x0
+    prof_ = profil_cintre(W_, z_bas, z_haut, rayon)
+    for (a_, b_) in morceaux(0, W_, 0.8):
+        pc = couper(prof_, 0, a_, b_)
+        if len(pc) < 3: continue
+        s = P([(x0 + t, y + ep, z) for t, z in pc], col, INK, 0.35, n=[0, 1])
+        if ep > 0.05:
+            s += P([(x0 + t, y, z) for t, z in pc], shade(col, 0.9), INK, 0.35, n=[0, -1])
+            s += P([(x0 + a_, y, 2.32), (x0 + b_, y, 2.32), (x0 + b_, y + ep, 2.32), (x0 + a_, y + ep, 2.32)], shade(col, 1.04), INK, 0.35)
+        zmin = min(z for t, z in pc)
+        add((x0 + a_, y, x0 + b_, y + ep, zmin, 2.32), s, tag='plafond')
+for k_ in range(10):
+    nervure(Y(222) + 0.38 * k_, 0.04, 2.02, 2.24, 0.3, CHENE)
+nervure(Y(356), 0.18, 1.9, 2.16, 0.4, CHENE, _mx0, X(1160) - 0.006)
 
 # ====================================================================== PERSONNES EN MOUVEMENT
 person(X(905), Y(184), 180, 'walk', ST(top=PETROLE_M))
