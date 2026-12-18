@@ -512,15 +512,63 @@ for tag, seats in (('A', seatsA), ('B', seatsB), ('C', seatsC)):
         task_chair(sx, sy, a, CHAR, pose, ST() if pose else None, seat=ASSISE_OS)
 
 
-# Box autonome (Interior ou Mute)
-Gl(617, 452, 747, 455); Gl(617, 524, 747, 527); Gl(744, 455, 747, 472); Gl(744, 503, 747, 524)
+# Horizon (poste à 2) et salle Quatro (réunion à 4), d'après le rendu de l'open space : cabines en
+# chêne, vitrages à cadres en chêne, claustra à lames verticales en chêne côté bench, cloison pleine
+# en chêne entre les deux, vitrage teinté rose et orangé côté sud de Quatro ; bureaux blancs sur
+# piètement chêne, fauteuils noirs à assise lin, écrans, plante, gourde, lampe noire.
+def claustra(a, b, c, d, h=2.45, pas=0.1, larg=0.035, prof=0.07):
+    """Claustra : lames verticales en chêne le long du segment (a, b)-(c, d) du plan, avec lisses."""
+    x0, y0, x1, y1 = X(a), Y(b), X(c), Y(d)
+    horiz = abs(x1 - x0) >= abs(y1 - y0)
+    s = []
+    if horiz:
+        ym = (y0 + y1) / 2; n_ = max(2, round(abs(x1 - x0) / pas))
+        for k in range(n_ + 1):
+            xx = min(x0, x1) + abs(x1 - x0) * k / n_
+            s += BOX(xx - larg / 2, ym - prof / 2, xx + larg / 2, ym + prof / 2, 0.02, h, CHENE, 0.35, top='#dcc09b')
+        for z in (0.0, h - 0.05):
+            s += BOX(min(x0, x1), ym - prof / 2, max(x0, x1), ym + prof / 2, z, z + 0.05, CHENE, 0.4)
+        bb = (min(x0, x1) - larg, ym - prof / 2, max(x0, x1) + larg, ym + prof / 2, 0, h)
+    else:
+        xm = (x0 + x1) / 2; n_ = max(2, round(abs(y1 - y0) / pas))
+        for k in range(n_ + 1):
+            yy = min(y0, y1) + abs(y1 - y0) * k / n_
+            s += BOX(xm - prof / 2, yy - larg / 2, xm + prof / 2, yy + larg / 2, 0.02, h, CHENE, 0.35, top='#dcc09b')
+        for z in (0.0, h - 0.05):
+            s += BOX(xm - prof / 2, min(y0, y1), xm + prof / 2, max(y0, y1), z, z + 0.05, CHENE, 0.4)
+        bb = (xm - prof / 2, min(y0, y1) - larg, xm + prof / 2, max(y0, y1) + larg, 0, h)
+    return add(bb, s, tag='vitre')
+Gl(617, 452, 690, 455)                       # Horizon : vitrage nord, doublé d'une claustra en chêne
+claustra(619, 450.5, 688, 450.5)
+Gl(693, 452, 747, 455)                       # Quatro : vitrage nord
+Gl(617, 524, 690, 527)                       # Horizon : vitrage sud
+_q = glass(X(693), Y(524), X(747), Y(527), 2.45, 1.2, 0, 0, 0.32, '#c9558e')   # Quatro : verre teinté rose
+_q['p'] += P([(X(693), Y(525.5), 1.25), (X(747), Y(525.5), 1.25), (X(747), Y(525.5), 2.45), (X(693), Y(525.5), 2.45)], '#e8a05e', None, 0, op=0.25)
+Gl(744, 455, 747, 472); Gl(744, 503, 747, 524)
 T(742, 472, 750, 503); D(747, 503, 31, -90, 'glass')
-Gl(690, 455, 693, 524)
-desk(*Pt(624, 458), *Pt(650, 522), h=0.74, top=WOOD, leg=CHAR, frame='trestle_y',
-     items=[lambda z: laptop(X(640), Y(470), 180, z), lambda z: desk_lamp(X(630), Y(495), 0, z), lambda z: mug(X(642), Y(508), z)])
-task_chair(*Pt(660, 470), 180, SAGE_D, 'sit_type', ST())
-task_chair(*Pt(660, 510), 180, SAGE_D)
+Box(690, 455, 693, 524, 0, 2.45, CHENE, 0.6, '#dcc09b')   # cloison pleine en chêne entre les deux salles
+desk(*Pt(624, 458), *Pt(650, 522), h=0.74, top=WHITE, leg=WOOD2, frame='trestle_y',
+     items=[lambda z: monitor(X(643), Y(472), 0, z), lambda z: monitor(X(643), Y(508), 0, z),
+            lambda z: laptop(X(646), Y(490), 0, z), lambda z: plant_small(X(630), Y(466), z),
+            lambda z: gourde(X(632), Y(492), z), lambda z: lampe_champi(X(630), Y(514), z, 0.3),
+            lambda z: mug(X(645), Y(480), z), lambda z: notebook(X(645), Y(500), 0, z)])
+task_chair(*Pt(660, 470), 180, CHAR, 'sit_type', ST(), seat=ASSISE_OS)
+task_chair(*Pt(660, 510), 180, CHAR, seat=ASSISE_OS)
 plant(*Pt(628, 432), 'leafy', 0.2, 0.42, 1.0)
+# Quatro : table blanche sur piètement chêne, quatre fauteuils, tableau blanc sur chevalet en chêne
+desk(*Pt(700, 478), *Pt(738, 502), h=0.74, top=WHITE, leg=WOOD2, frame='trestle',
+     items=[lambda z: laptop(X(712), Y(484), 90, z), lambda z: notebook(X(728), Y(496), 0, z),
+            lambda z: mug(X(722), Y(486), z), lambda z: gourde(X(732), Y(484), z, '#c9c4bc'),
+            lambda z: plant_small(X(706), Y(495), z)])
+for (gx, gy, a) in ((711, 467, 90), (727, 467, 90), (711, 513, -90), (727, 513, -90)):
+    task_chair(*Pt(gx, gy), a, CHAR, seat=ASSISE_OS)
+_tx, _ty0, _ty1 = X(697), Y(476), Y(504)
+_tb = SEGS([((_tx, _ty0 + 0.05, 0), (_tx, _ty0 + 0.05, 1.75)), ((_tx, _ty1 - 0.05, 0), (_tx, _ty1 - 0.05, 1.75))], INK, 1.8)
+_tb += SEGS([((_tx, _ty0 + 0.05, 0), (_tx, _ty0 + 0.05, 1.75)), ((_tx, _ty1 - 0.05, 0), (_tx, _ty1 - 0.05, 1.75))], CHENE, 1.0)
+_tb += P([(_tx + 0.01, _ty0, 0.95), (_tx + 0.01, _ty1, 0.95), (_tx + 0.01, _ty1, 1.7), (_tx + 0.01, _ty0, 1.7)], '#fbfaf8', INK, 0.45)
+_tb += L([(_tx + 0.012, _ty0 + 0.15, 1.45), (_tx + 0.012, _ty0 + 0.35, 1.5), (_tx + 0.012, _ty0 + 0.5, 1.42)], '#4d6e8a', 0.6)
+_tb += L([(_tx + 0.012, _ty0 + 0.15, 1.25), (_tx + 0.012, _ty0 + 0.6, 1.25)], '#c0392b', 0.6)
+add((_tx - 0.03, _ty0, _tx + 0.03, _ty1, 0, 1.75), _tb, tag='meuble')
 
 # ====================================================================== COLONNE DE SERVICES (casiers, box, SPIX)
 # Rendu de la colonne des box : façades vitrées à cadres en chêne sous une imposte blanche,
