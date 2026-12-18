@@ -165,6 +165,11 @@ personnages et végétation. Boutons **3D / Plan** en bas à droite.
   `outils/maquette/meubles.py` pour la maquette (relancer `export.py` après
   modification) et dans `src/styles/theme.css` (variables `--da-*`) pour
   l'interface et le dessin 2D. Couleurs des catégories : `src/config/espaces.json`.
+- **Décors des salles** : matières et mobilier repris des rendus des futurs
+  espaces (Écho, Orée, Halo, Nova, Ocelle, café, open space, Matériauthèque) :
+  couleurs et petits éléments (`suspension`, `rideau`, `pouf`, `moquette`…) en
+  fin de `outils/maquette/meubles.py`, décors muraux et plafonds dans la section
+  « DÉCORS DES SALLES » de `plateau.py`. Le dessin 2D n'est pas modifié.
 
 L'ancien aperçu three.js limité au secteur nord (`src/plan3d/`) n'est plus affiché ;
 son code est conservé.

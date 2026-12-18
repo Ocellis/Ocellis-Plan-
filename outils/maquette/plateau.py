@@ -85,19 +85,31 @@ def zone(a, b, c, d, col, lines=None, step=0.18, lop=0.35):
         col_l = GREYM if lines == 'grid' else ('#2b2724' if lines == 'hatch' else '#b39a87')
         floor_lines(Ls, col_l, 0.25 if lines == 'grid' else 0.3, sop=lop, det=1)
 
-zone(612, 162, 805, 716, OFFICE)
-zone(1167, 68, 1298, 203, OFFICE)
-zone(612, 68, 798, 160, WOODF, 'x', 0.16)
-zone(803, 68, 908, 160, WOODF, 'x', 0.16)
-zone(1078, 68, 1162, 162, WOODF, 'x', 0.16)
-zone(1162, 207, 1298, 392, WOODF, 'y', 0.16)
+# Sols d'après les rendus des futurs espaces : moquettes chinées dans les salles et l'espace de
+# travail, béton ciré clair au Bistro, bande de parquet en chevrons le long des box.
+def rect(a, b, c, d): return [Pt(a, b), Pt(c, b), Pt(c, d), Pt(a, d)]
+moquette(rect(612, 162, 805, 716), '#dedcd7', ['#d0cdc7', '#e8e6e2', '#c9c6c0'], 5)            # îlots : moquette grise
+moquette(rect(1167, 68, 1298, 203), '#ebe4da', ['#ded5c9', '#f3eee7'], 6)                     # Orée : moquette lin
+moquette(rect(612, 68, 798, 160), '#dddcd2', ['#cfcfc3', '#e8e7df', '#c8c9bb'], 7)            # Nova : gris vert
+moquette(rect(803, 68, 908, 160), '#d8c9b8', ['#c4b29e', '#e6dacd', '#b9a48e'], 8, 40)        # Écho : chiné brun
+moquette(rect(1078, 68, 1162, 162), '#dfdcd5', ['#cbc7bf', '#eceae5', '#b9b5ad'], 9, 40)      # Halo : chiné gris
+moquette(rect(1162, 207, 1298, 392), '#cdbcab', ['#b29e8a', '#ddd0c3', '#9d8774'], 10, 44)    # Ocelle : moquette à motif brun
+# bande de parquet en chevrons devant la colonne des box et des casiers
+_hx0, _hx1, _hy0, _hy1 = X(784), X(805), Y(207), Y(690)
+floor_poly([(_hx0, _hy0), (_hx1, _hy0), (_hx1, _hy1), (_hx0, _hy1)], '#e6cfae', INK, 0.4, z=0.002)
+_ch, _xm, _Ls = 0.16, (_hx0 + _hx1) / 2, []
+_yy = _hy0
+while _yy < _hy1 - 0.01:
+    _y2 = min(_hy1, _yy + _ch)
+    _Ls += [((_hx0, _yy + _ch), (_xm, _yy)), ((_xm, _yy), (_hx1, _yy + _ch))] if _yy + _ch <= _hy1 else []
+    _yy += _ch / 2
+floor_lines(_Ls, '#b9936d', 0.32, z=0.003, sop=0.6, det=1)
+floor_lines([((_xm, _hy0), (_xm, _hy1))], '#b9936d', 0.4, z=0.003, sop=0.6)
 zone(640, 819, 823, 937, WOODF, 'x', 0.16)
 zone(647, 719, 772, 815, WOODF, 'x', 0.16)
 zone(617, 455, 744, 524, WOODF, 'x', 0.16)
-zone(1097, 395, 1298, 937, '#f2ebe4', 'grid', 0.6, 0.22)
-# lavis terracotta très léger, en dégradé (piste d'ambiance)
-for k, (rx, ry, op) in enumerate(((3.0, 7.4, 0.05), (2.5, 6.2, 0.05), (2.0, 5.0, 0.05), (1.5, 3.8, 0.05), (1.0, 2.6, 0.05))):
-    floor_poly(circle_pts(X(1190), Y(666), rx, 48, ry=ry), TERRA, op=op)
+# Bistro et Lobby : béton ciré clair, finement moucheté (rendus du café)
+moquette(rect(1097, 395, 1298, 937), '#ebe6df', ['#d9d2c9', '#f5f2ed', '#cfc6bb'], 12, 18)
 zone(1078, 555, 1126, 665, WOODF, 'x', 0.16)
 zone(847, 774, 1092, 937, TILE, 'grid', 0.3, 0.35)
 zone(863, 208, 1072, 686, CORE)
@@ -130,7 +142,8 @@ def rug_round(cx, cy, rad, col):
             floor_poly(circle_pts(cx, cy, rr, 40), 'none', ROSE_D, 0.35)
 
 rug_rect(652, 96, 772, 156, SAGE_L)
-rug_round(X(1237), Y(447), 0.85, '#e6d2c3')
+# tapis rond à anneaux rose, pêche et jaune (rendus du café)
+tapis_rond(X(1237), Y(447), [(1.0, '#e7a3a0', 0, 0), (0.78, '#eeb79e', 0.07, 0.06), (0.55, '#efc489', 0.13, 0.11), (0.3, '#eab45e', 0.18, 0.15)])
 
 def stair(a, b, c, d, axis='y', step=0.28, arrow=None):
     x0, y0, x1, y1 = X(a), Y(b), X(c), Y(d)
@@ -181,16 +194,18 @@ W(612, 159, 740, 162)   # façade de NOVA : mur plein jusqu'au vitrage près de 
 Gl(740, 159, 767, 162)
 T(767, 158, 798, 163); D(798, 161, 31, -90)
 W(798, 68, 803, 161, H_CUT)
-sofa(*Pt(617, 68), *Pt(798, 92), back='n', col=ROSE, arms=False, pillows=5, persons=[(0.55, 'sit_talk')])
-sofa(*Pt(617, 92), *Pt(641, 120), back='w', col=ROSE, arms=False, modules=1)
-sofa(*Pt(774, 92), *Pt(798, 120), back='e', col=ROSE, arms=False, modules=1)
-table_shape(rrect_pts(*Pt(682, 98), m(19), m(15), 0.05), h=0.38, top=WOOD, ped=[(X(682), Y(98), m(15), m(11))], leg=WOOD2)
-table_shape(rrect_pts(*Pt(738, 97), m(19), m(15), 0.05), h=0.38, top=WOOD, ped=[(X(738), Y(97), m(15), m(11))], leg=WOOD2)
+# Rendus « Nova » : canapé modulaire gris taupe, coussins moutarde et olive, tables en C en bois,
+# fauteuil olive, fresque aquarelle (dunes et mer) au mur, rideaux de lin et vagues de feutre jaune au plafond.
+COUSSINS_NOVA = [MOUTARDE, OLIVE, '#b9b48f', MOUTARDE]
+sofa(*Pt(617, 68), *Pt(798, 92), back='n', col=TAUPE, arms=False, pillows=5, pcol=COUSSINS_NOVA, persons=[(0.55, 'sit_talk')])
+sofa(*Pt(617, 92), *Pt(641, 120), back='w', col=TAUPE, arms=False, modules=1, pillows=1, pcol=[MOUTARDE])
+sofa(*Pt(774, 92), *Pt(798, 120), back='e', col=TAUPE, arms=False, modules=1, pillows=1, pcol=[OLIVE])
+table_c(*Pt(682, 98), 90, 0.5, 0.42, 0.62)
+table_c(*Pt(738, 97), 90, 0.5, 0.42, 0.62)
 desk(*Pt(703, 127), *Pt(745, 148), h=0.38, top=WOOD, leg=WOOD2,
      items=[lambda z: mug(X(712), Y(134), z), lambda z: notebook(X(730), Y(138), 10, z, PETROLE_M), lambda z: plant_small(X(740), Y(132), z)])
-armchair(*Pt(638, 141), -28, col=ROSE_D, person='sit_relax', w=0.8, d=0.8)
-table_round(*Pt(653, 153), 0.17, h=0.5, top=WOOD, items=[lambda z: mug(X(653), Y(153), z)])
-desk(*Pt(668, 152), *Pt(740, 159), h=0.75, top=WOOD, leg=WOOD2, frame='trestle')
+armchair(*Pt(638, 141), -28, col=OLIVE, person='sit_relax', w=0.8, d=0.8)
+table_c(*Pt(655, 153), -28, 0.4, 0.34, 0.6)
 plant(*Pt(784, 140), 'leafy', 0.17, 0.4, 0.9)
 def floor_lamp(x, y, h=1.6):
     s = C((x, y, 0), 5, 2.4, CHAR, INK, 0.4) + L([(x, y, 0), (x, y, h)], INK, 0.8)
@@ -203,28 +218,33 @@ def frame(gx0, gx1, z0, z1, col):
     s = P([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], '#f7f3ec', INK, 0.6, n=[0, 1])
     s += P([(x0 + i, y, z0 + i), (x1 - i, y, z0 + i), (x1 - i, y, z1 - i), (x0 + i, y, z1 - i)], col, INK, 0.35, n=[0, 1])
     return add((x0, Y(68), x1, Y(68) + 0.02, z0, z1), s)
-frame(650, 672, 1.35, 1.95, SAGE)
-frame(680, 700, 1.45, 1.85, PETROLE_L)
+# (les cadres du mur nord de Nova laissent la place à la fresque, voir « DÉCORS DES SALLES »)
 
 # --- ÉCHO (Quatro fermée)
 Gl(803, 159, 877, 162)
 T(877, 158, 908, 163); D(877, 161, 31, 0, 'glass')
 W(908, 58, 916, 162, H_CUT)
-desk(*Pt(803, 96), *Pt(872, 132), h=0.74, top=WHITE, leg=CHAR,
+# Rendu « Écho » : table en chêne clair, fauteuils coquille en bouclette grise sur piètement noir,
+# pouf orange à petit dossier, trois suspensions globe, miroir rond, plafond en feutre pêche.
+desk(*Pt(803, 96), *Pt(872, 132), h=0.74, top=WOOD, leg=CUIVRE, frame='trestle',
      items=[lambda z: laptop(X(830), Y(104), 90, z), lambda z: laptop(X(858), Y(124), -90, z),
-            lambda z: mug(X(845), Y(110), z), lambda z: notebook(X(838), Y(122), 0, z)])
-shell_chair(*Pt(835, 88), 90, PETROLE_M, 'sit_type', ST())
-shell_chair(*Pt(860, 88), 90, PETROLE_M, 'sit_talk', ST())
-shell_chair(*Pt(835, 141), -90, PETROLE_M)
-shell_chair(*Pt(860, 141), -90, PETROLE_M)
-Pc = circle_pts(X(901), Y(86), 0.23, 20)   # ÉCHO : pouf (à la place du petit fauteuil)
-add(bb2(Pc, 0, 0.42), PR(Pc, 0, 0.42, ROSE_D, FINE, smooth=True), tag='siege')
+            lambda z: mug(X(845), Y(110), z), lambda z: notebook(X(838), Y(122), 0, z),
+            lambda z: PR(circle_pts(X(814), Y(102), 0.045, 12), z, z + 0.24, GLASS, 0.4, smooth=True)])
+GRIS_BOUCLE = '#c4bdb3'
+shell_chair(*Pt(835, 88), 90, GRIS_BOUCLE, 'sit_type', ST(), legs=CHAR)
+shell_chair(*Pt(860, 88), 90, GRIS_BOUCLE, 'sit_talk', ST(), legs=CHAR)
+shell_chair(*Pt(835, 141), -90, GRIS_BOUCLE, legs=CHAR)
+shell_chair(*Pt(860, 141), -90, GRIS_BOUCLE, legs=CHAR)
+pouf(X(901), Y(86), 0.23, 0.42, ORANGE, dossier=True, ang=-135)   # ÉCHO : pouf orange (à la place du petit fauteuil)
+for (gx_, gy_, zb) in ((826, 110, 1.55), (845, 116, 1.42), (862, 109, 1.62)):
+    suspension(X(gx_), Y(gy_), 2.32, zb, 'globe')
 def wall_screen(x, y, ang, z0=1.0, w=1.1, hgt=0.65, tag=None):
     f = (math.cos(math.radians(ang)), math.sin(math.radians(ang)))
     Pp = rect_pts(x, y, 0.04, w, ang)
     s = PR(Pp, z0, z0 + hgt, '#c9c5bf', 0.5, face=[r(f[0]), r(f[1]), ECRAN_NOIR])
     s += logo_ecran(x + f[0] * 0.02, y + f[1] * 0.02, z0 + hgt / 2, f[0], f[1], w * 0.55)   # écran noir, logo blanc
-    return add(bb2(Pp, z0, z0 + hgt), s, tag=tag)
+    s += PR(rect_pts(x + f[0] * 0.02, y + f[1] * 0.02, 0.07, w * 0.62, ang), z0 - 0.13, z0 - 0.05, '#2f2e2d', 0.4)   # barre de son (visio)
+    return add(bb2(Pp, z0 - 0.13, z0 + hgt), s, tag=tag)
 wall_screen(X(805), Y(114), 0)
 wall_screen(X(704), Y(159.75) - 0.025, -90, 1.05, 1.5, 0.84, tag='ecran')   # NOVA : écran TV sur le mur de façade
 
@@ -257,9 +277,12 @@ W(1078, 160, 1087, 164)
 T(1087, 159, 1117, 165); D(1087, 162, 30, 0, 'glass')
 Gl(1117, 160, 1162, 164)
 W(1162, 58, 1167, 164, H_CUT)
-sofa(*Pt(1132, 76), *Pt(1160, 156), back='e', col=PETROLE_L, arms=True, pillows=2, persons=[(0.28, 'sit_talk'), (0.62, 'sit_relax')])
-table_round(*Pt(1121, 96), m(8), h=0.45, top=WOOD, items=[lambda z: mug(X(1121), Y(96), z)])
-table_round(*Pt(1121, 130), m(9), h=0.45, top=WOOD, items=[lambda z: notebook(X(1121), Y(130), 30, z)])
+# Rendu « Halo » : canapé en bouclette crème, coussins rose et chinés, tables d'appoint corail,
+# murs vert sauge, liseré rose, cercle lumineux, rideau vert profond, caisson vert sur roulettes.
+sofa(*Pt(1132, 76), *Pt(1160, 156), back='e', col=BOUCLE, arms=True, pillows=2, pcol=['#d9a196', '#cfc5b5'],
+     persons=[(0.28, 'sit_talk'), (0.62, 'sit_relax')])
+table_round(*Pt(1121, 96), m(8), h=0.55, top=CORAIL, base=CORAIL, items=[lambda z: mug(X(1121), Y(96), z)])
+table_round(*Pt(1121, 130), m(9), h=0.55, top=CORAIL, base=CORAIL, items=[lambda z: notebook(X(1121), Y(130), 30, z)])
 def tv_stand(x, y, ang):
     fa = math.radians(ang)
     s = []
@@ -272,7 +295,8 @@ def tv_stand(x, y, ang):
     s += logo_ecran(x + math.cos(fa) * 0.03, y + math.sin(fa) * 0.03, (0.95 + 1.68) / 2, math.cos(fa), math.sin(fa), 1.25 * 0.55)
     s += C((x, y, 1.72), 1.2, 1.2, INK, 'none', 0)
     return add((x - 0.22, y - 0.66, x + 0.22, y + 0.66, 0, 1.75), s)
-tv_stand(*Pt(1087, 116), 0)
+# écran mural (le pied mobile laisse la place à l'écran fixé au mur, comme sur le rendu)
+wall_screen(X(1078) + 0.03, Y(112), 0, 1.0, 1.15, 0.66, tag='ecran')
 def green_wall(x, y0, y1, z0, z1, seed=4):
     rr = random.Random(seed)
     n = [1, 0]
@@ -284,24 +308,51 @@ def green_wall(x, y0, y1, z0, z1, seed=4):
                   rr.choice([SAGE, SAGE_D, '#9da38a', VERT_GRIS, SAGE_L, SAGE_D]), 0.25, n=n, det=1)
     s += L([(x + 0.012, y0 + 0.02, z0), (x + 0.012, y0 + 0.02, z1 - 0.02), (x + 0.012, y1 - 0.02, z1 - 0.02), (x + 0.012, y1 - 0.02, z0)], WOOD2, 1.6, n=n)
     return add((x, y0, x + 0.02, y1, z0, z1), s)
-green_wall(X(1078) + 0.005, Y(70), Y(158), 0.0, 2.3)
 
 # --- OREE (Touchdown)
-desk(*Pt(1167, 68), *Pt(1189, 163), h=1.05, top=WOOD, leg=CHAR, frame='trestle_y',
-     items=[lambda z: laptop(X(1180), Y(130), 180, z), lambda z: mug(X(1182), Y(150), z)])
-stool(*Pt(1197, 90), 0.75, SAGE_D)
-stool(*Pt(1197, 133), 0.75, SAGE_D, 'sit_type', 180, ST(casque=True))   # casque audio (salle silence)
-desk(*Pt(1268, 70), *Pt(1292, 205), h=0.74, top=WHITE, leg=CHAR, frame='trestle_y',
-     items=[lambda z: monitor(X(1285), Y(86), 180, z), lambda z: monitor(X(1285), Y(131), 180, z), lambda z: monitor(X(1285), Y(176), 180, z),
-            lambda z: desk_lamp(X(1288), Y(108), 180, z), lambda z: laptop(X(1278), Y(131), 0, z)])
-task_chair(*Pt(1260, 86), 0)
-task_chair(*Pt(1260, 131), 0, None, 'sit_type', ST(casque=True))   # casque audio
-task_chair(*Pt(1260, 176), 0)
-frame(1205, 1240, 1.3, 1.9, BEIGE_D)
+# Rendu « Orée » : plans de travail en pierre claire sur chêne, séparateurs en feutre gris,
+# lampes champignon noires, fauteuils maille blanche ; au mur, panneaux de feutre en arches sur
+# bardage chêne et soubassement en terrazzo (voir « DÉCORS DES SALLES »).
+PIERRE = '#efeae3'; FEUTRE_GRIS = '#d6d3ce'
+def lampe_champi(x, y, z, h=0.38):
+    s = C((x, y, z + 0.005), 2.0, 1.1, '#2f2d2c', INK, 0.35) + L([(x, y, z), (x, y, z + h)], '#2f2d2c', 0.9)
+    s += PR(circle_pts(x, y, 0.13, 14), z + h - 0.02, z + h + 0.03, '#2f2d2c', 0.4, smooth=True)
+    return s
+def separateur(x, y, z, ang, w=0.55, h=0.32):
+    return PR(rrect_pts(x, y, 0.025, w, 0.012, ang), z, z + h, FEUTRE_GRIS, 0.4)
+def gourde(x, y, z, col='#5d6b4f'):
+    return PR(circle_pts(x, y, 0.035, 10), z, z + 0.24, col, 0.4, smooth=True)
+desk(*Pt(1167, 68), *Pt(1189, 163), h=1.05, top=PIERRE, leg=WOOD2, frame='trestle_y',
+     items=[lambda z: laptop(X(1180), Y(130), 180, z), lambda z: mug(X(1182), Y(150), z),
+            lambda z: lampe_champi(X(1172), Y(112), z), lambda z: gourde(X(1178), Y(118), z),
+            lambda z: separateur(X(1170), Y(140), z, 90, 0.45), lambda z: lampe_champi(X(1172), Y(158), z),
+            lambda z: plant_small(X(1176), Y(76), z)])
+stool(*Pt(1197, 90), 0.75, '#d9d3ca', legs=CHAR)
+stool(*Pt(1197, 133), 0.75, '#d9d3ca', 'sit_type', 180, ST(casque=True), legs=CHAR)   # casque audio (salle silence)
+desk(*Pt(1268, 70), *Pt(1292, 205), h=0.74, top=PIERRE, leg=WOOD2, frame='trestle_y',
+     items=[lambda z: laptop(X(1278), Y(86), 0, z), lambda z: laptop(X(1278), Y(131), 0, z),
+            lambda z: separateur(X(1286), Y(108), z, 0), lambda z: separateur(X(1286), Y(154), z, 0),
+            lambda z: lampe_champi(X(1288), Y(196), z), lambda z: notebook(X(1280), Y(176), 0, z, BEIGE_D)])
+CH_BLANCHE = '#e8e4de'
+def bouquet(x, y, z, rr=None):
+    """Vase blanc et bouquet d'hortensias blancs (table d'Ocelle)."""
+    rr = rr or random.Random(int(x * 97 + y * 31))
+    s = PR(circle_pts(x, y, 0.08, 14), z, z + 0.18, '#f4f1ec', 0.4, smooth=True)
+    top = (x, y, z + 0.18)
+    s += leaf_fan(top, rr, 7, 0.1, 0.16, 1.0, [SAGE_D, SAGE], up=0.05, sw=0.3)
+    for k in range(9):
+        a = rr.uniform(0, 6.28); d = rr.uniform(0, 4.5)
+        s += [['C', r(top[0]), r(top[1]), r(top[2]), 2.6, 2.4, rr.choice(['#f3f1e6', '#e6ead6', '#fbfaf3']), INK, 0.3,
+               {'dx': r(d * math.cos(a)), 'dy': r(-5 + d * 0.6 * math.sin(a))}]]
+    return s
+task_chair(*Pt(1260, 86), 0, CH_BLANCHE, seat='#bdb2a6', base='#e8e4de')
+task_chair(*Pt(1260, 131), 0, CH_BLANCHE, 'sit_type', ST(casque=True), seat='#bdb2a6', base='#e8e4de')   # casque audio
+task_chair(*Pt(1260, 176), 0, CH_BLANCHE, seat='#bdb2a6', base='#e8e4de')
 
 # --- Matériauthèque + OCELLE (salle de réunion)
-bookshelf(*Pt(1147, 192), *Pt(1220, 203), 1.25, 4)
-bookshelf(*Pt(1147, 203), *Pt(1160, 326), 1.25, 4)
+ECHANTILLONS = ['#d9cfc2', '#b9a58f', '#e8e2d8', '#9d8f80', '#c9b49a', '#7f8a72', '#d6c2a8', '#efece6', '#a88f75', '#c4c0b8']
+bookshelf(*Pt(1147, 192), *Pt(1220, 203), 1.25, 4, palette=ECHANTILLONS)
+bookshelf(*Pt(1147, 203), *Pt(1160, 326), 1.25, 4, palette=ECHANTILLONS)
 def curved_shelf(cx, cy, r0, r1, a0, a1, h, n=6):
     for k in range(n):
         t0 = math.radians(a0 + (a1 - a0) * k / n); t1 = math.radians(a0 + (a1 - a0) * (k + 1) / n)
@@ -322,16 +373,22 @@ desk(*Pt(1180, 207), *Pt(1252, 213), h=0.8, top=WOOD, leg=WOOD2, frame='trestle'
 table_shape(rrect_pts(*Pt(1216, 290), m(42), m(84), 0.12), h=0.74, top=WOOD,
             ped=[(X(1216), Y(262), 0.12, 0.6), (X(1216), Y(318), 0.12, 0.6)], leg=CHAR,
             items=[lambda z: laptop(X(1206), Y(268), 180, z), lambda z: laptop(X(1226), Y(300), 0, z),
-                   lambda z: mug(X(1222), Y(278), z), lambda z: notebook(X(1207), Y(312), 0, z), lambda z: mug(X(1210), Y(292), z)])
-shell_chair(*Pt(1186, 264), 0, SAGE, 'sit_type', ST())
-shell_chair(*Pt(1246, 264), 180, SAGE)
-shell_chair(*Pt(1186, 290), 0, SAGE, 'sit_talk', ST())
-shell_chair(*Pt(1246, 290), 180, SAGE, 'sit_relax', ST())
-shell_chair(*Pt(1186, 316), 0, SAGE)
-shell_chair(*Pt(1246, 316), 180, SAGE)
+                   lambda z: mug(X(1222), Y(278), z), lambda z: notebook(X(1207), Y(312), 0, z), lambda z: mug(X(1210), Y(292), z),
+                   lambda z: bouquet(X(1216), Y(287), z)])
+# Rendus « Ocelle » : fauteuils vert olive sur chêne, banquette verte à boudins, boiseries vertes
+# derrière l'écran, panneaux à chevrons, suspension sculpturale, bouquet d'hortensias sur la table.
+VERT_OCELLE = '#7f8a66'
+for (gx_, gy_, a, pose) in ((1186, 264, 0, 'sit_type'), (1246, 264, 180, None), (1186, 290, 0, 'sit_talk'),
+                            (1246, 290, 180, 'sit_relax'), (1186, 316, 0, None), (1246, 316, 180, None)):
+    shell_chair(*Pt(gx_, gy_), a, VERT_OCELLE, pose, ST() if pose else None, legs=WOOD)
 # Jeu « objets cachés » : un cocker dort sur la banquette (src/jeu/objets.ts : même point)
-sofa(*Pt(1197, 367), *Pt(1293, 390), back='s', col=ROSE, arms=False, pillows=3,
+BANQ_OCELLE = '#86a07b'
+sofa(*Pt(1197, 367), *Pt(1293, 390), back='s', col=BANQ_OCELLE, arms=False, pillows=0,
      items=[lambda z: cocker_dort(X(1197) + 1.0, Y(367) + 0.24, z, 180)])
+# dossier à boudins horizontaux (traits sur la face avant du dossier)
+_yb = Y(390) - 0.18 - 0.003
+add((X(1197), _yb - 0.01, X(1293), _yb, 0.4, 0.8),
+    SEGS([((X(1199), _yb, z_), (X(1291), _yb, z_)) for z_ in (0.52, 0.62, 0.72)], shade(BANQ_OCELLE, 0.78), 1.1, n=[0, -1]), tag='siege')
 wall_screen(X(1216), Y(212), 90, 1.05, 1.2, 0.7)
 
 # ====================================================================== ESPACE DE TRAVAIL OUVERT (3 benchs x 6)
@@ -349,14 +406,16 @@ def bench(gx0, gy0, gx1, gy1, tops, rows=3):
         if rr.random() < 0.6: items.append(lambda z, cx=cx: mug(cx - 0.3, y1 - 0.2, z))
         if rr.random() < 0.5: items.append(lambda z, cx=cx: notebook(cx - 0.18, y1 - 0.3, 0, z))
         if rr.random() < 0.35: items.append(lambda z, a=a: plant_small(a + 0.12, ym - 0.3, z))
-        desk(a, y0, b, y1, 0.74, tops[k % len(tops)], CHAR, items=items, panel=('x', SAGE), frame='trestle')
+        desk(a, y0, b, y1, 0.74, tops[k % len(tops)], WOOD2, items=items, panel=('x', '#e4e1dc'), frame='trestle')
         seats.append((cx, y0 - 0.32, 90))
         seats.append((cx, y1 + 0.32, -90))
     return seats
 
-seatsA = bench(615, 207, 754, 263, [WOOD, WHITE, WOOD])
-seatsB = bench(617, 338, 755, 394, [WOOD])
+# Rendus des îlots : plateaux blancs sur piètement chêne, fauteuils noirs à assise lin, écrans clairs
+seatsA = bench(615, 207, 754, 263, [WHITE])
+seatsB = bench(617, 338, 755, 394, [WHITE])
 seatsC = bench(618, 587, 757, 643, [WHITE])
+ASSISE_OS = '#cdbfae'
 occ = {('A', 3): 'sit_type', ('A', 4): 'sit_phone', ('B', 1): 'sit_type', ('B', 4): 'sit_type',
        ('C', 0): 'sit_type', ('C', 2): 'sit_talk'}
 SIEGE_MARCHEUR = {}   # poste libre où vient s'asseoir le personnage animé (bench C, rangée nord)
@@ -365,12 +424,12 @@ for tag, seats in (('A', seatsA), ('B', seatsB), ('C', seatsC)):
         pose = occ.get((tag, i))
         if (tag, i) == ('C', 4):
             # Le fauteuil est dessiné par l'animation (vide, puis occupé) : il sort de la scène fixe.
-            col = meubles.R.choice([CHAR, '#77726c', SAGE_D, '#77726c'])   # même tirage que task_chair
-            o = task_chair(sx, sy, a, col)
+            col = CHAR
+            o = task_chair(sx, sy, a, col, seat=ASSISE_OS)
             eng.OBJS.remove(o)
             SIEGE_MARCHEUR.update(x=sx, y=sy, a=a, col=col, vide=o)
             continue
-        task_chair(sx, sy, a, None, pose, ST() if pose else None)
+        task_chair(sx, sy, a, CHAR, pose, ST() if pose else None, seat=ASSISE_OS)
 
 
 # Box autonome (Interior ou Mute)
@@ -385,8 +444,10 @@ plant(*Pt(628, 432), 'leafy', 0.2, 0.42, 1.0)
 
 # ====================================================================== COLONNE DE SERVICES (casiers, box, SPIX)
 lockers(*Pt(805, 214), *Pt(857, 232), 1.35, 4, 3, WOOD)
-desk(*Pt(806, 274), *Pt(856, 289), h=1.05, top=WHITE, leg=CHAR, frame='trestle')
-stool(*Pt(830, 265), 0.75, PETROLE_M)
+# niche haute (rendu) : tablette en chêne, tabouret ergonomique noir, étagère et plante au-dessus
+desk(*Pt(806, 274), *Pt(856, 289), h=1.05, top=WOOD, leg=WOOD2, frame='trestle',
+     items=[lambda z: laptop(X(828), Y(281), -90, z), lambda z: lampe_champi(X(812), Y(284), z, 0.3)])
+stool(*Pt(830, 265), 0.68, '#2f2d2c', legs=CHAR)
 W(805, 289, 808, 313, 2.1); T(803, 313, 810, 337); W(805, 337, 808, 372, 2.1); T(803, 372, 810, 396); W(805, 396, 808, 420, 2.1)
 D(807, 313, 24, 180); D(807, 372, 24, 180)
 W(808, 289, 858, 292, H_CUT); W(808, 347, 858, 350, H_CUT); W(808, 417, 858, 420, H_CUT)
@@ -397,8 +458,9 @@ SPIX_PAROI = WOOD2; SPIX_DESSUS = OAK_DARK
 for (a, b, c, d, h) in ((810, 350, 856, 354, H_PORTE), (852, 354, 856, 417, H_PORTE), (810, 354, 814, 372, H_PORTE),
                         (810, 396, 814, 413, H_PORTE), (810, 413, 856, 417, H_PORTE)):
     Box(a, b, c, d, 0, h, SPIX_PAROI, 0.8, SPIX_DESSUS)
-sofa(*Pt(814, 354), *Pt(852, 368), back='n', col=TERRA, arms=False, modules=2, persons=[(0.5, 'sit_talk')])
-sofa(*Pt(814, 399), *Pt(852, 413), back='s', col=TERRA, arms=False, modules=2)
+VIEUX_ROSE = '#b98c7f'
+sofa(*Pt(814, 354), *Pt(852, 368), back='n', col=VIEUX_ROSE, arms=False, modules=2, persons=[(0.5, 'sit_talk')])
+sofa(*Pt(814, 399), *Pt(852, 413), back='s', col=VIEUX_ROSE, arms=False, modules=2)
 desk(*Pt(832, 373), *Pt(851, 394), h=0.74, top=GREYM, leg=CHAR, items=[lambda z: laptop(X(841), Y(378), 90, z)])
 lockers(*Pt(806, 420), *Pt(856, 437), 1.35, 4, 3, WOOD)
 lockers(*Pt(808, 505), *Pt(857, 522), 1.35, 4, 3, WOOD)
@@ -408,8 +470,8 @@ for (a, b, c, d, h) in ((810, 523, 856, 527, H_PORTE), (852, 527, 856, 596, H_PO
     Box(a, b, c, d, 0, h, SPIX_PAROI, 0.8, SPIX_DESSUS)
 T(808, 547, 816, 577)
 D(812, 577, 28, -90, 'glass')
-sofa(*Pt(814, 527), *Pt(852, 543), back='n', col=TERRA, arms=False, modules=2, persons=[(0.5, 'sit_phone')])
-sofa(*Pt(814, 580), *Pt(852, 596), back='s', col=TERRA, arms=False, modules=2)
+sofa(*Pt(814, 527), *Pt(852, 543), back='n', col=VIEUX_ROSE, arms=False, modules=2, persons=[(0.5, 'sit_phone')])
+sofa(*Pt(814, 580), *Pt(852, 596), back='s', col=VIEUX_ROSE, arms=False, modules=2)
 desk(*Pt(832, 551), *Pt(851, 573), h=0.74, top=GREYM, leg=CHAR, items=[lambda z: laptop(X(841), Y(556), 90, z)])
 # Touchdown : poste une place ouvert, sans porte : un simple retour d'angle (paroi nord et
 # amorce côté couloir), dans les mêmes tons que les box
@@ -417,7 +479,7 @@ for (a, b, c, d, h) in ((810, 601, 856, 605, H_PORTE), (810, 605, 814, 627, H_PO
     Box(a, b, c, d, 0, h, SPIX_PAROI, 0.8, SPIX_DESSUS)
 desk(*Pt(816, 605), *Pt(850, 618), h=0.74, top=GREYM, leg=CHAR,
      items=[lambda z: laptop(X(833), Y(610), 90, z), lambda z: desk_lamp(X(846), Y(609), 90, z)])
-sofa(*Pt(820, 634), *Pt(846, 650), back='s', col=TERRA, arms=False, modules=1, persons=[(0.5, 'sit_type')])
+sofa(*Pt(820, 634), *Pt(846, 650), back='s', col=VIEUX_ROSE, arms=False, modules=1, persons=[(0.5, 'sit_type')])
 lockers(*Pt(811, 657), *Pt(857, 674), 1.35, 3, 3, WOOD)
 
 # ====================================================================== NOYAU (simplifié)
@@ -459,11 +521,17 @@ bookshelf(*Pt(1078, 210), *Pt(1097, 447), 1.25, 4, faces='e')
 cxb, cyb, rb = X(1150), Y(513), m(23.5)
 bar_pts = [(cxb + rb * math.cos(math.radians(a)), cyb + rb * math.sin(math.radians(a))) for a in range(180, 361, 15)]
 bar_pts += [(X(1173), Y(553)), (X(1126), Y(553))]
-add(bb2(bar_pts, 0, 1.05), PR(bar_pts, 0, 1.05, BEIGE, FINE, smooth=True, top=WOOD))
-stool(*Pt(1143, 489), 0.75, TERRA)
-stool(*Pt(1167, 495), 0.75, TERRA, 'sit_cup', 135, ST())
-stool(*Pt(1181, 516), 0.75, TERRA)
-stool(*Pt(1181, 540), 0.75, TERRA)
+# Rendus du Bistro : comptoir courbe en chêne cannelé, plateau en terrazzo blanc, tabourets noirs
+_bar = PR(bar_pts, 0, 1.05, '#d4b38d', FINE, smooth=True, top=MARBRE)
+for a in range(183, 358, 6):   # cannelures, visibles seulement du côté de la caméra
+    ca_, sa_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+    _bar += L([(cxb + rb * ca_ * 1.002, cyb + rb * sa_ * 1.002, 0.06), (cxb + rb * ca_ * 1.002, cyb + rb * sa_ * 1.002, 0.98)], '#a8865f', 0.45, n=[r(ca_), r(sa_)])
+add(bb2(bar_pts, 0, 1.05), _bar)
+NOIR_MAT = '#2f2d2c'
+stool(*Pt(1143, 489), 0.75, NOIR_MAT, legs=NOIR_MAT)
+stool(*Pt(1167, 495), 0.75, NOIR_MAT, 'sit_cup', 135, ST(), legs=NOIR_MAT)
+stool(*Pt(1181, 516), 0.75, NOIR_MAT, legs=NOIR_MAT)
+stool(*Pt(1181, 540), 0.75, NOIR_MAT, legs=NOIR_MAT)
 def kitchen_run(a, b, c, d, h=0.92):
     x0, y0, x1, y1 = X(a), Y(b), X(c), Y(d)
     s = BOX(x0, y0, x1, y1, 0.08, h - 0.04, WHITE, FINE)
@@ -513,40 +581,46 @@ else:
 # convivialité nord-est
 cabinet(*Pt(1192, 394), *Pt(1223, 415), 1.8, WOOD, 2)   # armoire « 1er secours »
 # Banquette courbe : elle commence au bord est de l'armoire, comme au plan (aucun module devant l'armoire)
-curved_bench(X(1218), Y(477), m(56), m(78), -80, 0, ROSE, n=8, pillows=[(-62, GREYL), (-40, '#f1ede6'), (-18, GREYL), (-6, BEIGE)])
+curved_bench(X(1218), Y(477), m(56), m(78), -80, 0, BORDEAUX, n=8, pillows=[(-62, MOUTARDE), (-40, '#e9b8a8'), (-18, MOUTARDE), (-6, '#e9b8a8')])
 plant(*Pt(1284, 410), 'grass', 0.2, 0.5, 1.1, '#efe9df')
-table_round(*Pt(1203, 437), 0.21, h=0.45, top=ROSE_D)
-table_round(*Pt(1237, 447), 0.45, h=0.40, top=WOOD, items=[lambda z: mug(X(1232), Y(445), z), lambda z: notebook(X(1242), Y(452), 20, z, SAGE_D), lambda z: plant_small(X(1240), Y(440), z)])
-armchair(*Pt(1226, 483), -74, SAGE_D, 'sit_cup', ST(), 0.78, 0.74)
+table_round(*Pt(1203, 437), 0.21, h=0.45, top=CERISE, base=CERISE)   # tabouret laqué cerise
+table_round(*Pt(1237, 447), 0.45, h=0.72, top=WOOD, base=WOOD2, items=[lambda z: mug(X(1232), Y(445), z), lambda z: notebook(X(1242), Y(452), 20, z, SAGE_D), lambda z: laptop(X(1240), Y(440), 200, z)])
+suspension(X(1237), Y(447), 2.32, 1.8, 'dome', CERISE, 1.05)   # grande suspension laquée rouge
+armchair(*Pt(1226, 483), -74, '#6f7b59', 'sit_cup', ST(), 0.78, 0.74)
 
 # coins repas le long de la façade
+# banquettes lin le long de la façade, tables à plateau bordeaux sur pied en perles de bois, chaises blanches
+LIN_BANQ = '#ddd1c2'; CH_CAFE = '#ebe8e3'
 for (a, b) in ((580, 632), (632, 683)):
-    sofa(*Pt(1270, a), *Pt(1293, b), back='e', col=ROSE, arms=False, pillows=1)
+    sofa(*Pt(1270, a), *Pt(1293, b), back='e', col=LIN_BANQ, arms=False, pillows=1, pcol=[MOUTARDE])
 for gy_ in (594, 618, 645, 668):
     its = []
     if gy_ in (618, 645): its = [lambda z, g=gy_: mug(X(1262), Y(g), z)]
     if gy_ == 668: its = [lambda z: laptop(X(1265), Y(668), 0, z)]
-    desk(*Pt(1255, gy_ - 9), *Pt(1275, gy_ + 9), h=0.74, top=WHITE, leg=CHAR, items=its)
-shell_chair(*Pt(1246, 594), 0, ROSE_D)
-shell_chair(*Pt(1246, 618), 0, ROSE_D)
-shell_chair(*Pt(1246, 645), 0, ROSE_D)
-shell_chair(*Pt(1246, 668), 0, ROSE_D, 'sit_type', ST())
+    desk(*Pt(1255, gy_ - 9), *Pt(1275, gy_ + 9), h=0.74, top=BORDEAUX, leg=WOOD2, items=its)
+shell_chair(*Pt(1246, 594), 0, CH_CAFE, legs=CHAR)
+shell_chair(*Pt(1246, 618), 0, CH_CAFE, legs=CHAR)
+shell_chair(*Pt(1246, 645), 0, CH_CAFE, legs=CHAR)
+shell_chair(*Pt(1246, 668), 0, CH_CAFE, 'sit_type', ST(), legs=CHAR)
+for gy_ in (606, 656):   # suspensions cloches grises au-dessus des tables
+    suspension(X(1262), Y(gy_), 2.32, 1.85, 'cloche', '#d8d6d1')
 
-# grande table ovale (8)
+# grande table ovale (8) : chaises bordeaux sur un tapis à motifs (rendu du café, au fond)
+rug_rect(1140, 752, 1256, 850, '#b9c6c1', '#c25b4d')
 table_shape(stadium_pts(X(1197), Y(801), m(85), m(42), 0, 12), h=0.74, top=WOOD,
             ped=[(X(1178), Y(801), 0.1, 0.7), (X(1216), Y(801), 0.1, 0.7)], leg=CHAR,
             items=[lambda z: plant_small(X(1197), Y(801), z), lambda z: mug(X(1183), Y(790), z), lambda z: laptop(X(1212), Y(812), -90, z),
                    lambda z: mug(X(1220), Y(793), z, PETROLE_L)])
 for (gx_, gy_, a, pose) in ((1183, 769, 90, None), (1211, 769, 90, 'sit_talk'), (1183, 834, -90, 'sit_cup'), (1211, 834, -90, None),
                             (1159, 781, 40, None), (1235, 781, 140, None), (1159, 821, -40, None), (1235, 821, -140, None)):
-    shell_chair(*Pt(gx_, gy_), a, ROSE_D, pose, ST() if pose else None)
+    shell_chair(*Pt(gx_, gy_), a, '#8c3341', pose, ST() if pose else None, legs=WOOD)
 
 for (a, b) in ((1118, 1170), (1170, 1243), (1243, 1295)):
-    sofa(*Pt(a, 912), *Pt(b, 930), back='s', col=ROSE, arms=False, pillows=2)
+    sofa(*Pt(a, 912), *Pt(b, 930), back='s', col=LIN_BANQ, arms=False, pillows=2, pcol=[MOUTARDE, '#e9b8a8', BORDEAUX])
 for gx_ in (1132, 1154, 1195, 1217, 1257, 1279):
-    desk(*Pt(gx_ - 9.5, 893), *Pt(gx_ + 9.5, 911), h=0.74, top=WHITE, leg=CHAR,
+    desk(*Pt(gx_ - 9.5, 893), *Pt(gx_ + 9.5, 911), h=0.74, top=BORDEAUX, leg=WOOD2,
          items=[lambda z, g=gx_: mug(X(g), Y(902), z)] if gx_ in (1154, 1257) else [])
-    shell_chair(*Pt(gx_, 883), 90, GREY)
+    shell_chair(*Pt(gx_, 883), 90, CH_CAFE, legs=CHAR)
 cabinet(*Pt(1095, 774), *Pt(1110, 860), 2.0, WOOD, 3)
 cabinet(*Pt(1094, 862), *Pt(1112, 930), 0.9, WOOD, 2)
 plant(*Pt(1122, 760), 'leafy', 0.24, 0.5, 1.2)
@@ -825,6 +899,245 @@ plant(*Pt(1441, 905), 'grass', 0.24, 0.48, 1.0)
 plant(*Pt(1440, 857), 'leafy', 0.22, 0.45, 0.95)
 plant(*Pt(1325, 735), 'grass', 0.2, 0.45, 0.85)
 
+
+# ====================================================================== DÉCORS DES SALLES (rendus des futurs espaces)
+# Revêtements muraux, fresque, plafonds acoustiques et luminaires d'après les visuels 3D des salles.
+# Les décors muraux sont rattachés à leur mur comme les écrans (tag 'ecran', src/maquette/rendu.ts) :
+# dessinés juste après lui, du côté de la caméra seulement, et masqués avec lui. Leur emprise touche
+# ce mur et lui seul (le rendu rattache l'objet au premier mur qui touche sa boîte, à 8 cm près).
+# Les éléments de plafond sont découpés en morceaux courts : un long volume fin crée des cycles
+# dans le tri des volumes, qui font alors passer des meubles devant les cloisons.
+def onde(t0, t1, z, amp, per, ph=0.0, k=36):
+    return [(t0 + (t1 - t0) * i / k, z + amp * math.sin(2 * math.pi * (t0 + (t1 - t0) * i / k) / per + ph)) for i in range(k + 1)]
+
+def mural(bb, prims, fond=False):
+    """Décor rattaché à son mur. fond : revêtement (peinture, boiserie, fresque) dessiné avant les
+    autres objets du même mur (écran, miroir, étagère), qui suivent l'ordre de la scène."""
+    o = add(bb, prims, tag='ecran')
+    if fond:
+        eng.OBJS.remove(o)
+        eng.OBJS.insert(0, o)
+    return o
+
+def couper(poly, axe, a, b):
+    """Découpe un polygone 2D (Sutherland-Hodgman) entre a <= coordonnée(axe) <= b."""
+    def clip(pts, f, garder):
+        out = []
+        for i in range(len(pts)):
+            P1, P2 = pts[i - 1], pts[i]
+            d1, d2 = garder(P1), garder(P2)
+            if d2 >= 0:
+                if d1 < 0: out.append(f(P1, P2))
+                out.append(P2)
+            elif d1 >= 0:
+                out.append(f(P1, P2))
+        return out
+    def inter(c):
+        return lambda P1, P2: tuple(P1[k] + (P2[k] - P1[k]) * (c - P1[axe]) / ((P2[axe] - P1[axe]) or 1e-9) for k in range(2))
+    pts = clip(poly, inter(a), lambda p: p[axe] - a)
+    return clip(pts, inter(b), lambda p: b - p[axe]) if pts else []
+
+def morceaux(a, b, pas=0.8):
+    n = max(1, math.ceil((b - a) / pas))
+    return [(a + (b - a) * i / n, a + (b - a) * (i + 1) / n) for i in range(n)]
+
+_yN = Y(68) + 0.004      # face intérieure de la façade nord (mitoyen), juste au-delà de son emprise
+nN = (0, 1)
+
+# --- NOVA : fresque aquarelle (dunes, mer, collines, ciel pêche) sur le mur nord
+_t0, _t1 = X(616), X(794)
+qN = sur_mur((_t0, _yN), (1, 0), (0, 1)); Wf = _t1 - _t0
+zb, zh = 0.82, 2.55
+def _dune1(t): return 1.12 + 0.32 * math.exp(-t / 1.6) + 0.04 * math.sin(t * 3.1)
+def _dune2(t): return 0.95 + 0.16 * math.exp(-((t - 1.2) ** 2) / 1.5) + 0.03 * math.sin(t * 4.0)
+def _colline(t): return 1.42 + 0.2 * math.sin(t * 1.1 + 0.8) * math.exp(-((t - 3.4) ** 2) / 4) + 0.08 * math.sin(t * 2.7)
+BANDES = [   # (couleur, bas(t), haut(t), opacité), de l'arrière-plan au premier plan
+    ('#f1e6d6', lambda t: zb, lambda t: zh, 1.0),
+    ('#ecd0b4', lambda t: 2.12 + 0.07 * math.sin(2 * math.pi * t / 2.3 + 0.4), lambda t: 2.36 + 0.06 * math.sin(2 * math.pi * t / 1.7 + 1.2), 0.85),
+    ('#e8d9c9', lambda t: 1.86 + 0.05 * math.sin(2 * math.pi * t / 2.9 + 2.0), lambda t: 1.98 + 0.05 * math.sin(2 * math.pi * t / 2.1 + 0.3), 0.8),
+    ('#b6c3c5', lambda t: 1.3, _colline, 0.9),
+    ('#cdd6d3', lambda t: 1.16, lambda t: 1.34, 1.0),
+    ('#dcc08f', lambda t: zb, _dune1, 1.0),
+    ('#cfa970', lambda t: zb, _dune2, 0.9),
+]
+for (a_, b_) in morceaux(0, Wf, 0.9):
+    ts = [a_ + (b_ - a_) * i / 8 for i in range(9)]
+    f = []
+    for (col, bas, haut, op) in BANDES:
+        pts = [(t, bas(t)) for t in ts] + [(t, haut(t)) for t in reversed(ts)]
+        f += forme_mur(qN, pts, col, nN, None, 0, op=op) if op < 1 else forme_mur(qN, pts, col, nN, None, 0)
+    f += L([qN(a_, zb), qN(b_, zb)], INK, 0.5, n=list(nN)) + L([qN(a_, zh), qN(b_, zh)], INK, 0.5, n=list(nN))
+    if a_ == 0: f += L([qN(0, zb), qN(0, zh)], INK, 0.5, n=list(nN))
+    if b_ == Wf: f += L([qN(Wf, zb), qN(Wf, zh)], INK, 0.5, n=list(nN))
+    mural((_t0 + a_, _yN, _t0 + b_, _yN + 0.02, zb, zh), f, fond=True)
+# vagues de feutre jaune au plafond (lames parallèles à la fresque, bord inférieur ondulé)
+for k in range(6):
+    yy = 0.4 + 0.36 * k
+    col = MOUTARDE if k % 2 else shade(MOUTARDE, 0.93)
+    bas = lambda x_: 2.25 + 0.02 * math.sin(k) + 0.05 * math.sin(2 * math.pi * x_ / 2.4 + k * 0.55)
+    for (a_, b_) in morceaux(X(620) + 0.3, X(792) - 0.3, 0.7):
+        xs_ = [a_ + (b_ - a_) * i / 6 for i in range(7)]
+        s = P([(a_, yy, 2.34), (b_, yy, 2.34)] + [(x_, yy, bas(x_)) for x_ in reversed(xs_)], col, None, 0)
+        s += L([(a_, yy, 2.34), (b_, yy, 2.34)], INK, 0.35) + L([(x_, yy, bas(x_)) for x_ in xs_], INK, 0.35)
+        add((a_, yy - 0.01, b_, yy + 0.01, 2.16, 2.34), s, tag='plafond')
+# rideaux de lin de part et d'autre de l'écran, tablette en chêne et plante
+_yS = Y(159) - 0.045
+for (a, b) in ((X(704) - 1.18, X(704) - 0.84), (X(704) + 0.84, X(704) + 1.18)):
+    o_ = rideau((a, _yS), (b, _yS), 0.02, 2.3, '#d8cdbf', 4)
+    o_['t'] = 'ecran'
+_ts = BOX(X(690), _yS - 0.2, X(722), _yS + 0.03, 0.7, 0.73, WOOD, FINE)
+_ts += G((X(716), _yS - 0.1, 0.8), plant_small(X(716), _yS - 0.1, 0.73)) + G((X(696), _yS - 0.1, 0.74), BOX(X(694), _yS - 0.12, X(699), _yS - 0.08, 0.73, 0.75, CHAR, 0.35))
+mural((X(690), _yS - 0.2, X(722), _yS + 0.03, 0.7, 0.95), _ts)
+
+# --- ÉCHO : miroir rond, applique bois, panneau de feutre, plafond en feutre pêche aux angles arrondis
+qE = sur_mur((X(803), _yN), (1, 0), (0, 1))
+f = forme_mur(qE, cercle_mur(m(860 - 803), 1.5, 0.52, 40), '#e8edee', nN, CUIVRE, 1.4)
+f += forme_mur(qE, cercle_mur(m(860 - 803) + 0.12, 1.6, 0.3, 30), '#f6f8f8', nN, None, 0, op=0.6)
+mural((X(840), _yN, X(880), _yN + 0.02, 0.95, 2.05), f)
+f = forme_mur(qE, arche(m(880 - 803), m(905 - 803), 0.05, 2.3, 'hg', 0.55), FEUTRE_PECHE, nN, INK, 0.35)
+mural((X(880), _yN, X(905), _yN + 0.02, 0, 2.3), f, fond=True)
+def applique(q, t, z, n):
+    s = forme_mur(q, cercle_mur(t, z, 0.17, 24), '#b48a62', n, INK, 0.4)
+    s += forme_mur(q, cercle_mur(t, z, 0.13, 24), '#efe6da', n, None, 0)
+    p = q(t, z)
+    s += [['C', r(p[0] + n[0] * 0.06), r(p[1] + n[1] * 0.06), r(p[2]), 3.0, 3.0, '#fffaf0', INK, 0.35, {'n': list(n)}]]
+    return s
+_xE = X(908) - 0.004
+qEe = sur_mur((_xE, Y(68)), (0, 1), (-1, 0))
+mural((_xE - 0.1, Y(95), _xE, Y(105), 1.3, 1.7), applique(qEe, m(100 - 68), 1.5, (-1, 0)))
+def cadre_plafond(xo0, yo0, xo1, yo1, ins, R, z, col, pas=0.8):
+    """Plafond acoustique en cadre (bandeau périphérique aux angles intérieurs arrondis), en morceaux."""
+    xi0, yi0, xi1, yi1 = xo0 + ins, yo0 + ins, xo1 - ins, yo1 - ins
+    coins = [(xi0 + R, yi0 + R, 225), (xi1 - R, yi0 + R, 315), (xi1 - R, yi1 - R, 405), (xi0 + R, yi1 - R, 495)]
+    ext = [(xo0, yo0), (xo1, yo0), (xo1, yo1), (xo0, yo1)]
+    arc = lambda c, a0, a1: [(c[0] + R * math.cos(math.radians(a0 + (a1 - a0) * i / 6)), c[1] + R * math.sin(math.radians(a0 + (a1 - a0) * i / 6))) for i in range(7)]
+    for i in range(4):
+        j = (i + 1) % 4
+        bord = arc(coins[i], coins[i][2], coins[i][2] + 45) + arc(coins[j], coins[j][2] - 45, coins[j][2])
+        poly = [ext[i], ext[j]] + list(reversed(bord))
+        axe = 0 if i % 2 == 0 else 1
+        lo, hi = min(ext[i][axe], ext[j][axe]), max(ext[i][axe], ext[j][axe])
+        for (a_, b_) in morceaux(lo, hi, pas):
+            pc = couper(poly, axe, a_, b_)
+            if len(pc) < 3: continue
+            s = P([(x_, y_, z) for x_, y_ in pc], col, None, 0)
+            for (A, B) in zip(bord, bord[1:]):
+                if a_ <= (A[axe] + B[axe]) / 2 < b_ or (b_ == hi and (A[axe] + B[axe]) / 2 == hi):
+                    s += L([(A[0], A[1], z), (B[0], B[1], z)], INK, 0.5)
+            ea, eb = list(ext[i]), list(ext[j])
+            ea[axe], eb[axe] = a_, b_
+            s += L([(ea[0], ea[1], z), (eb[0], eb[1], z)], INK, 0.5)
+            xs = [p[0] for p in pc]; ys = [p[1] for p in pc]
+            add((min(xs), min(ys), max(xs), max(ys), z - 0.004, z), s, tag='plafond')
+cadre_plafond(X(803) + 0.004, _yN, X(908) - 0.004, Y(159) - 0.004, 0.24, 0.4, 2.33, FEUTRE_PECHE)
+
+# --- HALO : murs vert sauge, cercle lumineux, liseré rose, cache-radiateur à côtes, caisson vert
+qH = sur_mur((X(1081), _yN), (1, 0), (0, 1)); WH = X(1159) - X(1081)
+f = forme_mur(qH, [(0, 0.02), (WH, 0.02), (WH, 2.38), (0, 2.38)], SAUGE_MUR, nN, INK, 0.4)
+_rH = 0.5   # bandeau clair aux extrémités arrondies, derrière le cercle lumineux
+f += forme_mur(qH, [(0.2 + _rH - _rH * math.sin(math.pi * i / 12), 1.45 + _rH * math.cos(math.pi * i / 12)) for i in range(13)]
+               + [(WH - 0.2 - _rH + _rH * math.sin(math.pi * i / 12), 1.45 - _rH * math.cos(math.pi * i / 12)) for i in range(13)], '#d3d7c0', nN, None, 0)
+f += forme_mur(qH, cercle_mur(WH / 2 - 0.25, 1.45, 0.5, 40), '#e9e8d8', nN, '#fff1c8', 2.6)
+f += forme_mur(qH, cercle_mur(WH / 2 - 0.25, 1.45, 0.5, 40), 'none', nN, INK, 0.35)
+mural((X(1081), _yN, X(1159), _yN + 0.02, 0, 2.38), f, fond=True)
+_xH = X(1078) + 0.004
+qHw = sur_mur((_xH, Y(72)), (0, 1), (1, 0)); WHw = Y(157) - Y(72)
+f = forme_mur(qHw, [(0, 0.02), (WHw, 0.02), (WHw, 2.33), (0, 2.33)], SAUGE_MUR, (1, 0), INK, 0.4)
+f += forme_mur(qHw, [(0, 2.16), (WHw, 2.16), (WHw, 2.33), (0, 2.33)], '#d9a196', (1, 0), None, 0)      # liseré rose
+f += forme_mur(qHw, [(WHw - 0.16, 0.02), (WHw, 0.02), (WHw, 2.16), (WHw - 0.16, 2.16)], '#d9a196', (1, 0), None, 0)
+# (un décor rattaché à un mur ne dépasse pas sa hauteur, sinon le rendu le masque)
+mural((_xH, Y(72), _xH + 0.02, Y(157), 0, 2.33), f, fond=True)
+_cr = []
+for k in range(8):   # cache-radiateur à côtes arrondies sous l'écran
+    y_ = Y(100) + k * 0.11
+    _cr += G((_xH + 0.05, y_ + 0.045, 0.4), PR(stadium_pts(_xH + 0.05, y_ + 0.045, 0.09, 0.1, 90, 4), 0.04, 0.74, '#b5bf9b', 0.4, smooth=True))
+mural((_xH, Y(100), _xH + 0.1, Y(100) + 0.9, 0, 0.75), _cr)
+add(*(lambda x_, y_: ((x_ - 0.22, y_ - 0.27, x_ + 0.22, y_ + 0.27, 0, 0.62), BOX(x_ - 0.22, y_ - 0.27, x_ + 0.22, y_ + 0.27, 0.06, 0.62, '#a9b48e', FINE)
+       + SEGS([((x_ + 0.221, y_ - 0.25, z_), (x_ + 0.221, y_ + 0.25, z_)) for z_ in (0.25, 0.43)], INK, 0.35, n=[1, 0])))(X(1100), Y(82)), tag='meuble')
+rideau((X(1148), Y(160) - 0.05), (X(1158), Y(160) - 0.05), 0.02, 2.3, VERT_PROFOND, 5)
+suspension(X(1101), Y(140), 2.32, 1.72, 'globe')
+_pv = (X(1123), Y(112), 2.0)   # luminaire végétalisé : jardinière suspendue, feuillage retombant
+_s = L([(_pv[0], _pv[1], 2.32), _pv], INK, 0.5) + PR(circle_pts(_pv[0], _pv[1], 0.1, 14), 1.88, 2.0, '#efe9df', 0.4, smooth=True)
+_s += leaf_fan((_pv[0], _pv[1], 1.95), random.Random(5), 14, 0.2, 0.42, 1.0, [SAGE, SAGE_D, '#9da38a'], spread=(15, 165), up=-0.3, sw=0.3)
+add((_pv[0] - 0.3, _pv[1] - 0.3, _pv[0] + 0.3, _pv[1] + 0.3, 1.4, 2.32), _s, tag='luminaire')
+
+# --- ORÉE : bardage chêne, arches de feutre, soubassement terrazzo, étagère plantée
+qO = sur_mur((X(1190), _yN), (1, 0), (0, 1)); WO = X(1266) - X(1190)
+f = forme_mur(qO, [(0, 0.0), (WO, 0.0), (WO, 2.42), (0, 2.42)], '#dcc4a6', nN, INK, 0.4)
+rrt = random.Random(9)
+t_ = 0.08
+while t_ < WO - 0.3:   # soubassement : panneaux de terrazzo rose pâle dans un cadre chêne
+    w_ = min(0.52, WO - 0.08 - t_)
+    f += forme_mur(qO, [(t_, 0.1), (t_ + w_, 0.1), (t_ + w_, 1.0), (t_, 1.0)], '#e4d4cb', nN, INK, 0.3)
+    for _ in range(14):
+        p = qO(t_ + rrt.uniform(0.03, w_ - 0.03), rrt.uniform(0.14, 0.96))
+        f += [['C', r(p[0]), r(p[1] + 0.002), r(p[2]), 0.7, 0.5, rrt.choice(['#b38f84', '#9b7a70', '#d0b2a6', '#8d7a6e']), None, 0, {'n': [0, 1]}]]
+    t_ += w_ + 0.05
+f += forme_mur(qO, [(0, 1.0), (WO, 1.0), (WO, 1.05), (0, 1.05)], WOOD, nN, INK, 0.3)
+for (a, b, zt, coin) in ((0.1, 0.5, 2.2, 'hd'), (0.56, 0.98, 2.32, 'hg'), (1.04, 1.5, 2.32, 'hd'), (1.56, 2.0, 1.7, 'hg'),
+                         (2.06, 2.48, 2.32, 'hd'), (2.54, WO - 0.08, 2.2, 'hg')):
+    if b <= a + 0.1: continue
+    f += forme_mur(qO, arche(a, b, 1.2, zt, coin, min(0.42, b - a)), '#e5dfd2', nN, INK, 0.35)
+mural((X(1190), _yN, X(1266), _yN + 0.02, 0, 2.42), f, fond=True)
+_xO = X(1167) + 0.004
+qOw = sur_mur((_xO, Y(72)), (0, 1), (1, 0)); WOw = Y(162) - Y(72)
+mural((_xO, Y(72), _xO + 0.02, Y(162), 1.08, 2.33), forme_mur(qOw, [(0, 1.08), (WOw, 1.08), (WOw, 2.33), (0, 2.33)], '#ebe4da', (1, 0), INK, 0.35), fond=True)
+_et = BOX(_xO, Y(76), _xO + 0.24, Y(124), 1.66, 1.7, WOOD, FINE)
+for (k, yy) in enumerate((Y(84), Y(110))):
+    rp = random.Random(30 + k)
+    _et += G((_xO + 0.12, yy, 1.8), PR(circle_pts(_xO + 0.12, yy, 0.08, 12), 1.7, 1.84, '#5a6650' if k else '#efe9df', 0.4, smooth=True)
+             + leaf_fan((_xO + 0.12, yy, 1.84), rp, 12, 0.15, 0.4, 1.0, [SAGE, SAGE_D, '#86a061'], spread=(20, 160), up=-0.35, sw=0.3)
+             + leaf_fan((_xO + 0.12, yy, 1.84), rp, 5, 0.1, 0.18, 1.0, [SAGE, SAGE_D]))
+o_ = add((_xO, Y(76), _xO + 0.26, Y(124), 1.1, 2.1), _et, margin=int(0.5 * S), tag='ecran')
+
+# --- OCELLE : boiserie vert olive derrière l'écran, panneaux à chevrons, étagère, suspension sculpturale, rideaux
+_yO = Y(207) + 0.004
+qOc = sur_mur((X(1164), _yO), (1, 0), (0, 1)); WOc = X(1295) - X(1164)
+f = forme_mur(qOc, [(0, 0.0), (WOc, 0.0), (WOc, 2.32), (0, 2.32)], '#868c63', nN, INK, 0.4)
+t_ = 0.1
+while t_ < WOc - 0.2:   # moulures des panneaux
+    w_ = min(0.62, WOc - 0.1 - t_)
+    for (z0_, z1_) in ((0.12, 0.86), (0.98, 2.2)):
+        f += L([qOc(a, b) for a, b in [(t_, z0_), (t_ + w_, z0_), (t_ + w_, z1_), (t_, z1_), (t_, z0_)]], '#a2a77d', 0.9, n=[0, 1])
+    t_ += w_ + 0.08
+mural((X(1164), _yO, X(1295), _yO + 0.02, 0, 2.32), f, fond=True)
+_yOs = Y(390) - 0.004
+qOs = sur_mur((X(1295), _yOs), (-1, 0), (0, -1)); WOs = X(1295) - X(1195)
+f = forme_mur(qOs, [(0, 0.45), (WOs, 0.45), (WOs, 2.3), (0, 2.3)], '#e8e0d4', (0, -1), INK, 0.4)
+segs = []
+t_ = 0.0
+while t_ < WOs - 0.05:
+    z_ = 0.5
+    while z_ < 2.2:
+        segs += [(qOs(t_, z_), qOs(t_ + 0.15, z_ + 0.12)), (qOs(t_ + 0.15, z_ + 0.12), qOs(min(WOs, t_ + 0.3), z_))]
+        z_ += 0.2
+    t_ += 0.3
+f += SEGS(segs, '#c9bdad', 0.4, n=[0, -1])
+f += SEGS([(qOs(0.3 * k, 0.45), qOs(0.3 * k, 2.3)) for k in range(1, int(WOs / 0.3) + 1)], '#d2c7b8', 0.35, n=[0, -1])
+mural((X(1195), _yOs - 0.02, X(1295), _yOs, 0.45, 2.3), f, fond=True)
+_et = BOX(X(1218), _yOs - 0.22, X(1260), _yOs, 1.86, 1.9, WOOD, FINE)
+_et += G((X(1225), _yOs - 0.1, 2.0), BOX(X(1222), _yOs - 0.18, X(1230), _yOs - 0.03, 1.9, 1.98, BEIGE_D, 0.35) + BOX(X(1222), _yOs - 0.18, X(1229), _yOs - 0.03, 1.98, 2.02, '#f1ece2', 0.35))
+_et += G((X(1250), _yOs - 0.1, 2.0), PR(circle_pts(X(1250), _yOs - 0.11, 0.08, 12), 1.9, 2.02, '#efe9df', 0.4, smooth=True)
+         + leaf_fan((X(1250), _yOs - 0.11, 2.02), random.Random(41), 10, 0.15, 0.38, 1.0, [SAGE, SAGE_D, '#86a061'], spread=(20, 160), up=-0.35, sw=0.3))
+add((X(1218), _yOs - 0.24, X(1260), _yOs, 1.4, 2.1), _et, margin=int(0.5 * S), tag='ecran')
+_sp = stadium_pts(X(1216), Y(290), 1.35, 0.16, 90, 8)
+_s = L([(X(1216), Y(270), 2.32), (X(1216), Y(270), 2.02)], INK, 0.45) + L([(X(1216), Y(310), 2.32), (X(1216), Y(310), 2.02)], INK, 0.45)
+_s += PR(_sp, 1.9, 2.02, '#dad8d3', 0.5, smooth=True)
+_s += SEGS([((X(1216) - 0.08, Y(290) + d_, 1.9), (X(1216) + 0.08, Y(290) + d_ + 0.05, 2.02)) for d_ in (-0.5, -0.3, -0.1, 0.1, 0.3, 0.5)], '#a9a69f', 0.5)
+add(bb2(_sp, 1.9, 2.32), _s, tag='luminaire')
+_xOe = X(1298) - 0.05
+for (a, b) in ((Y(212), Y(222)), (Y(350), Y(362))):
+    o_ = rideau((_xOe, a), (_xOe, b), 0.02, 2.3, '#8d7666', 4)
+    o_['t'] = 'ecran'   # rattaché à la façade : masqué quand elle est abaissée au premier plan
+
+# --- niche haute (Touchdown) : panneau acoustique blanc et étagère plantée
+_yT = Y(289) - 0.004
+qT = sur_mur((X(811), _yT), (1, 0), (0, -1)); WT = X(855) - X(811)
+f = forme_mur(qT, [(0, 1.1), (WT, 1.1), (WT, 2.05), (0, 2.05)], '#f1eee9', (0, -1), INK, 0.35)
+f += SEGS([(qT(0.2 * k, 1.1), qT(0.2 * k, 2.05)) for k in range(1, 7)] + [(qT(0, z_), qT(WT, z_)) for z_ in (1.42, 1.74)], '#d9d5cf', 0.4, n=[0, -1])
+f += G((X(830), _yT - 0.1, 1.7), BOX(X(814), _yT - 0.22, X(842), _yT, 1.6, 1.64, WOOD, FINE) + plant_small(X(826), _yT - 0.11, 1.64))
+mural((X(811), _yT - 0.24, X(855), _yT, 1.1, 2.05), f)
+
 # ====================================================================== PERSONNES EN MOUVEMENT
 person(X(905), Y(184), 180, 'walk', ST(top=PETROLE_M))
 # Personnage animé de la vue Maquette (rejoué par src/maquette/marcheur.ts) : il remplace la
@@ -834,7 +1147,7 @@ person(X(905), Y(184), 180, 'walk', ST(top=PETROLE_M))
 # regard : orientation (°) au dernier arrêt, face au bureau.
 _st = ST()
 _sg = SIEGE_MARCHEUR
-_occupe = task_chair(_sg['x'], _sg['y'], _sg['a'], _sg['col'], 'sit_type', _st)
+_occupe = task_chair(_sg['x'], _sg['y'], _sg['a'], _sg['col'], 'sit_type', _st, seat=ASSISE_OS)
 eng.SHADOW[-1:] = []   # ombre déjà donnée par le fauteuil vide
 if ANIMATIONS:
     eng.OBJS.remove(_occupe)

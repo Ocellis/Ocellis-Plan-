@@ -51,18 +51,19 @@ def _seat_person(parts, x, y, ang, pose, seat_h, st=None, lean=0.0, centre=None)
         parts += G(centre or (x, y, seat_h), person_prims(x, y, ang, pose, seat_h, st, lean), 0 if centre else 0.001)
 
 # ---------------------------------------------------------------- sièges
-def task_chair(x, y, ang, col=None, person=None, st=None):
+def task_chair(x, y, ang, col=None, person=None, st=None, seat=None, base=INK):
     col = col or R.choice([CHAR, '#77726c', SAGE_D, '#77726c'])
     fa = math.radians(ang); f = (math.cos(fa), math.sin(fa))
-    base = []
+    pied = []
     for k in range(5):
         t = fa + math.radians(36 + 72 * k)
         b = (x + 0.30 * math.cos(t), y + 0.30 * math.sin(t), 0.04)
-        base += L([(x, y, 0.07), b], INK, 1.2)
-        base += C((b[0], b[1], 0.015), 1.1, 1.1, CHAR, INK, 0.35)
-    base += L([(x, y, 0.07), (x, y, 0.42)], INK, 1.4)
-    parts = G((x, y, 0.05), base, -0.5)
-    parts += G((x, y, 0.44), PR(rrect_pts(x, y, 0.48, 0.47, 0.08, ang), 0.40, 0.47, col, FINE, smooth=True))
+        pied += L([(x, y, 0.07), b], INK, 1.2)
+        if base != INK: pied += L([(x, y, 0.07), b], base, 0.6)
+        pied += C((b[0], b[1], 0.015), 1.1, 1.1, CHAR, INK, 0.35)
+    pied += L([(x, y, 0.07), (x, y, 0.42)], INK, 1.4)
+    parts = G((x, y, 0.05), pied, -0.5)
+    parts += G((x, y, 0.44), PR(rrect_pts(x, y, 0.48, 0.47, 0.08, ang), 0.40, 0.47, seat or col, FINE, smooth=True))
     bx, by = x - f[0] * 0.25, y - f[1] * 0.25
     parts += G((bx, by, 0.8), PR(rrect_pts(bx, by, 0.07, 0.46, 0.03, ang), 0.55, 1.0, col, FINE, smooth=True) +
                L([(x - f[0] * 0.2, y - f[1] * 0.2, 0.44), (bx, by, 0.6)], INK, 1.0), 0.0001)
@@ -90,14 +91,14 @@ def shell_chair(x, y, ang, col=None, person=None, st=None, legs=WOOD2, seat_h=0.
     shadow(circle_pts(x, y, 0.27, 14), op=0.07, grow=0.0)
     return add((x - 0.28, y - 0.28, x + 0.28, y + 0.28, 0, 1.25 if person else 0.85), parts, tag='siege')
 
-def stool(x, y, h=0.75, col=None, person=None, ang=0, st=None):
+def stool(x, y, h=0.75, col=None, person=None, ang=0, st=None, legs=OAK_DARK):
     col = col or ROSE_D
     lg = []
     for k in range(4):
         t = math.radians(45 + 90 * k)
         a = (x + 0.2 * math.cos(t), y + 0.2 * math.sin(t)); b = (x + 0.13 * math.cos(t), y + 0.13 * math.sin(t))
         lg += G((a[0], a[1], 0.3), L([(a[0], a[1], 0), (b[0], b[1], h - 0.03)], INK, 1.3) +
-                L([(a[0], a[1], 0), (b[0], b[1], h - 0.03)], OAK_DARK, 0.6))
+                L([(a[0], a[1], 0), (b[0], b[1], h - 0.03)], legs, 0.6))
     ring = [(x + 0.17 * math.cos(math.radians(a)), y + 0.17 * math.sin(math.radians(a)), 0.28) for a in range(0, 361, 30)]
     parts = G((x, y, 0.3), lg + L(ring, INK, 0.45), -0.3)
     parts += G((x, y, h), PR(circle_pts(x, y, 0.19, 20), h - 0.05, h, col, FINE, smooth=True))
@@ -298,7 +299,8 @@ def sofa(x0, y0, x1, y1, back='n', col=ROSE, arms=True, seat_h=0.42, back_h=0.8,
         else:
             py = y0 + 0.25 + (Ln - 0.5) * t; px = (x0 + bt + 0.08) if back == 'w' else (x1 - bt - 0.08)
         Pp = rect_pts(px, py, 0.12, 0.4, {'n': 90, 's': -90, 'w': 0, 'e': 180}[back] + rr.uniform(-12, 12))
-        parts += G((px, py, seat_h + 0.15), PR(Pp, seat_h, seat_h + 0.34, pcol or rr.choice([GREYL, BEIGE, PETROLE_XL, SAGE_L]), FINE, smooth=True), 0.05)
+        pc = rr.choice(pcol) if isinstance(pcol, (list, tuple)) else (pcol or rr.choice([GREYL, BEIGE, PETROLE_XL, SAGE_L]))
+        parts += G((px, py, seat_h + 0.15), PR(Pp, seat_h, seat_h + 0.34, pc, FINE, smooth=True), 0.05)
     face = {'n': 90, 's': -90, 'w': 0, 'e': 180}[back]
     for (t, pose) in persons:
         if horiz:
@@ -361,7 +363,7 @@ def lockers(x0, y0, x1, y1, h, cols=4, rows=3, col=WOOD, faces='sn'):
 
 BOOKC = [PETROLE_M, SAGE_D, TERRA_D, TERRA, BLUEG, BEIGE_D, '#f1ece2', PETROLE_L, VERT_GRIS, BEIGE_D]
 
-def bookshelf(x0, y0, x1, y1, h, levels=4, col=WOOD, faces=None, rng=None):
+def bookshelf(x0, y0, x1, y1, h, levels=4, col=WOOD, faces=None, rng=None, palette=None):
     rng = rng or random.Random(int(x0 * 13 + y0 * 7))
     if x0 > x1: x0, x1 = x1, x0
     if y0 > y1: y0, y1 = y1, y0
@@ -382,7 +384,7 @@ def bookshelf(x0, y0, x1, y1, h, levels=4, col=WOOD, faces=None, rng=None):
                     t += rng.uniform(0.06, 0.18); continue
                 bh = (z1 - z0) * rng.uniform(0.55, 0.85)
                 a, b = t / Lf, (t + w) / Lf
-                s += P([F(a, z0), F(b, z0), F(b, z0 + bh), F(a, z0 + bh)], rng.choice(BOOKC), INK, 0.25, n=n, det=1)
+                s += P([F(a, z0), F(b, z0), F(b, z0 + bh), F(a, z0 + bh)], rng.choice(palette or BOOKC), INK, 0.25, n=n, det=1)
                 t += w + 0.004
         s += SEGS(pairs, INK, 0.4, n=n)
     shadow([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], op=0.08, grow=0.02)
@@ -486,7 +488,7 @@ def wall(x0, y0, x1, y1, h, kind='int', z0=0.0, out=None, glazed=False, cut=None
     WALLS.append(w)
     return w
 
-def glass(x0, y0, x1, y1, h=2.45, post=1.2, allege=0.0, z0=0.0, op=0.2, tint=GLASS):
+def glass(x0, y0, x1, y1, h=2.45, post=1.2, allege=0.0, z0=0.0, op=0.2, tint=GLASS, cadre=None):
     if x0 > x1: x0, x1 = x1, x0
     if y0 > y1: y0, y1 = y1, y0
     horiz = (x1 - x0) >= (y1 - y0)
@@ -494,9 +496,11 @@ def glass(x0, y0, x1, y1, h=2.45, post=1.2, allege=0.0, z0=0.0, op=0.2, tint=GLA
         ym = (y0 + y1) / 2; A, B = (x0, ym), (x1, ym)
     else:
         xm = (x0 + x1) / 2; A, B = (xm, y0), (xm, y1)
-    return glass_ab(A, B, h, post, z0 + allege, op, tint)
+    return glass_ab(A, B, h, post, z0 + allege, op, tint, cadre or CHENE)
 
-def glass_ab(A, B, h=2.45, post=1.2, zb=0.0, op=0.2, tint=GLASS):
+CHENE = '#c9a67f'   # cadres en chêne clair des cloisons vitrées et des portes (rendus des futurs espaces)
+
+def glass_ab(A, B, h=2.45, post=1.2, zb=0.0, op=0.2, tint=GLASS, cadre=CHENE):
     out = P([(A[0], A[1], zb), (B[0], B[1], zb), (B[0], B[1], h), (A[0], A[1], h)], tint, None, 0, op=op)
     Lm = math.hypot(B[0] - A[0], B[1] - A[1])
     nseg = max(1, round(Lm / post))
@@ -505,7 +509,7 @@ def glass_ab(A, B, h=2.45, post=1.2, zb=0.0, op=0.2, tint=GLASS):
         t = k / nseg
         p = (A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t)
         pairs.append(((p[0], p[1], zb), (p[0], p[1], h)))
-    out += SEGS(pairs, INK, 0.75)
+    out += SEGS(pairs, INK, 1.9) + SEGS(pairs, cadre, 1.0) if cadre else SEGS(pairs, INK, 0.75)
     refl = []
     for k in range(nseg):
         t = (k + 0.3) / nseg
@@ -513,8 +517,12 @@ def glass_ab(A, B, h=2.45, post=1.2, zb=0.0, op=0.2, tint=GLASS):
         q = (A[0] + (B[0] - A[0]) * (t + 0.12 / nseg), A[1] + (B[1] - A[1]) * (t + 0.12 / nseg))
         refl.append(((p[0], p[1], zb + (h - zb) * 0.55), (q[0], q[1], zb + (h - zb) * 0.85)))
     out += SEGS(refl, '#ffffff', 0.9, sop=0.9)
-    out += L([(A[0], A[1], zb), (B[0], B[1], zb)], INK, 0.9)
-    out += L([(A[0], A[1], h), (B[0], B[1], h)], INK, 1.3)
+    if cadre:
+        out += L([(A[0], A[1], zb), (B[0], B[1], zb)], INK, 2.0) + L([(A[0], A[1], zb), (B[0], B[1], zb)], cadre, 1.1)
+        out += L([(A[0], A[1], h), (B[0], B[1], h)], INK, 2.4) + L([(A[0], A[1], h), (B[0], B[1], h)], cadre, 1.4)
+    else:
+        out += L([(A[0], A[1], zb), (B[0], B[1], zb)], INK, 0.9)
+        out += L([(A[0], A[1], h), (B[0], B[1], h)], INK, 1.3)
     xs = (A[0], B[0]); ys = (A[1], B[1])
     return add((min(xs) - 0.02, min(ys) - 0.02, max(xs) + 0.02, max(ys) + 0.02, 0, h), out, tag='vitre')
 
@@ -526,7 +534,8 @@ def door(hx, hy, w, ang, h=2.1, kind='wood', col=WOOD):
     hp = (hx + (bx - hx) * 0.86, hy + (by - hy) * 0.86, 1.0)
     if kind == 'glass':
         s = P([(hx, hy, 0.01), (bx, by, 0.01), (bx, by, h), (hx, hy, h)], GLASS, None, 0, op=0.28)
-        s += L([(hx, hy, 0.01), (bx, by, 0.01), (bx, by, h), (hx, hy, h), (hx, hy, 0.01)], INK, 0.75)
+        cad = [(hx, hy, 0.01), (bx, by, 0.01), (bx, by, h), (hx, hy, h), (hx, hy, 0.01)]
+        s += L(cad, INK, 1.9) + L(cad, CHENE, 1.0)
         s += L([hp, (hp[0], hp[1], 1.15)], INK, 0.9)
     else:
         s = PR(Pd, 0.01, h, col, 0.6)
@@ -612,3 +621,105 @@ def logo_ecran(cx, cy, cz, nx, ny, larg):
     h = larg / LOGO_RATIO
     x0 = cx + nx * 0.004 - rx * larg / 2; y0 = cy + ny * 0.004 - ry * larg / 2
     return [['I', [r(x0), r(y0), r(cz + h / 2), r(rx * larg), r(ry * larg), 0, 0, 0, r(-h)], r(nx), r(ny)]]
+
+
+# ---------------------------------------------------------------- décors d'après les rendus des futurs espaces
+MOUTARDE = '#d4a23e'; OLIVE = '#7d8058'; BORDEAUX = '#7a2e35'; CERISE = '#8c1f27'; ORANGE = '#d1612e'
+CORAIL = '#c95a43'; SAUGE_MUR = '#c3c8ad'; VERT_PROFOND = '#3f5a48'; BOUCLE = '#ebe5db'; TAUPE = '#a39b92'
+FEUTRE_PECHE = '#e0b394'; TERRAZZO = '#e8ddd6'; MARBRE = '#f1eee9'; CUIVRE = '#b98a5e'
+
+def sur_mur(o, u, n):
+    """Repère d'une face de mur : o (x, y) point de départ, u (ux, uy) direction le long du mur,
+    n normale côté pièce. Renvoie q(t, z) -> point 3D, légèrement décollé du mur."""
+    return lambda t, z: (o[0] + u[0] * t + n[0] * 0.012, o[1] + u[1] * t + n[1] * 0.012, z)
+
+def forme_mur(q, pts, col, n, stroke=INK, sw=0.35, **o):
+    """Polygone posé sur un mur (pts en (t, z) dans le repère q)."""
+    return P([q(t, z) for t, z in pts], col, stroke, sw, n=list(n), **o)
+
+def arche(t0, t1, z0, z1, coin, rayon=None, k=8):
+    """Panneau à un coin arrondi (quart de cercle) : coin ∈ 'hg', 'hd' (haut gauche, haut droit)."""
+    rr = rayon if rayon is not None else min(t1 - t0, z1 - z0)
+    pts = []
+    if coin == 'hg':
+        pts = [(t0, z0), (t1, z0), (t1, z1)] + [(t0 + rr - rr * math.sin(math.pi / 2 * i / k), z1 - rr + rr * math.cos(math.pi / 2 * i / k)) for i in range(k + 1)]
+    else:
+        pts = [(t0, z0), (t1, z0)] + [(t1 - rr + rr * math.sin(math.pi / 2 * (k - i) / k), z1 - rr + rr * math.cos(math.pi / 2 * (k - i) / k)) for i in range(k + 1)] + [(t0, z1)]
+    return pts
+
+def cercle_mur(tc, zc, rr, k=28):
+    return [(tc + rr * math.cos(2 * math.pi * i / k), zc + rr * math.sin(2 * math.pi * i / k)) for i in range(k)]
+
+def suspension(x, y, z_haut, z_bas, kind='globe', col='#f7f3ea', taille=1.0):
+    """Luminaire suspendu : fil, puis globe (opalin), dôme laqué ou cloche."""
+    s = L([(x, y, z_haut), (x, y, z_bas)], INK, 0.5)
+    if kind == 'globe':
+        s += C((x, y, z_bas - 0.1 * taille), 4.2 * taille, 4.0 * taille, col, INK, 0.4)
+        s += C((x, y, z_bas - 0.1 * taille), 1.6 * taille, 1.5 * taille, '#fffdf6', None, 0)
+    elif kind == 'dome':
+        s += PR(circle_pts(x, y, 0.26 * taille, 20), z_bas - 0.2 * taille, z_bas, col, 0.5, smooth=True)
+        s += PR(circle_pts(x, y, 0.3 * taille, 20), z_bas - 0.24 * taille, z_bas - 0.2 * taille, shade(col, 0.85), 0.45, smooth=True)
+    else:   # cloche
+        s += PR(circle_pts(x, y, 0.16 * taille, 16), z_bas - 0.14 * taille, z_bas, col, 0.45, smooth=True)
+    r_ = 0.3 * taille
+    return add((x - r_, y - r_, x + r_, y + r_, z_bas - 0.3 * taille, z_haut), s, tag='luminaire')
+
+def rideau(A, B, z0, z1, col, plis=None):
+    """Rideau plissé suspendu entre A et B (plan), dessiné en lés alternés clair / ombré."""
+    Lr = math.hypot(B[0] - A[0], B[1] - A[1])
+    n = plis or max(3, round(Lr / 0.11))
+    ux, uy = (B[0] - A[0]) / Lr, (B[1] - A[1]) / Lr
+    nx, ny = -uy, ux
+    pts = []
+    for k in range(n + 1):
+        t = Lr * k / n; o = 0.035 if k % 2 else -0.035
+        pts.append((A[0] + ux * t + nx * o, A[1] + uy * t + ny * o))
+    s = []
+    for k in range(n):
+        a, b = pts[k], pts[k + 1]
+        s += P([(a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], z1), (a[0], a[1], z1)], col if k % 2 else shade(col, 0.88), INK, 0.3)
+    s += L([(A[0], A[1], z1 + 0.02), (B[0], B[1], z1 + 0.02)], INK, 1.2)
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    return add((min(xs), min(ys), max(xs), max(ys), z0, z1), s, tag='meuble')
+
+def table_c(x, y, ang, w=0.42, d=0.36, h=0.62, top=WOOD, rods=GREY):
+    """Table d'appoint en C (plateau et flanc en bois, piètement en tube)."""
+    fa = math.radians(ang); f = (math.cos(fa), math.sin(fa))
+    P2 = rrect_pts(x, y, d, w, 0.05, ang)
+    s = G((x, y, h), PR(P2, h - 0.03, h, top, FINE, smooth=True))
+    fx, fy = x - f[0] * (d / 2 - 0.02), y - f[1] * (d / 2 - 0.02)
+    s += G((fx, fy, h / 2), PR(rect_pts(fx, fy, 0.03, w, ang), 0, h - 0.03, shade(top, 0.92), FINE))
+    gx_, gy_ = x + f[0] * (d / 2 - 0.03), y + f[1] * (d / 2 - 0.03)
+    l = (-f[1], f[0])
+    for sg in (1, -1):
+        a = (gx_ + l[0] * sg * (w / 2 - 0.03), gy_ + l[1] * sg * (w / 2 - 0.03))
+        s += G((a[0], a[1], 0.2), L([(a[0], a[1], 0), (a[0], a[1], h - 0.03)], INK, 1.3) + L([(a[0], a[1], 0), (a[0], a[1], h - 0.03)], rods, 0.6), -0.4)
+    shadow(P2, op=0.06, grow=0.0)
+    return add(bb2(P2, 0, h + 0.05), s, tag='table')
+
+def pouf(x, y, rr=0.23, h=0.42, col=ORANGE, dossier=False, ang=0):
+    Pc = circle_pts(x, y, rr, 20)
+    s = PR(Pc, 0, h, col, FINE, smooth=True)
+    if dossier:   # pouf à petit dossier arrondi (rendu Écho)
+        fa = math.radians(ang)
+        arc = [(x + rr * math.cos(fa + math.radians(a)), y + rr * math.sin(fa + math.radians(a))) for a in range(110, 251, 20)]
+        arc2 = [(x + (rr - 0.08) * math.cos(fa + math.radians(a)), y + (rr - 0.08) * math.sin(fa + math.radians(a))) for a in range(250, 109, -20)]
+        s += G((x - 0.1 * math.cos(fa), y - 0.1 * math.sin(fa), h + 0.15), PR(arc + arc2, h, h + 0.3, shade(col, 0.95), FINE, smooth=True), 0.01)
+    shadow(Pc, op=0.07, grow=0.0)
+    return add(bb2(Pc, 0, h + (0.3 if dossier else 0)), s, tag='siege')
+
+def tapis_rond(cx, cy, anneaux, z=0.002):
+    """Tapis rond à anneaux concentriques décalés : [(rayon, couleur, dx, dy), ...] du plus grand au plus petit."""
+    for (rr, col, dx, dy) in anneaux:
+        floor_poly(circle_pts(cx + dx, cy + dy, rr, 44), col, INK if rr == anneaux[0][0] else None, 0.4 if rr == anneaux[0][0] else 0, z=z)
+
+def moquette(poly, col, grain=None, seed=3, dens=26, z=0.0015):
+    """Moquette : aplat et fin moucheté (pas de lames)."""
+    floor_poly(poly, col, z=z)
+    if grain:
+        rr = random.Random(seed)
+        xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
+        n = int((max(xs) - min(xs)) * (max(ys) - min(ys)) * dens)
+        for k in range(n):
+            FLOOR.extend(C((rr.uniform(min(xs) + 0.03, max(xs) - 0.03), rr.uniform(min(ys) + 0.03, max(ys) - 0.03), z + 0.0005),
+                           0.55, 0.35, rr.choice(grain), None, 0))
