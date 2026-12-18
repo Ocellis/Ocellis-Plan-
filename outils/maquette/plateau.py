@@ -196,7 +196,7 @@ Gl(740, 159, 767, 162)
 T(767, 158, 798, 163); D(798, 161, 31, -90)
 W(798, 68, 803, 161, H_CUT)
 # Rendus « Nova » : canapé modulaire gris taupe, coussins moutarde et olive, tables en C en bois,
-# fauteuil olive, fresque aquarelle (dunes et mer) au mur, rideaux de lin et vagues de feutre jaune au plafond.
+# fauteuil olive, fresque aquarelle (dunes et mer) au mur, rideaux de lin.
 COUSSINS_NOVA = [MOUTARDE, OLIVE, '#b9b48f', MOUTARDE]
 sofa(*Pt(617, 68), *Pt(798, 92), back='n', col=TAUPE, arms=False, pillows=5, pcol=COUSSINS_NOVA, persons=[(0.55, 'sit_talk')])
 sofa(*Pt(617, 92), *Pt(641, 120), back='w', col=TAUPE, arms=False, modules=1, pillows=1, pcol=[MOUTARDE])
@@ -226,7 +226,7 @@ Gl(803, 159, 877, 162)
 T(877, 158, 908, 163); D(877, 161, 31, 0, 'glass')
 W(908, 58, 916, 162, H_CUT)
 # Rendu « Écho » : table en chêne clair, fauteuils coquille en bouclette grise sur piètement noir,
-# pouf orange à petit dossier, trois suspensions globe, miroir rond, plafond en feutre pêche.
+# pouf orange à petit dossier, trois suspensions globe, miroir rond.
 desk(*Pt(803, 96), *Pt(872, 132), h=0.74, top=WOOD, leg=CUIVRE, frame='trestle',
      items=[lambda z: laptop(X(830), Y(104), 90, z), lambda z: laptop(X(858), Y(124), -90, z),
             lambda z: mug(X(845), Y(110), z), lambda z: notebook(X(838), Y(122), 0, z),
@@ -353,7 +353,7 @@ task_chair(*Pt(1260, 176), 0, CH_BLANCHE, seat='#bdb2a6', base='#e8e4de')
 # --- Matériauthèque + OCELLE (salle de réunion)
 ECHANTILLONS = ['#d9cfc2', '#b9a58f', '#e8e2d8', '#9d8f80', '#c9b49a', '#7f8a72', '#d6c2a8', '#efece6', '#a88f75', '#c4c0b8']
 # Rendu « Matériauthèque » : volume habillé de chêne, couloir de rayonnages en chêne à niches
-# blanches éclairées, portique et nervures cintrés au plafond (voir « DÉCORS DES SALLES »),
+# blanches éclairées,
 # comptoir blanc à bout arrondi et plateau en marbre, vitrine courbe à tablettes éclairées sur
 # soubassement blanc, moquette grise chinée qui déborde en courbe sur le béton du Lobby.
 BLANC_NICHE, RUBAN = '#f4f1ec', '#ffedc4'
@@ -1076,12 +1076,13 @@ plant(*Pt(1325, 735), 'grass', 0.2, 0.45, 0.85)
 
 
 # ====================================================================== DÉCORS DES SALLES (rendus des futurs espaces)
-# Revêtements muraux, fresque, plafonds acoustiques et luminaires d'après les visuels 3D des salles.
+# Revêtements muraux, fresque et luminaires d'après les visuels 3D des salles.
 # Les décors muraux sont rattachés à leur mur comme les écrans (tag 'ecran', src/maquette/rendu.ts) :
 # dessinés juste après lui, du côté de la caméra seulement, et masqués avec lui. Leur emprise touche
 # ce mur et lui seul (le rendu rattache l'objet au premier mur qui touche sa boîte, à 8 cm près).
-# Les éléments de plafond sont découpés en morceaux courts : un long volume fin crée des cycles
-# dans le tri des volumes, qui font alors passer des meubles devant les cloisons.
+# Pas de plafond ni d'élément suspendu en nappe dans les salles, sauf demande explicite (seuls
+# restent le plafond du noyau et celui de l'escalier nord, demandés). Les décors longs sont
+# découpés en morceaux courts : un long volume fin crée des cycles dans le tri des volumes.
 def onde(t0, t1, z, amp, per, ph=0.0, k=36):
     return [(t0 + (t1 - t0) * i / k, z + amp * math.sin(2 * math.pi * (t0 + (t1 - t0) * i / k) / per + ph)) for i in range(k + 1)]
 
@@ -1093,24 +1094,6 @@ def mural(bb, prims, fond=False):
         eng.OBJS.remove(o)
         eng.OBJS.insert(0, o)
     return o
-
-def couper(poly, axe, a, b):
-    """Découpe un polygone 2D (Sutherland-Hodgman) entre a <= coordonnée(axe) <= b."""
-    def clip(pts, f, garder):
-        out = []
-        for i in range(len(pts)):
-            P1, P2 = pts[i - 1], pts[i]
-            d1, d2 = garder(P1), garder(P2)
-            if d2 >= 0:
-                if d1 < 0: out.append(f(P1, P2))
-                out.append(P2)
-            elif d1 >= 0:
-                out.append(f(P1, P2))
-        return out
-    def inter(c):
-        return lambda P1, P2: tuple(P1[k] + (P2[k] - P1[k]) * (c - P1[axe]) / ((P2[axe] - P1[axe]) or 1e-9) for k in range(2))
-    pts = clip(poly, inter(a), lambda p: p[axe] - a)
-    return clip(pts, inter(b), lambda p: b - p[axe]) if pts else []
 
 def morceaux(a, b, pas=0.8):
     n = max(1, math.ceil((b - a) / pas))
@@ -1145,16 +1128,6 @@ for (a_, b_) in morceaux(0, Wf, 0.9):
     if a_ == 0: f += L([qN(0, zb), qN(0, zh)], INK, 0.5, n=list(nN))
     if b_ == Wf: f += L([qN(Wf, zb), qN(Wf, zh)], INK, 0.5, n=list(nN))
     mural((_t0 + a_, _yN, _t0 + b_, _yN + 0.02, zb, zh), f, fond=True)
-# vagues de feutre jaune au plafond (lames parallèles à la fresque, bord inférieur ondulé)
-for k in range(6):
-    yy = 0.4 + 0.36 * k
-    col = MOUTARDE if k % 2 else shade(MOUTARDE, 0.93)
-    bas = lambda x_: 2.25 + 0.02 * math.sin(k) + 0.05 * math.sin(2 * math.pi * x_ / 2.4 + k * 0.55)
-    for (a_, b_) in morceaux(X(620) + 0.3, X(792) - 0.3, 0.7):
-        xs_ = [a_ + (b_ - a_) * i / 6 for i in range(7)]
-        s = P([(a_, yy, 2.34), (b_, yy, 2.34)] + [(x_, yy, bas(x_)) for x_ in reversed(xs_)], col, None, 0)
-        s += L([(a_, yy, 2.34), (b_, yy, 2.34)], INK, 0.35) + L([(x_, yy, bas(x_)) for x_ in xs_], INK, 0.35)
-        add((a_, yy - 0.01, b_, yy + 0.01, 2.16, 2.34), s, tag='plafond')
 # rideaux de lin de part et d'autre de l'écran, tablette en chêne et plante
 _yS = Y(159) - 0.045
 for (a, b) in ((X(704) - 1.18, X(704) - 0.84), (X(704) + 0.84, X(704) + 1.18)):
@@ -1164,7 +1137,7 @@ _ts = BOX(X(690), _yS - 0.2, X(722), _yS + 0.03, 0.7, 0.73, WOOD, FINE)
 _ts += G((X(716), _yS - 0.1, 0.8), plant_small(X(716), _yS - 0.1, 0.73)) + G((X(696), _yS - 0.1, 0.74), BOX(X(694), _yS - 0.12, X(699), _yS - 0.08, 0.73, 0.75, CHAR, 0.35))
 mural((X(690), _yS - 0.2, X(722), _yS + 0.03, 0.7, 0.95), _ts)
 
-# --- ÉCHO : miroir rond, applique bois, panneau de feutre, plafond en feutre pêche aux angles arrondis
+# --- ÉCHO : miroir rond, applique bois, panneau de feutre
 qE = sur_mur((X(803), _yN), (1, 0), (0, 1))
 f = forme_mur(qE, cercle_mur(m(860 - 803), 1.5, 0.52, 40), '#e8edee', nN, CUIVRE, 1.4)
 f += forme_mur(qE, cercle_mur(m(860 - 803) + 0.12, 1.6, 0.3, 30), '#f6f8f8', nN, None, 0, op=0.6)
@@ -1180,31 +1153,6 @@ def applique(q, t, z, n):
 _xE = X(908) - 0.004
 qEe = sur_mur((_xE, Y(68)), (0, 1), (-1, 0))
 mural((_xE - 0.1, Y(95), _xE, Y(105), 1.3, 1.7), applique(qEe, m(100 - 68), 1.5, (-1, 0)))
-def cadre_plafond(xo0, yo0, xo1, yo1, ins, R, z, col, pas=0.8):
-    """Plafond acoustique en cadre (bandeau périphérique aux angles intérieurs arrondis), en morceaux."""
-    xi0, yi0, xi1, yi1 = xo0 + ins, yo0 + ins, xo1 - ins, yo1 - ins
-    coins = [(xi0 + R, yi0 + R, 225), (xi1 - R, yi0 + R, 315), (xi1 - R, yi1 - R, 405), (xi0 + R, yi1 - R, 495)]
-    ext = [(xo0, yo0), (xo1, yo0), (xo1, yo1), (xo0, yo1)]
-    arc = lambda c, a0, a1: [(c[0] + R * math.cos(math.radians(a0 + (a1 - a0) * i / 6)), c[1] + R * math.sin(math.radians(a0 + (a1 - a0) * i / 6))) for i in range(7)]
-    for i in range(4):
-        j = (i + 1) % 4
-        bord = arc(coins[i], coins[i][2], coins[i][2] + 45) + arc(coins[j], coins[j][2] - 45, coins[j][2])
-        poly = [ext[i], ext[j]] + list(reversed(bord))
-        axe = 0 if i % 2 == 0 else 1
-        lo, hi = min(ext[i][axe], ext[j][axe]), max(ext[i][axe], ext[j][axe])
-        for (a_, b_) in morceaux(lo, hi, pas):
-            pc = couper(poly, axe, a_, b_)
-            if len(pc) < 3: continue
-            s = P([(x_, y_, z) for x_, y_ in pc], col, None, 0)
-            for (A, B) in zip(bord, bord[1:]):
-                if a_ <= (A[axe] + B[axe]) / 2 < b_ or (b_ == hi and (A[axe] + B[axe]) / 2 == hi):
-                    s += L([(A[0], A[1], z), (B[0], B[1], z)], INK, 0.5)
-            ea, eb = list(ext[i]), list(ext[j])
-            ea[axe], eb[axe] = a_, b_
-            s += L([(ea[0], ea[1], z), (eb[0], eb[1], z)], INK, 0.5)
-            xs = [p[0] for p in pc]; ys = [p[1] for p in pc]
-            add((min(xs), min(ys), max(xs), max(ys), z - 0.004, z), s, tag='plafond')
-cadre_plafond(X(803) + 0.004, _yN, X(908) - 0.004, Y(159) - 0.004, 0.24, 0.4, 2.33, FEUTRE_PECHE)
 
 # --- HALO : murs vert sauge, cercle lumineux, liseré rose, cache-radiateur à côtes, caisson vert
 qH = sur_mur((X(1081), _yN), (1, 0), (0, 1)); WH = X(1159) - X(1081)
@@ -1327,31 +1275,6 @@ for xb_ in (_sx0 + 0.12, _sx1 - 0.12):
 f += G((X(826), _yT - 0.1, 1.75), PR(circle_pts(X(826), _yT - 0.1, 0.085, 14), 1.65, 1.8, '#2f2d2c', 0.4, smooth=True)
        + plant_small(X(826), _yT - 0.1, 1.72, pot='#2f2d2c'))
 mural((_sx0, _yT - 0.22, _sx1, _yT, 1.5, 2.05), f)
-
-# --- MATÉRIAUTHÈQUE : portique cintré en chêne à l'entrée du couloir, nervures cintrées au plafond
-_mx0, _mx1 = X(1097) + 0.006, X(1147) - 0.006
-def profil_cintre(W_, z_bas, z_haut, rayon, z_top=2.32, k=7):
-    """Bande sous plafond (t, z) : intrados à angles arrondis entre z_bas (côtés) et z_haut."""
-    pts = [(0, z_top), (W_, z_top), (W_, z_bas)]
-    pts += [(W_ - rayon + rayon * math.cos(math.pi / 2 * i / k), z_haut - rayon + rayon * math.sin(math.pi / 2 * i / k)) for i in range(k + 1)]
-    pts += [(rayon - rayon * math.cos(math.pi / 2 * (k - i) / k), z_haut - rayon + rayon * math.sin(math.pi / 2 * (k - i) / k)) for i in range(k + 1)]
-    pts += [(0, z_bas)]
-    return pts
-def nervure(y, ep, z_bas, z_haut, rayon, col, x0=_mx0, x1=_mx1):
-    W_ = x1 - x0
-    prof_ = profil_cintre(W_, z_bas, z_haut, rayon)
-    for (a_, b_) in morceaux(0, W_, 0.8):
-        pc = couper(prof_, 0, a_, b_)
-        if len(pc) < 3: continue
-        s = P([(x0 + t, y + ep, z) for t, z in pc], col, INK, 0.35, n=[0, 1])
-        if ep > 0.05:
-            s += P([(x0 + t, y, z) for t, z in pc], shade(col, 0.9), INK, 0.35, n=[0, -1])
-            s += P([(x0 + a_, y, 2.32), (x0 + b_, y, 2.32), (x0 + b_, y + ep, 2.32), (x0 + a_, y + ep, 2.32)], shade(col, 1.04), INK, 0.35)
-        zmin = min(z for t, z in pc)
-        add((x0 + a_, y, x0 + b_, y + ep, zmin, 2.32), s, tag='plafond')
-for k_ in range(10):
-    nervure(Y(222) + 0.38 * k_, 0.04, 2.02, 2.24, 0.3, CHENE)
-nervure(Y(356), 0.18, 1.9, 2.16, 0.4, CHENE, _mx0, X(1160) - 0.006)
 
 # ====================================================================== PERSONNES EN MOUVEMENT
 person(X(905), Y(184), 180, 'walk', ST(top=PETROLE_M))

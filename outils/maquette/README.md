@@ -20,3 +20,7 @@ coupées à 0,42 m quand leur normale extérieure `o` regarde la caméra.
 
 Le passage du repère du plan du site (624 × 625) aux mètres est dans `scene.json`
 (`repere`) : `X = (x − 33) / 23,47`, `Y = (y − 2) / 23,73`.
+
+Règle de décor : pas de plafond dans les salles (faux plafond, baffles, nervures,
+cadres acoustiques), sauf demande explicite. Seuls existent le plafond du noyau et
+celui de l'escalier nord, demandés. Les suspensions (luminaires) restent permises.
