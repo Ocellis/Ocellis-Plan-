@@ -512,41 +512,16 @@ for tag, seats in (('A', seatsA), ('B', seatsB), ('C', seatsC)):
         task_chair(sx, sy, a, CHAR, pose, ST() if pose else None, seat=ASSISE_OS)
 
 
-# Horizon (poste à 2) et salle Quatro (réunion à 4), d'après le rendu de l'open space : cabines en
-# chêne, vitrages à cadres en chêne, claustra à lames verticales en chêne côté bench, cloison pleine
-# en chêne entre les deux, vitrage teinté rose et orangé côté sud de Quatro ; bureaux blancs sur
-# piètement chêne, fauteuils noirs à assise lin, écrans, plante, gourde, lampe noire.
-def claustra(a, b, c, d, h=2.45, pas=0.1, larg=0.035, prof=0.07):
-    """Claustra : lames verticales en chêne le long du segment (a, b)-(c, d) du plan, avec lisses."""
-    x0, y0, x1, y1 = X(a), Y(b), X(c), Y(d)
-    horiz = abs(x1 - x0) >= abs(y1 - y0)
-    s = []
-    if horiz:
-        ym = (y0 + y1) / 2; n_ = max(2, round(abs(x1 - x0) / pas))
-        for k in range(n_ + 1):
-            xx = min(x0, x1) + abs(x1 - x0) * k / n_
-            s += BOX(xx - larg / 2, ym - prof / 2, xx + larg / 2, ym + prof / 2, 0.02, h, CHENE, 0.35, top='#dcc09b')
-        for z in (0.0, h - 0.05):
-            s += BOX(min(x0, x1), ym - prof / 2, max(x0, x1), ym + prof / 2, z, z + 0.05, CHENE, 0.4)
-        bb = (min(x0, x1) - larg, ym - prof / 2, max(x0, x1) + larg, ym + prof / 2, 0, h)
-    else:
-        xm = (x0 + x1) / 2; n_ = max(2, round(abs(y1 - y0) / pas))
-        for k in range(n_ + 1):
-            yy = min(y0, y1) + abs(y1 - y0) * k / n_
-            s += BOX(xm - prof / 2, yy - larg / 2, xm + prof / 2, yy + larg / 2, 0.02, h, CHENE, 0.35, top='#dcc09b')
-        for z in (0.0, h - 0.05):
-            s += BOX(xm - prof / 2, min(y0, y1), xm + prof / 2, max(y0, y1), z, z + 0.05, CHENE, 0.4)
-        bb = (xm - prof / 2, min(y0, y1) - larg, xm + prof / 2, max(y0, y1) + larg, 0, h)
-    return add(bb, s, tag='vitre')
-Gl(617, 452, 690, 455)                       # Horizon : vitrage nord, doublé d'une claustra en chêne
-claustra(619, 450.5, 688, 450.5)
-Gl(693, 452, 747, 455)                       # Quatro : vitrage nord
+# Horizon (poste à 2) et salle Quatro (réunion à 4), d'après le rendu de l'open space. Horizon est
+# ouverte au nord (entrée), vitrée au sud ; Quatro est une cabine en chêne plein (côtés nord et sud
+# et cloison commune), vitrée avec cadres en chêne côté porte. Bureaux blancs sur piètement chêne,
+# fauteuils noirs à assise lin, écrans, plante, gourde, lampe noire.
 Gl(617, 524, 690, 527)                       # Horizon : vitrage sud
-_q = glass(X(693), Y(524), X(747), Y(527), 2.45, 1.2, 0, 0, 0.32, '#c9558e')   # Quatro : verre teinté rose
-_q['p'] += P([(X(693), Y(525.5), 1.25), (X(747), Y(525.5), 1.25), (X(747), Y(525.5), 2.45), (X(693), Y(525.5), 2.45)], '#e8a05e', None, 0, op=0.25)
+Box(693, 452, 747, 455, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Quatro : côté nord en chêne plein
+Box(693, 524, 747, 527, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Quatro : côté sud en chêne plein
 Gl(744, 455, 747, 472); Gl(744, 503, 747, 524)
 T(742, 472, 750, 503); D(747, 503, 31, -90, 'glass')
-Box(690, 455, 693, 524, 0, 2.45, CHENE, 0.6, '#dcc09b')   # cloison pleine en chêne entre les deux salles
+Box(690, 452, 693, 527, 0, 2.45, CHENE, 0.6, '#dcc09b')   # cloison pleine en chêne entre les deux salles
 desk(*Pt(624, 458), *Pt(650, 522), h=0.74, top=WHITE, leg=WOOD2, frame='trestle_y',
      items=[lambda z: monitor(X(643), Y(472), 0, z), lambda z: monitor(X(643), Y(508), 0, z),
             lambda z: laptop(X(646), Y(490), 0, z), lambda z: plant_small(X(630), Y(466), z),
@@ -849,10 +824,16 @@ cabinet(*Pt(1094, 862), *Pt(1112, 930), 0.9, WOOD, 2)
 plant(*Pt(1122, 760), 'leafy', 0.24, 0.5, 1.2)
 
 # ====================================================================== SUD-OUEST : O'1, O'2, OSMOSE
-Gl(640, 716, 668, 719)
+# O'1 et O'2 : façades vitrées côté couloir en verre teinté, dégradé du rose à l'orangé (rendu)
+def verre_degrade(a, b, c, d):
+    o = glass(X(a), Y(b), X(c), Y(d), 2.45, 1.2, 0, 0, 0.32, '#c9558e')
+    ym = Y((b + d) / 2)
+    o['p'] += P([(X(a), ym, 1.25), (X(c), ym, 1.25), (X(c), ym, 2.45), (X(a), ym, 2.45)], '#e8a05e', None, 0, op=0.25)
+    return o
+verre_degrade(640, 716, 668, 719)
 T(668, 715, 700, 721); D(700, 718, 32, 180, 'glass')
 Gl(700, 719, 705, 780); W(703, 780, 707, 815, H_CUT)
-Gl(705, 716, 740, 719)
+verre_degrade(705, 716, 740, 719)
 T(740, 715, 772, 721); D(772, 718, 32, 180, 'glass')
 Gl(772, 719, 775, 787)
 W(640, 815, 775, 819, H_CUT)
