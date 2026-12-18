@@ -170,9 +170,9 @@ def leaf_fan(anchor, rng, n, lmin, lmax, size, cols, spread=(-170, -10), up=0.25
     for t in s: out += t[1]
     return out
 
-def plant_small(x, y, z, rng=None):
+def plant_small(x, y, z, rng=None, pot='#f2eee7'):
     rng = rng or R
-    s = PR(circle_pts(x, y, 0.07, 12), z, z + 0.1, '#f2eee7', 0.4, smooth=True)
+    s = PR(circle_pts(x, y, 0.07, 12), z, z + 0.1, pot, 0.4, smooth=True)
     top = (x, y, z + 0.1)
     for k in range(7):
         t = math.radians(-160 + 140 * k / 6 + rng.uniform(-8, 8))

@@ -88,23 +88,24 @@ def zone(a, b, c, d, col, lines=None, step=0.18, lop=0.35):
 # Sols d'après les rendus des futurs espaces : moquettes chinées dans les salles et l'espace de
 # travail, béton ciré clair au Bistro, bande de parquet en chevrons le long des box.
 def rect(a, b, c, d): return [Pt(a, b), Pt(c, b), Pt(c, d), Pt(a, d)]
-moquette(rect(612, 162, 805, 716), '#dedcd7', ['#d0cdc7', '#e8e6e2', '#c9c6c0'], 5)            # îlots : moquette grise
+moquette(rect(612, 162, 805, 716), '#d8d8d6', ['#c5c5c3', '#e7e7e5', '#b6b6b4'], 5)            # îlots : moquette grise chinée
 moquette(rect(1167, 68, 1298, 203), '#ebe4da', ['#ded5c9', '#f3eee7'], 6)                     # Orée : moquette lin
 moquette(rect(612, 68, 798, 160), '#dddcd2', ['#cfcfc3', '#e8e7df', '#c8c9bb'], 7)            # Nova : gris vert
 moquette(rect(803, 68, 908, 160), '#d8c9b8', ['#c4b29e', '#e6dacd', '#b9a48e'], 8, 40)        # Écho : chiné brun
 moquette(rect(1078, 68, 1162, 162), '#dfdcd5', ['#cbc7bf', '#eceae5', '#b9b5ad'], 9, 40)      # Halo : chiné gris
 moquette(rect(1162, 207, 1298, 392), '#cdbcab', ['#b29e8a', '#ddd0c3', '#9d8774'], 10, 44)    # Ocelle : moquette à motif brun
-# bande de parquet en chevrons devant la colonne des box et des casiers
+# bande de parquet en chevrons (chêne miel) devant la colonne des box et des casiers
+PARQUET_MIEL, PARQUET_JOINT = '#e2c193', '#b98f5f'
 _hx0, _hx1, _hy0, _hy1 = X(784), X(805), Y(207), Y(690)
-floor_poly([(_hx0, _hy0), (_hx1, _hy0), (_hx1, _hy1), (_hx0, _hy1)], '#e6cfae', INK, 0.4, z=0.002)
+floor_poly([(_hx0, _hy0), (_hx1, _hy0), (_hx1, _hy1), (_hx0, _hy1)], PARQUET_MIEL, INK, 0.4, z=0.002)
 _ch, _xm, _Ls = 0.16, (_hx0 + _hx1) / 2, []
 _yy = _hy0
 while _yy < _hy1 - 0.01:
     _y2 = min(_hy1, _yy + _ch)
     _Ls += [((_hx0, _yy + _ch), (_xm, _yy)), ((_xm, _yy), (_hx1, _yy + _ch))] if _yy + _ch <= _hy1 else []
     _yy += _ch / 2
-floor_lines(_Ls, '#b9936d', 0.32, z=0.003, sop=0.6, det=1)
-floor_lines([((_xm, _hy0), (_xm, _hy1))], '#b9936d', 0.4, z=0.003, sop=0.6)
+floor_lines(_Ls, PARQUET_JOINT, 0.32, z=0.003, sop=0.6, det=1)
+floor_lines([((_xm, _hy0), (_xm, _hy1))], PARQUET_JOINT, 0.4, z=0.003, sop=0.6)
 zone(640, 819, 823, 937, WOODF, 'x', 0.16)
 zone(647, 719, 772, 815, WOODF, 'x', 0.16)
 zone(617, 455, 744, 524, WOODF, 'x', 0.16)
@@ -443,42 +444,137 @@ task_chair(*Pt(660, 510), 180, SAGE_D)
 plant(*Pt(628, 432), 'leafy', 0.2, 0.42, 1.0)
 
 # ====================================================================== COLONNE DE SERVICES (casiers, box, SPIX)
-lockers(*Pt(805, 214), *Pt(857, 232), 1.35, 4, 3, WOOD)
-# niche haute (rendu) : tablette en chêne, tabouret ergonomique noir, étagère et plante au-dessus
-desk(*Pt(806, 274), *Pt(856, 289), h=1.05, top=WOOD, leg=WOOD2, frame='trestle',
-     items=[lambda z: laptop(X(828), Y(281), -90, z), lambda z: lampe_champi(X(812), Y(284), z, 0.3)])
-stool(*Pt(830, 265), 0.68, '#2f2d2c', legs=CHAR)
-W(805, 289, 808, 313, 2.1); T(803, 313, 810, 337); W(805, 337, 808, 372, 2.1); T(803, 372, 810, 396); W(805, 396, 808, 420, 2.1)
-D(807, 313, 24, 180); D(807, 372, 24, 180)
-W(808, 289, 858, 292, H_CUT); W(808, 347, 858, 350, H_CUT); W(808, 417, 858, 420, H_CUT)
-sofa(*Pt(832, 294), *Pt(856, 345), back='e', col=SAGE, arms=False, pillows=2, persons=[(0.5, 'sit_phone')])
-# Cabines SPIX (Box B, Box C et Touchdown) : parois dans les tons beige
-SPIX_PAROI = WOOD2; SPIX_DESSUS = OAK_DARK
-# Box B : même configuration que la Box C (cabine SPIX beige, banquettes face à face, table)
-for (a, b, c, d, h) in ((810, 350, 856, 354, H_PORTE), (852, 354, 856, 417, H_PORTE), (810, 354, 814, 372, H_PORTE),
-                        (810, 396, 814, 413, H_PORTE), (810, 413, 856, 417, H_PORTE)):
-    Box(a, b, c, d, 0, h, SPIX_PAROI, 0.8, SPIX_DESSUS)
+# Rendu de la colonne des box : façades vitrées à cadres en chêne sous une imposte blanche,
+# pilastres arrondis en chêne entre les box, parquet en chevrons jusque dans les box, parois
+# blanches, appliques rondes en laiton ; niche haute blanche (tablette en chêne arrondie,
+# tabouret oscillant noir, carreaux de feutre, étagère sur équerres en laiton, cache-radiateur).
+PAROI_BOX = '#f1eee9'
 VIEUX_ROSE = '#b98c7f'
+LAITON = '#c39a5b'
+def chevrons(a, b, c, d, cw=0.3, ch=0.16):
+    """Parquet en chevrons (lames dans le sens nord-sud) sur le rectangle (a, b)-(c, d) du plan."""
+    x0, y0, x1, y1 = X(a), Y(b), X(c), Y(d)
+    floor_poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], PARQUET_MIEL, INK, 0.4, z=0.002)
+    n_ = max(1, round((x1 - x0) / cw)); cw = (x1 - x0) / n_
+    Ls_, Sp = [], []
+    for c_ in range(n_):
+        xa = x0 + c_ * cw; xb = xa + cw; xm = (xa + xb) / 2
+        yy = y0
+        while yy + ch <= y1 + 1e-6:
+            Ls_ += [((xa, yy + ch), (xm, yy)), ((xm, yy), (xb, yy + ch))]
+            yy += ch / 2
+        Sp.append(((xm, y0), (xm, y1)))
+    floor_lines(Ls_, PARQUET_JOINT, 0.32, z=0.003, sop=0.6, det=1)
+    floor_lines(Sp, PARQUET_JOINT, 0.4, z=0.003, sop=0.6)
+def vitrage(gx, gy0, gy1, depoli=False, h=2.1):
+    """Paroi vitrée de box (cadre en chêne) ; depoli : bande dépolie à motif géométrique."""
+    o = glass_ab((X(gx), Y(gy0)), (X(gx), Y(gy1)), h, 9, 0, 0.2, GLASS, CHENE)
+    if depoli:
+        x_, ya, yb = X(gx) - 0.006, Y(gy0) + 0.04, Y(gy1) - 0.04
+        o['p'] += P([(x_, ya, 0.95), (x_, yb, 0.95), (x_, yb, 1.6), (x_, ya, 1.6)], '#f7f5f1', None, 0, op=0.55)
+        n_ = max(2, round((yb - ya) / 0.22)); pas = (yb - ya) / n_
+        zz = [(ya + pas * k, 0.95 if k % 2 == 0 else 1.6) for k in range(n_ + 1)]
+        o['p'] += L([(x_ - 0.001, y_, z_) for y_, z_ in zz], '#d9d4cc', 0.45)
+        o['p'] += L([(x_ - 0.001, y_, 1.6 + 0.95 - z_) for y_, z_ in zz], '#d9d4cc', 0.45)
+    return o
+def pilastre(gx, gy, larg=0.2, prof=0.09, h=2.33):
+    """Pilastre en chêne au nez d'une cloison, face arrondie côté couloir (ouest)."""
+    x1, yc = X(gx) - 0.004, Y(gy)
+    pts = [(x1 - prof * math.cos(math.radians(a)), yc + larg / 2 * math.sin(math.radians(a))) for a in range(-90, 91, 15)]
+    s = PR(pts, 0, h, CHENE, FINE, smooth=True)
+    s += SEGS([((x1 - prof * 0.75, yc + larg * t_, 0.04), (x1 - prof * 0.75, yc + larg * t_, h - 0.04)) for t_ in (-0.24, 0.0, 0.24)], '#b89169', 0.35)
+    return add(bb2(pts, 0, h), s, tag='meuble')
+def tabouret_oscillant(x, y, h=0.66, col='#2b2a29'):
+    s = G((x, y, 0.02), PR(circle_pts(x, y, 0.17, 18), 0, 0.05, col, FINE, smooth=True))
+    s += G((x, y, h / 2), L([(x, y, 0.05), (x, y, h - 0.06)], INK, 3.4) + L([(x, y, 0.05), (x, y, h - 0.06)], col, 2.4))
+    s += G((x, y, h), PR(circle_pts(x, y, 0.16, 18), h - 0.07, h, col, FINE, smooth=True)
+           + L([(x + 0.12, y + 0.11, h - 0.06), (x + 0.13, y + 0.12, h - 0.2)], '#c0392b', 0.9))
+    shadow(circle_pts(x, y, 0.18, 14), op=0.07, grow=0.0)
+    return add((x - 0.18, y - 0.18, x + 0.18, y + 0.18, 0, h), s, tag='siege')
+def tablette_arrondie(gx0, gx1, gy0, gy1, h=0.95, items=()):
+    """Tablette murale en chêne (contre le mur au sud), extrémité ouest en quart de cercle."""
+    x0, x1, y0, y1 = X(gx0), X(gx1), Y(gy0), Y(gy1) - 0.006
+    d = y1 - y0
+    pts = [(x1, y1), (x1, y0), (x0 + d, y0)] + [(x0 + d + d * math.cos(math.radians(a)), y1 + d * math.sin(math.radians(a))) for a in range(260, 179, -10)]
+    s = G(((x0 + x1) / 2, (y0 + y1) / 2, h - 0.05), PR(pts, h - 0.09, h, CHENE, FINE, smooth=True, top='#dcc09b'))
+    for it in items:
+        pr_ = it(h); s += G(((x0 + x1) / 2, (y0 + y1) / 2, h + 0.1), pr_)
+    return add(bb2(pts, h - 0.09, h + 0.45), s, tag='table')
+def applique_laiton(gx, gy, z=1.6):
+    """Applique ronde en laiton sur la face ouest du mur du noyau (fond des box)."""
+    q = sur_mur((X(858) - 0.004, Y(gy) - 0.15), (0, 1), (-1, 0))
+    f = forme_mur(q, cercle_mur(0.15, z, 0.13, 24), LAITON, (-1, 0), INK, 0.4)
+    f += forme_mur(q, cercle_mur(0.15, z, 0.075, 20), '#fbf3df', (-1, 0), None, 0)
+    return add((X(858) - 0.024, Y(gy) - 0.15, X(858) - 0.004, Y(gy) + 0.15, z - 0.14, z + 0.14), f, tag='ecran')
+def casque_velo(x, y, z, col='#f4f2ee'):
+    s = PR(circle_pts(x, y, 0.13, 16), z, z + 0.06, col, FINE, smooth=True)
+    s += PR(circle_pts(x, y, 0.105, 16), z + 0.06, z + 0.11, col, FINE, smooth=True)
+    s += PR(circle_pts(x + 0.02, y, 0.06, 12), z + 0.11, z + 0.135, col, FINE, smooth=True)
+    s += L([(x - 0.12, y - 0.05, z + 0.03), (x - 0.12, y + 0.05, z + 0.03)], '#2f2d2c', 1.6)
+    return add((x - 0.13, y - 0.13, x + 0.13, y + 0.13, z, z + 0.14), s, tag='meuble')
+
+lockers(*Pt(805, 214), *Pt(857, 232), 1.35, 4, 3, WOOD)
+# Touchdown (niche haute ouverte sur le couloir)
+chevrons(805, 232, 858, 289)
+_col = [(X(805) - 0.004 - 0.12 * math.cos(math.radians(a)), Y(232) + 0.15 + 0.15 * math.sin(math.radians(a))) for a in range(-90, 91, 15)]
+add(bb2(_col, 0, 2.33), PR(_col, 0, 2.33, CHENE, FINE, smooth=True)
+    + SEGS([((X(805) - 0.007 - 0.12 * math.cos(math.radians(a)), Y(232) + 0.15 + 0.15 * math.sin(math.radians(a)), 0.04),
+             (X(805) - 0.007 - 0.12 * math.cos(math.radians(a)), Y(232) + 0.15 + 0.15 * math.sin(math.radians(a)), 2.29)) for a in (-50, -20, 10, 40)],
+           '#b89169', 0.35), tag='meuble')   # colonne arrondie habillée de chêne
+tablette_arrondie(812, 856, 275, 289, 0.95,
+                  items=[lambda z: laptop(X(834), Y(281), -90, z), lambda z: lampe_champi(X(850), Y(284), z, 0.3),
+                         lambda z: mug(X(822), Y(282), z, '#d8c3a5')])
+tabouret_oscillant(*Pt(836, 264))
+# Box A : façade vitrée, double porte ; table haute ronde, pouf à poignée, pouf boule, banquette
+W(805, 289, 808, 420, H_CUT, z0=2.1)                                  # imposte blanche des box A et B
+vitrage(806.5, 289, 313)
+D(806.5, 313, 12, 90, 'glass'); D(806.5, 337, 12, -90, 'glass'); T(803, 313, 810, 337)
+vitrage(806.5, 337, 348.5)
+W(808, 289, 858, 292, H_CUT); W(808, 347, 858, 350, H_CUT); W(808, 417, 858, 420, H_CUT)
+for gy in (290.5, 348.5, 418.5):
+    pilastre(805, gy)
+chevrons(808, 292, 858, 347)
+sofa(*Pt(832, 294), *Pt(856, 345), back='e', col='#c6bfb5', arms=False, pillows=2, pcol=[VIEUX_ROSE], persons=[(0.5, 'sit_phone')])
+table_round(X(821), Y(320), 0.22, 0.74, CHENE, items=[lambda z: mug(X(819), Y(318), z, '#d8c3a5')])
+_pf = pouf(*Pt(816, 300), 0.19, 0.42, '#bdb8b1')
+_pf['p'] += L([(X(816) + 0.12 * math.cos(math.radians(a)), Y(300), 0.42 + 0.11 * math.sin(math.radians(a))) for a in range(0, 181, 20)], '#8a6f55', 1.3)
+_pf['b'][5] = round(0.42 + 0.12, 4)
+pouf(*Pt(817, 338), 0.18, 0.4, '#c9a6a0')
+applique_laiton(858, 306)
+# Box B : façade vitrée à bande dépolie, porte vitrée ; banquettes vieux rose face à face
+vitrage(806.5, 348.5, 372)
+D(806.5, 372, 24, 90, 'glass'); T(803, 372, 810, 396)
+vitrage(806.5, 396, 420, depoli=True)
+chevrons(808, 350, 858, 417)
 sofa(*Pt(814, 354), *Pt(852, 368), back='n', col=VIEUX_ROSE, arms=False, modules=2, persons=[(0.5, 'sit_talk')])
 sofa(*Pt(814, 399), *Pt(852, 413), back='s', col=VIEUX_ROSE, arms=False, modules=2)
-desk(*Pt(832, 373), *Pt(851, 394), h=0.74, top=GREYM, leg=CHAR, items=[lambda z: laptop(X(841), Y(378), 90, z)])
+desk(*Pt(832, 373), *Pt(851, 394), h=0.74, top=CHENE, leg=CHAR, items=[lambda z: laptop(X(841), Y(378), 90, z)])
+applique_laiton(858, 384)
 lockers(*Pt(806, 420), *Pt(856, 437), 1.35, 4, 3, WOOD)
+casque_velo(X(846), Y(428), 1.35)
 lockers(*Pt(808, 505), *Pt(857, 522), 1.35, 4, 3, WOOD)
-# Box C : SPIX (cabine duo, beige)
-for (a, b, c, d, h) in ((810, 523, 856, 527, H_PORTE), (852, 527, 856, 596, H_PORTE), (810, 527, 814, 547, H_PORTE),
-                        (810, 577, 814, 596, H_PORTE), (810, 596, 856, 600, H_PORTE)):
-    Box(a, b, c, d, 0, h, SPIX_PAROI, 0.8, SPIX_DESSUS)
+# Box C : cabine vitrée (cadres en chêne), parois blanches
+for (a, b, c, d, h) in ((810, 523, 856, 527, H_PORTE), (810, 596, 856, 600, H_PORTE)):
+    Box(a, b, c, d, 0, h, PAROI_BOX, 0.8, CHENE)
+for gy in (525, 598):
+    pilastre(810, gy, 0.16, 0.07, H_PORTE)
+chevrons(812, 527, 856, 596)
+vitrage(812, 527, 547)
 T(808, 547, 816, 577)
 D(812, 577, 28, -90, 'glass')
+vitrage(812, 577, 596, depoli=True)
 sofa(*Pt(814, 527), *Pt(852, 543), back='n', col=VIEUX_ROSE, arms=False, modules=2, persons=[(0.5, 'sit_phone')])
 sofa(*Pt(814, 580), *Pt(852, 596), back='s', col=VIEUX_ROSE, arms=False, modules=2)
-desk(*Pt(832, 551), *Pt(851, 573), h=0.74, top=GREYM, leg=CHAR, items=[lambda z: laptop(X(841), Y(556), 90, z)])
+desk(*Pt(832, 551), *Pt(851, 573), h=0.74, top=CHENE, leg=CHAR, items=[lambda z: laptop(X(841), Y(556), 90, z)])
+applique_laiton(858, 562)
 # Touchdown : poste une place ouvert, sans porte : un simple retour d'angle (paroi nord et
-# amorce côté couloir), dans les mêmes tons que les box
+# amorce côté couloir), parois blanches et chêne comme les box
 for (a, b, c, d, h) in ((810, 601, 856, 605, H_PORTE), (810, 605, 814, 627, H_PORTE)):
-    Box(a, b, c, d, 0, h, SPIX_PAROI, 0.8, SPIX_DESSUS)
-desk(*Pt(816, 605), *Pt(850, 618), h=0.74, top=GREYM, leg=CHAR,
-     items=[lambda z: laptop(X(833), Y(610), 90, z), lambda z: desk_lamp(X(846), Y(609), 90, z)])
+    Box(a, b, c, d, 0, h, PAROI_BOX, 0.8, CHENE)
+pilastre(810, 603, 0.16, 0.07, H_PORTE)
+chevrons(814, 605, 856, 655)
+desk(*Pt(816, 605), *Pt(850, 618), h=0.74, top=CHENE, leg=CHAR,
+     items=[lambda z: laptop(X(833), Y(610), 90, z), lambda z: lampe_champi(X(846), Y(610), z, 0.3)])
 sofa(*Pt(820, 634), *Pt(846, 650), back='s', col=VIEUX_ROSE, arms=False, modules=1, persons=[(0.5, 'sit_type')])
 lockers(*Pt(811, 657), *Pt(857, 674), 1.35, 3, 3, WOOD)
 
@@ -1130,13 +1226,28 @@ for (a, b) in ((Y(212), Y(222)), (Y(350), Y(362))):
     o_ = rideau((_xOe, a), (_xOe, b), 0.02, 2.3, '#8d7666', 4)
     o_['t'] = 'ecran'   # rattaché à la façade : masqué quand elle est abaissée au premier plan
 
-# --- niche haute (Touchdown) : panneau acoustique blanc et étagère plantée
+# --- niche haute (Touchdown) : carreaux de feutre crème, étagère en chêne sur équerres en laiton
+# avec plante en pot noir, cache-radiateur blanc perforé sous la tablette
 _yT = Y(289) - 0.004
 qT = sur_mur((X(811), _yT), (1, 0), (0, -1)); WT = X(855) - X(811)
-f = forme_mur(qT, [(0, 1.1), (WT, 1.1), (WT, 2.05), (0, 2.05)], '#f1eee9', (0, -1), INK, 0.35)
-f += SEGS([(qT(0.2 * k, 1.1), qT(0.2 * k, 2.05)) for k in range(1, 7)] + [(qT(0, z_), qT(WT, z_)) for z_ in (1.42, 1.74)], '#d9d5cf', 0.4, n=[0, -1])
-f += G((X(830), _yT - 0.1, 1.7), BOX(X(814), _yT - 0.22, X(842), _yT, 1.6, 1.64, WOOD, FINE) + plant_small(X(826), _yT - 0.11, 1.64))
-mural((X(811), _yT - 0.24, X(855), _yT, 1.1, 2.05), f)
+f = forme_mur(qT, [(0, 0.96), (WT, 0.96), (WT, 2.3), (0, 2.3)], '#ede8e0', (0, -1), INK, 0.35)
+_tc = [0.16 * k for k in range(1, int(WT / 0.16) + 1) if 0.16 * k < WT - 0.02]
+f += SEGS([(qT(t_, 0.96), qT(t_, 2.3)) for t_ in _tc] + [(qT(0, z_), qT(WT, z_)) for z_ in (1.29, 1.62, 1.96)], '#d3cbbf', 0.45, n=[0, -1])
+f += SEGS([(qT(t_ + 0.012, 0.97), qT(t_ + 0.012, 2.29)) for t_ in _tc], '#f8f5f0', 0.35, n=[0, -1])
+mural((X(811), _yT - 0.02, X(855), _yT, 0.96, 2.3), f, fond=True)
+f = forme_mur(qT, [(0.42, 0.12), (1.12, 0.12), (1.12, 0.74), (0.42, 0.74)], '#f6f4f0', (0, -1), INK, 0.4)
+for i_ in range(14):
+    for j_ in range(6):
+        p_ = qT(0.47 + i_ * 0.046, 0.2 + j_ * 0.09)
+        f += [['C', r(p_[0]), r(p_[1]), r(p_[2]), 0.5, 0.5, '#c9c4bc', 'none', 0, {'n': [0, -1]}]]
+mural((X(811) + 0.42, _yT - 0.02, X(811) + 1.12, _yT, 0.12, 0.74), f)
+_sx0, _sx1 = X(814), X(842)
+f = BOX(_sx0, _yT - 0.2, _sx1, _yT, 1.62, 1.65, CHENE, FINE)
+for xb_ in (_sx0 + 0.12, _sx1 - 0.12):
+    f += L([(xb_, _yT - 0.003, 1.5), (xb_, _yT - 0.003, 1.62), (xb_, _yT - 0.15, 1.62)], LAITON, 1.1)
+f += G((X(826), _yT - 0.1, 1.75), PR(circle_pts(X(826), _yT - 0.1, 0.085, 14), 1.65, 1.8, '#2f2d2c', 0.4, smooth=True)
+       + plant_small(X(826), _yT - 0.1, 1.72, pot='#2f2d2c'))
+mural((_sx0, _yT - 0.22, _sx1, _yT, 1.5, 2.05), f)
 
 # ====================================================================== PERSONNES EN MOUVEMENT
 person(X(905), Y(184), 180, 'walk', ST(top=PETROLE_M))
