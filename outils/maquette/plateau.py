@@ -517,10 +517,25 @@ for tag, seats in (('A', seatsA), ('B', seatsB), ('C', seatsC)):
 
 
 # Horizon (poste à 2) et salle Quatro (réunion à 4), d'après le rendu de l'open space. Horizon est
-# ouverte au nord (entrée), en chêne plein au sud ; Quatro est une cabine en chêne plein (côtés nord
+# ouverte au nord (entrée, sous un linteau), avec une claustra de lames en chêne au sud ; Quatro est une cabine en chêne plein (côtés nord
 # et sud et cloison commune), vitrée avec cadres en chêne côté porte. Bureaux blancs sur piètement chêne,
 # fauteuils noirs à assise lin, écrans, plante, gourde, lampe noire.
-Box(617, 524, 690, 527, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Horizon : côté sud en chêne plein
+def claustra_y(a, c, gy, z0=0.0, z1=2.3, pas=0.085, larg=0.045, prof=0.08):
+    """Claustra : lames verticales en chêne de gx=a à gx=c sur la ligne gy du plan, entre deux lisses."""
+    x0, x1, ym = X(a), X(c), Y(gy)
+    n_ = max(2, round((x1 - x0) / pas))
+    s = BOX(x0, ym - prof / 2, x1, ym + prof / 2, z0, z0 + 0.08, CHENE, 0.4, top='#dcc09b')
+    for k in range(n_ + 1):
+        xx = x0 + larg / 2 + (x1 - x0 - larg) * k / n_
+        s += BOX(xx - larg / 2, ym - prof / 2, xx + larg / 2, ym + prof / 2, z0 + 0.08, z1, CHENE, 0.35, top='#dcc09b')
+    return add((x0, ym - prof / 2, x1, ym + prof / 2, z0, z1), s, tag='vitre')
+# Horizon : pavillon à ossature chêne (rendu) : poteaux d'angle, linteau au-dessus de l'entrée nord,
+# côté sud en claustra de lames verticales sous une traverse.
+Box(617, 452, 621, 456, 0, 2.45, CHENE, 0.6, '#dcc09b')   # poteau nord-ouest
+Box(617, 523, 621, 527, 0, 2.45, CHENE, 0.6, '#dcc09b')   # poteau sud-ouest
+Box(621, 452, 690, 455, 2.28, 2.45, CHENE, 0.6, '#dcc09b')   # linteau au-dessus de l'entrée
+Box(621, 524, 690, 527, 2.28, 2.45, CHENE, 0.6, '#dcc09b')   # traverse haute du côté sud
+claustra_y(621, 690, 525.5, 0.0, 2.28)
 Box(693, 452, 747, 455, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Quatro : côté nord en chêne plein
 Box(693, 524, 747, 527, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Quatro : côté sud en chêne plein
 Gl(744, 455, 747, 472); Gl(744, 503, 747, 524)
