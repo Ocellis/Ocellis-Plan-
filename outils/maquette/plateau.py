@@ -828,38 +828,93 @@ table_round(*Pt(1237, 447), 0.45, h=0.72, top=WOOD, base=WOOD2, items=[lambda z:
 suspension(X(1237), Y(447), 2.32, 1.8, 'dome', CERISE, 1.05)   # grande suspension laquée rouge
 armchair(*Pt(1226, 483), -74, '#6f7b59', 'sit_cup', ST(), 0.78, 0.74)
 
-# coins repas le long de la façade
-# banquettes lin le long de la façade, tables à plateau bordeaux sur pied en perles de bois, chaises blanches
-LIN_BANQ = '#ddd1c2'; CH_CAFE = '#ebe8e3'
+# coins repas le long de la façade (rendu du Bistro) : banquette en tissu beige texturé, tables à
+# plateau laqué aubergine sur pied tourné en chêne (perles et bague noire), chaises coque blanches
+# à pieds noirs, rampes de trois dômes gris, rideaux ocre aux fenêtres.
+LIN_BANQ = '#dccbb3'; CH_CAFE = '#ebe8e3'; AUBERGINE = '#5e1f2e'; CHENE_TOURNE = '#d9b483'
+def table_bobine(a, b, c, d, h=0.74, top=AUBERGINE, items=()):
+    """Table de bistrot : plateau laqué, pied central tourné en chêne (perles, bague noire), socle noir."""
+    x0, y0, x1, y1 = X(a), Y(b), X(c), Y(d)
+    x, y = (x0 + x1) / 2, (y0 + y1) / 2
+    def tour(r_, z0, z1, col): return PR(circle_pts(x, y, r_, 16), z0, z1, col, FINE, smooth=True)
+    pied = tour(0.2, 0, 0.03, NOIR_MAT) + tour(0.06, 0.03, 0.1, CHENE_TOURNE) + tour(0.095, 0.1, 0.27, CHENE_TOURNE)
+    pied += tour(0.085, 0.27, 0.33, NOIR_MAT) + tour(0.1, 0.33, 0.5, CHENE_TOURNE) + tour(0.055, 0.5, 0.6, CHENE_TOURNE)
+    pied += tour(0.08, 0.6, h - 0.03, CHENE_TOURNE)
+    parts = G((x, y, 0.3), pied, -0.5)
+    parts += G((x, y, h), BOX(x0, y0, x1, y1, h - 0.03, h, top, FINE, top='#6e2a3a'))
+    for it in items:
+        pr_ = it(h); c_ = meubles._centre(pr_)
+        parts += G((c_[0], c_[1], h + 0.1), pr_, 0.5)
+    shadow([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], op=0.06, grow=0.02)
+    return add((x0, y0, x1, y1, 0, h + 0.5), parts, tag='table')
+def rampe_domes(x, ya, yb, z=1.95, col='#d6d4cf', n=3):
+    """Rampe suspendue : barre horizontale portant n dômes gris (au-dessus d'une rangée de tables)."""
+    s = L([(x, ya, z + 0.06), (x, yb, z + 0.06)], INK, 1.6) + L([(x, ya, z + 0.06), (x, yb, z + 0.06)], '#b9b6b0', 0.7)
+    for y_ in (ya + 0.1, yb - 0.1):
+        s += L([(x, y_, 2.32), (x, y_, z + 0.06)], INK, 0.5)
+    for k in range(n):
+        y_ = ya + (yb - ya) * (k + 0.5) / n
+        s += L([(x, y_, z + 0.06), (x, y_, z)], INK, 0.6)
+        s += PR(circle_pts(x, y_, 0.06, 12), z - 0.04, z, col, 0.4, smooth=True)
+        s += PR(circle_pts(x, y_, 0.17, 18), z - 0.16, z - 0.04, col, 0.45, smooth=True)
+        s += C((x, y_, z - 0.17), 2.4, 1.0, '#fff6df', None, 0)
+    return add((x - 0.18, min(ya, yb), x + 0.18, max(ya, yb), z - 0.18, 2.32), s, tag='luminaire')
 for (a, b) in ((580, 632), (632, 683)):
-    sofa(*Pt(1270, a), *Pt(1293, b), back='e', col=LIN_BANQ, arms=False, pillows=1, pcol=[MOUTARDE])
+    sofa(*Pt(1270, a), *Pt(1293, b), back='e', col=LIN_BANQ, arms=False)
 for gy_ in (594, 618, 645, 668):
     its = []
     if gy_ in (618, 645): its = [lambda z, g=gy_: mug(X(1262), Y(g), z)]
+    if gy_ == 594: its = [lambda z: plant_small(X(1266), Y(594), z, random.Random(61), pot='#d9a3a0')]
     if gy_ == 668: its = [lambda z: laptop(X(1265), Y(668), 0, z)]
-    desk(*Pt(1255, gy_ - 9), *Pt(1275, gy_ + 9), h=0.74, top=BORDEAUX, leg=WOOD2, items=its)
+    table_bobine(1255, gy_ - 9, 1275, gy_ + 9, items=its)
 shell_chair(*Pt(1246, 594), 0, CH_CAFE, legs=CHAR)
 shell_chair(*Pt(1246, 618), 0, CH_CAFE, legs=CHAR)
 shell_chair(*Pt(1246, 645), 0, CH_CAFE, legs=CHAR)
 shell_chair(*Pt(1246, 668), 0, CH_CAFE, 'sit_type', ST(), legs=CHAR)
-for gy_ in (606, 656):   # suspensions cloches grises au-dessus des tables
-    suspension(X(1262), Y(gy_), 2.32, 1.85, 'cloche', '#d8d6d1')
+for gy_ in (606, 656):   # rampes de trois dômes gris au-dessus des tables
+    rampe_domes(X(1263), Y(gy_ - 22), Y(gy_ + 22))
+for (a, b) in ((579, 589), (726, 732), (764, 774)):   # rideaux ocre aux fenêtres de la façade
+    o_ = rideau((X(1298) - 0.05, Y(a)), (X(1298) - 0.05, Y(b)), 0.02, 2.3, '#c99a45', 4)
+    o_['t'] = 'ecran'
 
 # grande table ovale (8) : chaises bordeaux sur un tapis à motifs (rendu du café, au fond)
-rug_rect(1140, 752, 1256, 850, '#b9c6c1', '#c25b4d')
+def tapis_raye(a, b, c, d):
+    """Tapis à bandes (rendu) : fond gris-bleu, bandes bleu canard, corail et crème, bordure corail."""
+    x0, y0, x1, y1 = X(a), Y(b), X(c), Y(d)
+    floor_poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], '#aebfc0', INK, 0.45)
+    cols = ['#5d8f8d', '#e9e2d6', '#d0705a', '#e9e2d6', '#8fa9ac']
+    yy, k = y0 + 0.14, 0
+    while yy < y1 - 0.2:
+        hb = 0.07 if k % 2 else 0.1
+        floor_poly([(x0 + 0.14, yy), (x1 - 0.14, yy), (x1 - 0.14, yy + hb), (x0 + 0.14, yy + hb)], cols[k % len(cols)], None, 0, z=0.001)
+        yy += hb + 0.09; k += 1
+    floor_poly([(x0 + 0.08, y0 + 0.08), (x1 - 0.08, y0 + 0.08), (x1 - 0.08, y1 - 0.08), (x0 + 0.08, y1 - 0.08)], 'none', '#c25b4d', 0.9)
+tapis_raye(1140, 752, 1256, 850)
 table_shape(stadium_pts(X(1197), Y(801), m(85), m(42), 0, 12), h=0.74, top=WOOD,
-            ped=[(X(1178), Y(801), 0.1, 0.7), (X(1216), Y(801), 0.1, 0.7)], leg=CHAR,
+            ped=[(X(1178), Y(801), 0.16, 0.5), (X(1216), Y(801), 0.16, 0.5)], leg=CHENE_TOURNE,
             items=[lambda z: plant_small(X(1197), Y(801), z), lambda z: mug(X(1183), Y(790), z), lambda z: laptop(X(1212), Y(812), -90, z),
                    lambda z: mug(X(1220), Y(793), z, PETROLE_L)])
 for (gx_, gy_, a, pose) in ((1183, 769, 90, None), (1211, 769, 90, 'sit_talk'), (1183, 834, -90, 'sit_cup'), (1211, 834, -90, None),
                             (1159, 781, 40, None), (1235, 781, 140, None), (1159, 821, -40, None), (1235, 821, -140, None)):
-    shell_chair(*Pt(gx_, gy_), a, '#8c3341', pose, ST() if pose else None, legs=WOOD)
+    shell_chair(*Pt(gx_, gy_), a, '#8a2a40', pose, ST() if pose else None, legs=NOIR_MAT)
+_lu = []   # lustre en anneau de verre au-dessus de la table ovale
+_cx, _cy = X(1197), Y(801)
+for k in range(28):
+    a_ = 2 * math.pi * k / 28
+    px_, py_ = _cx + 0.62 * math.cos(a_), _cy + 0.3 * math.sin(a_)
+    _lu += L([(px_, py_, 1.9), (px_, py_, 2.04)], '#a9c2c6', 1.1)
+_lu += L([(_cx + 0.62 * math.cos(2 * math.pi * k / 28), _cy + 0.3 * math.sin(2 * math.pi * k / 28), 2.04) for k in range(29)], INK, 0.5)
+_lu += L([(_cx + 0.62 * math.cos(2 * math.pi * k / 28), _cy + 0.3 * math.sin(2 * math.pi * k / 28), 1.9) for k in range(29)], '#8fa7ab', 0.5)
+for a_ in (0.5, 2.6, 4.7):
+    _lu += L([(_cx + 0.62 * math.cos(a_), _cy + 0.3 * math.sin(a_), 2.32), (_cx + 0.62 * math.cos(a_), _cy + 0.3 * math.sin(a_), 2.04)], INK, 0.4)
+add((_cx - 0.63, _cy - 0.31, _cx + 0.63, _cy + 0.31, 1.88, 2.32), _lu, tag='luminaire')
 
 for (a, b) in ((1118, 1170), (1170, 1243), (1243, 1295)):
-    sofa(*Pt(a, 912), *Pt(b, 930), back='s', col=LIN_BANQ, arms=False, pillows=2, pcol=[MOUTARDE, '#e9b8a8', BORDEAUX])
+    sofa(*Pt(a, 912), *Pt(b, 930), back='s', col=LIN_BANQ, arms=False)
 for gx_ in (1132, 1154, 1195, 1217, 1257, 1279):
-    desk(*Pt(gx_ - 9.5, 893), *Pt(gx_ + 9.5, 911), h=0.74, top=BORDEAUX, leg=WOOD2,
-         items=[lambda z, g=gx_: mug(X(g), Y(902), z)] if gx_ in (1154, 1257) else [])
+    its = [lambda z, g=gx_: mug(X(g), Y(902), z)] if gx_ in (1154, 1257) else []
+    if gx_ == 1217: its = [lambda z: plant_small(X(1217), Y(902), z, random.Random(62), pot='#d9a3a0')]
+    table_bobine(gx_ - 9.5, 893, gx_ + 9.5, 911, items=its)
     shell_chair(*Pt(gx_, 883), 90, CH_CAFE, legs=CHAR)
 cabinet(*Pt(1095, 774), *Pt(1110, 860), 2.0, WOOD, 3)
 cabinet(*Pt(1094, 862), *Pt(1112, 930), 0.9, WOOD, 2)
@@ -1344,6 +1399,55 @@ for yb_ in (_sy0 + 0.12, _sy1 - 0.12):
 f += G((_xF - 0.1, Y(247), 1.72), PR(circle_pts(_xF - 0.1, Y(247), 0.085, 14), 1.61, 1.76, '#2f2d2c', 0.4, smooth=True)
        + plant_small(_xF - 0.1, Y(247), 1.68, pot='#2f2d2c'))
 mural((_xF - 0.22, _sy0, _xF, _sy1, 1.46, 2.0), f)
+
+# --- BISTRO : mur du fond (sud) d'après le rendu : revêtement gris à motif géométrique, grand cercle
+# lumineux doré autour de l'écran, rayonnages en chêne garnis de plantes de part et d'autre
+_yB = Y(937) - 0.004
+qB = sur_mur((X(1100), _yB), (1, 0), (0, -1)); WB = X(1296) - X(1100)
+f = forme_mur(qB, [(0, 0.85), (WB, 0.85), (WB, 2.34), (0, 2.34)], '#a8a49e', (0, -1), INK, 0.35)
+_seg = []
+_tw, _th = 0.34, 0.3
+for j_ in range(int((2.34 - 0.85) / _th) + 1):
+    z_ = 0.85 + j_ * _th
+    dec = _tw / 2 if j_ % 2 else 0.0
+    t_ = -dec
+    while t_ < WB:
+        a_, b_, c_ = max(0, t_), min(WB, t_ + _tw / 2), min(WB, t_ + _tw)
+        za, zb = z_, min(2.34, z_ + _th)
+        if b_ > a_ and zb > za:
+            _seg += [(qB(a_, za), qB(b_, min(2.34, za + _th * 0.5))), (qB(b_, min(2.34, za + _th * 0.5)), qB(c_, za))]
+            _seg += [(qB(b_, min(2.34, za + _th * 0.5)), qB(b_, zb))]
+        t_ += _tw
+f += SEGS(_seg, '#c2beb8', 0.45, n=[0, -1])
+_tc, _zc, _rc = X(1197) - X(1100), 1.5, 0.98
+_arc = [(_tc + _rc * math.cos(math.radians(a)), _zc + _rc * math.sin(math.radians(a))) for a in range(-200, 21, 5)]
+_arc = [(t_, z_) for t_, z_ in _arc if z_ <= 2.33]
+f += L([qB(t_, z_) for t_, z_ in _arc], '#fbe3a6', 3.4, n=[0, -1], op=0.55)
+f += L([qB(t_, z_) for t_, z_ in _arc], '#e8b24f', 1.6, n=[0, -1])
+mural((X(1100), _yB - 0.02, X(1296), _yB, 0.85, 2.34), f, fond=True)
+_xc = X(1197)   # écran mural, logo Ocellis
+_tv = BOX(_xc - 0.75, _yB - 0.06, _xc + 0.75, _yB, 1.2, 1.86, '#2b2b2b', 0.5)
+_tv += logo_ecran(_xc, _yB - 0.061, 1.53, 0, -1, 0.7)
+mural((_xc - 0.75, _yB - 0.06, _xc + 0.75, _yB, 1.2, 1.86), _tv)
+def rayonnage_plantes(ga, gb, seed):
+    """Rayonnage ouvert en chêne contre le mur du fond, pots de plantes sur les tablettes."""
+    x0, x1, yw, pf = X(ga), X(gb), _yB, 0.24
+    rr = random.Random(seed)
+    s = []
+    nb = 2
+    for k in range(nb + 1):
+        xx = x0 + (x1 - x0) * k / nb
+        s += BOX(xx - 0.02, yw - pf, xx + 0.02, yw, 0.9, 2.32, CHENE, FINE, top='#dcc09b')
+    for z_ in (0.9, 1.25, 1.6, 1.95, 2.28):
+        s += BOX(x0, yw - pf, x1, yw, z_, z_ + 0.03, CHENE, FINE, top='#dcc09b')
+    for z_ in (0.93, 1.28, 1.63, 1.98):
+        for k in range(nb):
+            if rr.random() < 0.8:
+                xx = x0 + (x1 - x0) * (k + rr.uniform(0.3, 0.7)) / nb
+                s += G((xx, yw - 0.12, z_ + 0.15), plant_small(xx, yw - 0.12, z_ + 0.03, rr, pot=rr.choice(['#efe9df', '#c98f6b', '#d9a3a0'])))
+    return mural((x0 - 0.02, yw - pf, x1 + 0.02, yw, 0.9, 2.32), s)
+rayonnage_plantes(1118, 1148, 51)
+rayonnage_plantes(1246, 1276, 52)
 
 # ====================================================================== PERSONNES EN MOUVEMENT
 person(X(905), Y(184), 180, 'walk', ST(top=PETROLE_M))
