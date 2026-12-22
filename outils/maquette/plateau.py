@@ -1220,12 +1220,8 @@ add(*(lambda x_, y_: ((x_ - 0.22, y_ - 0.27, x_ + 0.22, y_ + 0.27, 0, 0.62), BOX
        + SEGS([((x_ + 0.221, y_ - 0.25, z_), (x_ + 0.221, y_ + 0.25, z_)) for z_ in (0.25, 0.43)], INK, 0.35, n=[1, 0])))(X(1100), Y(82)), tag='meuble')
 rideau((X(1148), Y(160) - 0.05), (X(1158), Y(160) - 0.05), 0.02, 2.3, VERT_PROFOND, 5)
 suspension(X(1101), Y(140), 2.32, 1.72, 'globe')
-_pv = (X(1123), Y(112), 2.0)   # luminaire végétalisé : jardinière suspendue, feuillage retombant
-_s = L([(_pv[0], _pv[1], 2.32), _pv], INK, 0.5) + PR(circle_pts(_pv[0], _pv[1], 0.1, 14), 1.88, 2.0, '#efe9df', 0.4, smooth=True)
-_s += leaf_fan((_pv[0], _pv[1], 1.95), random.Random(5), 14, 0.2, 0.42, 1.0, [SAGE, SAGE_D, '#9da38a'], spread=(15, 165), up=-0.3, sw=0.3)
-add((_pv[0] - 0.3, _pv[1] - 0.3, _pv[0] + 0.3, _pv[1] + 0.3, 1.4, 2.32), _s, tag='luminaire')
 
-# --- ORÉE : bardage chêne, arches de feutre, soubassement terrazzo, étagère plantée
+# --- ORÉE : bardage chêne, arches de feutre, soubassement terrazzo
 qO = sur_mur((X(1190), _yN), (1, 0), (0, 1)); WO = X(1266) - X(1190)
 f = forme_mur(qO, [(0, 0.0), (WO, 0.0), (WO, 2.42), (0, 2.42)], '#dcc4a6', nN, INK, 0.4)
 rrt = random.Random(9)
@@ -1246,13 +1242,6 @@ mural((X(1190), _yN, X(1266), _yN + 0.02, 0, 2.42), f, fond=True)
 _xO = X(1167) + 0.004
 qOw = sur_mur((_xO, Y(72)), (0, 1), (1, 0)); WOw = Y(162) - Y(72)
 mural((_xO, Y(72), _xO + 0.02, Y(162), 1.08, 2.33), forme_mur(qOw, [(0, 1.08), (WOw, 1.08), (WOw, 2.33), (0, 2.33)], '#ebe4da', (1, 0), INK, 0.35), fond=True)
-_et = BOX(_xO, Y(76), _xO + 0.24, Y(124), 1.66, 1.7, WOOD, FINE)
-for (k, yy) in enumerate((Y(84), Y(110))):
-    rp = random.Random(30 + k)
-    _et += G((_xO + 0.12, yy, 1.8), PR(circle_pts(_xO + 0.12, yy, 0.08, 12), 1.7, 1.84, '#5a6650' if k else '#efe9df', 0.4, smooth=True)
-             + leaf_fan((_xO + 0.12, yy, 1.84), rp, 12, 0.15, 0.4, 1.0, [SAGE, SAGE_D, '#86a061'], spread=(20, 160), up=-0.35, sw=0.3)
-             + leaf_fan((_xO + 0.12, yy, 1.84), rp, 5, 0.1, 0.18, 1.0, [SAGE, SAGE_D]))
-o_ = add((_xO, Y(76), _xO + 0.26, Y(124), 1.1, 2.1), _et, margin=int(0.5 * S), tag='ecran')
 
 # --- OCELLE : boiserie vert olive derrière l'écran, panneaux à chevrons, étagère, suspension sculpturale, rideaux
 _yO = Y(207) + 0.004
@@ -1281,8 +1270,6 @@ f += SEGS([(qOs(0.3 * k, 0.45), qOs(0.3 * k, 2.3)) for k in range(1, int(WOs / 0
 mural((X(1195), _yOs - 0.02, X(1295), _yOs, 0.45, 2.3), f, fond=True)
 _et = BOX(X(1218), _yOs - 0.22, X(1260), _yOs, 1.86, 1.9, WOOD, FINE)
 _et += G((X(1225), _yOs - 0.1, 2.0), BOX(X(1222), _yOs - 0.18, X(1230), _yOs - 0.03, 1.9, 1.98, BEIGE_D, 0.35) + BOX(X(1222), _yOs - 0.18, X(1229), _yOs - 0.03, 1.98, 2.02, '#f1ece2', 0.35))
-_et += G((X(1250), _yOs - 0.1, 2.0), PR(circle_pts(X(1250), _yOs - 0.11, 0.08, 12), 1.9, 2.02, '#efe9df', 0.4, smooth=True)
-         + leaf_fan((X(1250), _yOs - 0.11, 2.02), random.Random(41), 10, 0.15, 0.38, 1.0, [SAGE, SAGE_D, '#86a061'], spread=(20, 160), up=-0.35, sw=0.3))
 add((X(1218), _yOs - 0.24, X(1260), _yOs, 1.4, 2.1), _et, margin=int(0.5 * S), tag='ecran')
 _sp = stadium_pts(X(1216), Y(290), 1.35, 0.16, 90, 8)
 _s = L([(X(1216), Y(270), 2.32), (X(1216), Y(270), 2.02)], INK, 0.45) + L([(X(1216), Y(310), 2.32), (X(1216), Y(310), 2.02)], INK, 0.45)
