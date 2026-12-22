@@ -529,13 +529,24 @@ def claustra_y(a, c, gy, z0=0.0, z1=2.3, pas=0.085, larg=0.045, prof=0.08):
         xx = x0 + larg / 2 + (x1 - x0 - larg) * k / n_
         s += BOX(xx - larg / 2, ym - prof / 2, xx + larg / 2, ym + prof / 2, z0 + 0.08, z1, CHENE, 0.35, top='#dcc09b')
     return add((x0, ym - prof / 2, x1, ym + prof / 2, z0, z1), s, tag='vitre')
+def claustra_x(gx, b, d, z0=0.0, z1=2.28, pas=0.085, larg=0.045, prof=0.06, dx=0.0):
+    """Claustra de lames verticales en chêne de gy=b à gy=d, le long de la ligne gx du plan (décalée de dx)."""
+    xm, y0, y1 = X(gx) + dx, Y(b), Y(d)
+    n_ = max(2, round((y1 - y0) / pas))
+    s = BOX(xm - prof / 2, y0, xm + prof / 2, y1, z0, z0 + 0.08, CHENE, 0.4, top='#dcc09b')
+    s += BOX(xm - prof / 2, y0, xm + prof / 2, y1, z1 - 0.1, z1, CHENE, 0.4, top='#dcc09b')
+    for k in range(n_ + 1):
+        yy = y0 + larg / 2 + (y1 - y0 - larg) * k / n_
+        s += BOX(xm - prof / 2, yy - larg / 2, xm + prof / 2, yy + larg / 2, z0 + 0.08, z1 - 0.1, CHENE, 0.35, top='#dcc09b')
+    return add((xm - prof / 2, y0, xm + prof / 2, y1, z0, z1), s, tag='vitre')
 # Horizon : pavillon à ossature chêne (rendu) : poteaux d'angle, linteau au-dessus de l'entrée nord,
-# côté sud en claustra de lames verticales sous une traverse.
+# côté sud en claustra de lames verticales sous une traverse, lames aussi devant la cloison de Quatro.
 Box(617, 452, 621, 456, 0, 2.45, CHENE, 0.6, '#dcc09b')   # poteau nord-ouest
 Box(617, 523, 621, 527, 0, 2.45, CHENE, 0.6, '#dcc09b')   # poteau sud-ouest
 Box(621, 452, 690, 455, 2.28, 2.45, CHENE, 0.6, '#dcc09b')   # linteau au-dessus de l'entrée
 Box(621, 524, 690, 527, 2.28, 2.45, CHENE, 0.6, '#dcc09b')   # traverse haute du côté sud
 claustra_y(621, 690, 525.5, 0.0, 2.28)
+claustra_x(690, 455, 524, dx=-0.035)   # lames côté Horizon, devant la cloison pleine de Quatro
 Box(693, 452, 747, 455, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Quatro : côté nord en chêne plein
 Box(693, 524, 747, 527, 0, 2.45, CHENE, 0.6, '#dcc09b')   # Quatro : côté sud en chêne plein
 Gl(744, 455, 747, 472); Gl(744, 503, 747, 524)
