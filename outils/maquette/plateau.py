@@ -623,15 +623,26 @@ def tabouret_oscillant(x, y, h=0.66, col='#2b2a29'):
            + L([(x + 0.12, y + 0.11, h - 0.06), (x + 0.13, y + 0.12, h - 0.2)], '#c0392b', 0.9))
     shadow(circle_pts(x, y, 0.18, 14), op=0.07, grow=0.0)
     return add((x - 0.18, y - 0.18, x + 0.18, y + 0.18, 0, h), s, tag='siege')
-def tablette_arrondie(gx0, gx1, gy0, gy1, h=0.95, items=()):
-    """Tablette murale en chêne (contre le mur au sud), extrémité ouest en quart de cercle."""
-    x0, x1, y0, y1 = X(gx0), X(gx1), Y(gy0), Y(gy1) - 0.006
-    d = y1 - y0
-    pts = [(x1, y1), (x1, y0), (x0 + d, y0)] + [(x0 + d + d * math.cos(math.radians(a)), y1 + d * math.sin(math.radians(a))) for a in range(260, 179, -10)]
-    s = G(((x0 + x1) / 2, (y0 + y1) / 2, h - 0.05), PR(pts, h - 0.09, h, CHENE, FINE, smooth=True, top='#dcc09b'))
+def tablette_fond(gy0, gy1, prof=0.42, h=0.95, items=()):
+    """Tablette murale en chêne contre le mur du noyau (fond de la niche), angle avant sud arrondi
+    et bandeau cintré sous l'arrondi, comme sur le rendu."""
+    x1, y0, y1 = X(858) - 0.004, Y(gy0), Y(gy1) - 0.006
+    x0 = x1 - prof; R_ = prof * 0.85
+    arc = [(x0 + R_ + R_ * math.cos(math.radians(a)), y1 - R_ + R_ * math.sin(math.radians(a))) for a in range(90, 181, 10)]
+    pts = [(x1, y0), (x1, y1)] + arc + [(x0, y0)]
+    s = G(((x0 + x1) / 2, (y0 + y1) / 2, h - 0.05), PR(pts, h - 0.06, h, CHENE, FINE, smooth=True, top='#dcc09b'))
+    s += G(((x0 + x1) / 2, y1 - R_ / 2, h - 0.2), PR(arc + [(x0 + R_, y1 - R_)], h - 0.24, h - 0.06, CHENE, FINE, smooth=True))
     for it in items:
         pr_ = it(h); s += G(((x0 + x1) / 2, (y0 + y1) / 2, h + 0.1), pr_)
-    return add(bb2(pts, h - 0.09, h + 0.45), s, tag='table')
+    return add(bb2(pts, h - 0.24, h + 0.45), s, tag='table')
+def sac_a_dos(x, y, col='#7b7f6f'):
+    """Sac à dos posé au sol, rabat et sangles."""
+    s = PR(rrect_pts(x, y, 0.16, 0.28, 0.05, 90), 0, 0.42, col, FINE, smooth=True)
+    s += PR(rrect_pts(x - 0.005, y, 0.14, 0.24, 0.05, 90), 0.42, 0.46, col, FINE, smooth=True)
+    s += P([(x - 0.081, y - 0.11, 0.43), (x - 0.081, y + 0.11, 0.43), (x - 0.081, y + 0.11, 0.3), (x - 0.081, y - 0.11, 0.3)], '#6b6f60', INK, 0.4)
+    s += P([(x - 0.081, y - 0.1, 0.22), (x - 0.081, y + 0.1, 0.22), (x - 0.081, y + 0.1, 0.06), (x - 0.081, y - 0.1, 0.06)], '#8a5a3c', INK, 0.4)
+    shadow(rrect_pts(x, y, 0.18, 0.3, 0.05, 90), op=0.07, grow=0.0)
+    return add((x - 0.09, y - 0.15, x + 0.09, y + 0.15, 0, 0.46), s, tag='meuble')
 def applique_laiton(gx, gy, z=1.6):
     """Applique ronde en laiton sur la face ouest du mur du noyau (fond des box)."""
     q = sur_mur((X(858) - 0.004, Y(gy) - 0.15), (0, 1), (-1, 0))
@@ -653,10 +664,11 @@ add(bb2(_col, 0, 2.33), PR(_col, 0, 2.33, CHENE, FINE, smooth=True)
     + SEGS([((X(805) - 0.007 - 0.12 * math.cos(math.radians(a)), Y(232) + 0.15 + 0.15 * math.sin(math.radians(a)), 0.04),
              (X(805) - 0.007 - 0.12 * math.cos(math.radians(a)), Y(232) + 0.15 + 0.15 * math.sin(math.radians(a)), 2.29)) for a in (-50, -20, 10, 40)],
            '#b89169', 0.35), tag='meuble')   # colonne arrondie habillée de chêne
-tablette_arrondie(812, 856, 275, 289, 0.95,
-                  items=[lambda z: laptop(X(834), Y(281), -90, z), lambda z: lampe_champi(X(850), Y(284), z, 0.3),
-                         lambda z: mug(X(822), Y(282), z, '#d8c3a5')])
-tabouret_oscillant(*Pt(836, 264))
+tablette_fond(258, 289, 0.42, 0.95,
+              items=[lambda z: laptop(X(858) - 0.22, Y(277), 0, z), lambda z: lampe_champi(X(858) - 0.16, Y(262), z, 0.3),
+                     lambda z: mug(X(858) - 0.3, Y(285), z, '#d8c3a5')])
+tabouret_oscillant(*Pt(829, 281))
+sac_a_dos(X(839), Y(285))
 # Box A : façade vitrée, double porte ; table haute ronde, pouf à poignée, pouf boule, banquette
 W(805, 289, 808, 420, H_CUT, z0=2.1)                                  # imposte blanche des box A et B
 vitrage(806.5, 289, 313)
@@ -1307,8 +1319,9 @@ for (a, b) in ((Y(212), Y(222)), (Y(350), Y(362))):
     o_ = rideau((_xOe, a), (_xOe, b), 0.02, 2.3, '#8d7666', 4)
     o_['t'] = 'ecran'   # rattaché à la façade : masqué quand elle est abaissée au premier plan
 
-# --- niche haute (Touchdown) : carreaux de feutre crème, étagère en chêne sur équerres en laiton
-# avec plante en pot noir, cache-radiateur blanc perforé sous la tablette
+# --- niche haute (Touchdown), d'après le rendu : carreaux de feutre crème sur la paroi de droite ;
+# au fond, étagère en chêne sur équerres en laiton avec plante en pot noir, cache-radiateur blanc
+# perforé sous la tablette
 _yT = Y(289) - 0.004
 qT = sur_mur((X(811), _yT), (1, 0), (0, -1)); WT = X(855) - X(811)
 f = forme_mur(qT, [(0, 0.96), (WT, 0.96), (WT, 2.3), (0, 2.3)], '#ede8e0', (0, -1), INK, 0.35)
@@ -1316,19 +1329,21 @@ _tc = [0.16 * k for k in range(1, int(WT / 0.16) + 1) if 0.16 * k < WT - 0.02]
 f += SEGS([(qT(t_, 0.96), qT(t_, 2.3)) for t_ in _tc] + [(qT(0, z_), qT(WT, z_)) for z_ in (1.29, 1.62, 1.96)], '#d3cbbf', 0.45, n=[0, -1])
 f += SEGS([(qT(t_ + 0.012, 0.97), qT(t_ + 0.012, 2.29)) for t_ in _tc], '#f8f5f0', 0.35, n=[0, -1])
 mural((X(811), _yT - 0.02, X(855), _yT, 0.96, 2.3), f, fond=True)
-f = forme_mur(qT, [(0.42, 0.12), (1.12, 0.12), (1.12, 0.74), (0.42, 0.74)], '#f6f4f0', (0, -1), INK, 0.4)
-for i_ in range(14):
+_xF = X(858) - 0.004   # mur du fond de la niche (face ouest du noyau)
+qF = sur_mur((_xF, Y(232)), (0, 1), (-1, 0))
+f = forme_mur(qF, [(0.22, 0.12), (0.86, 0.12), (0.86, 0.74), (0.22, 0.74)], '#f6f4f0', (-1, 0), INK, 0.4)
+for i_ in range(13):
     for j_ in range(6):
-        p_ = qT(0.47 + i_ * 0.046, 0.2 + j_ * 0.09)
-        f += [['C', r(p_[0]), r(p_[1]), r(p_[2]), 0.5, 0.5, '#c9c4bc', 'none', 0, {'n': [0, -1]}]]
-mural((X(811) + 0.42, _yT - 0.02, X(811) + 1.12, _yT, 0.12, 0.74), f)
-_sx0, _sx1 = X(814), X(842)
-f = BOX(_sx0, _yT - 0.2, _sx1, _yT, 1.62, 1.65, CHENE, FINE)
-for xb_ in (_sx0 + 0.12, _sx1 - 0.12):
-    f += L([(xb_, _yT - 0.003, 1.5), (xb_, _yT - 0.003, 1.62), (xb_, _yT - 0.15, 1.62)], LAITON, 1.1)
-f += G((X(826), _yT - 0.1, 1.75), PR(circle_pts(X(826), _yT - 0.1, 0.085, 14), 1.65, 1.8, '#2f2d2c', 0.4, smooth=True)
-       + plant_small(X(826), _yT - 0.1, 1.72, pot='#2f2d2c'))
-mural((_sx0, _yT - 0.22, _sx1, _yT, 1.5, 2.05), f)
+        p_ = qF(0.27 + i_ * 0.046, 0.2 + j_ * 0.09)
+        f += [['C', r(p_[0]), r(p_[1]), r(p_[2]), 0.5, 0.5, '#c9c4bc', 'none', 0, {'n': [-1, 0]}]]
+mural((_xF - 0.02, Y(232) + 0.22, _xF, Y(232) + 0.86, 0.12, 0.74), f)
+_sy0, _sy1 = Y(236), Y(262)
+f = BOX(_xF - 0.2, _sy0, _xF, _sy1, 1.58, 1.61, CHENE, FINE)
+for yb_ in (_sy0 + 0.12, _sy1 - 0.12):
+    f += L([(_xF - 0.003, yb_, 1.46), (_xF - 0.003, yb_, 1.58), (_xF - 0.15, yb_, 1.58)], LAITON, 1.1)
+f += G((_xF - 0.1, Y(247), 1.72), PR(circle_pts(_xF - 0.1, Y(247), 0.085, 14), 1.61, 1.76, '#2f2d2c', 0.4, smooth=True)
+       + plant_small(_xF - 0.1, Y(247), 1.68, pot='#2f2d2c'))
+mural((_xF - 0.22, _sy0, _xF, _sy1, 1.46, 2.0), f)
 
 # ====================================================================== PERSONNES EN MOUVEMENT
 person(X(905), Y(184), 180, 'walk', ST(top=PETROLE_M))
