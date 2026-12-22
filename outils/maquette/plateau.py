@@ -230,7 +230,7 @@ Gl(803, 159, 877, 162)
 T(877, 158, 908, 163); D(877, 161, 31, 0, 'glass')
 W(908, 58, 916, 162, H_CUT)
 # Rendu « Écho » : table en chêne clair, fauteuils coquille en bouclette grise sur piètement noir,
-# pouf orange à petit dossier, trois suspensions globe, miroir rond.
+# pouf orange à petit dossier, miroir rond.
 desk(*Pt(803, 96), *Pt(872, 132), h=0.74, top=WOOD, leg=CUIVRE, frame='trestle',
      items=[lambda z: laptop(X(830), Y(104), 90, z), lambda z: laptop(X(858), Y(124), -90, z),
             lambda z: mug(X(845), Y(110), z), lambda z: notebook(X(838), Y(122), 0, z),
@@ -241,8 +241,6 @@ shell_chair(*Pt(860, 88), 90, GRIS_BOUCLE, 'sit_talk', ST(), legs=CHAR)
 shell_chair(*Pt(835, 141), -90, GRIS_BOUCLE, legs=CHAR)
 shell_chair(*Pt(860, 141), -90, GRIS_BOUCLE, legs=CHAR)
 pouf(X(901), Y(86), 0.23, 0.42, ORANGE, dossier=True, ang=-135)   # ÉCHO : pouf orange (à la place du petit fauteuil)
-for (gx_, gy_, zb) in ((826, 110, 1.55), (845, 116, 1.42), (862, 109, 1.62)):
-    suspension(X(gx_), Y(gy_), 2.32, zb, 'globe')
 def wall_screen(x, y, ang, z0=1.0, w=1.1, hgt=0.65, tag=None):
     f = (math.cos(math.radians(ang)), math.sin(math.radians(ang)))
     Pp = rect_pts(x, y, 0.04, w, ang)
@@ -460,7 +458,7 @@ table_shape(rrect_pts(*Pt(1216, 290), m(42), m(84), 0.12), h=0.74, top=WOOD,
                    lambda z: mug(X(1222), Y(278), z), lambda z: notebook(X(1207), Y(312), 0, z), lambda z: mug(X(1210), Y(292), z),
                    lambda z: bouquet(X(1216), Y(287), z)])
 # Rendus « Ocelle » : fauteuils vert olive sur chêne, banquette verte à boudins, boiseries vertes
-# derrière l'écran, panneaux à chevrons, suspension sculpturale, bouquet d'hortensias sur la table.
+# derrière l'écran, panneaux à chevrons, bouquet d'hortensias sur la table.
 VERT_OCELLE = '#7f8a66'
 for (gx_, gy_, a, pose) in ((1186, 264, 0, 'sit_type'), (1246, 264, 180, None), (1186, 290, 0, 'sit_talk'),
                             (1246, 290, 180, 'sit_relax'), (1186, 316, 0, None), (1246, 316, 180, None)):
@@ -825,12 +823,11 @@ curved_bench(X(1218), Y(477), m(56), m(78), -80, 0, BORDEAUX, n=8, pillows=[(-62
 plant(*Pt(1284, 410), 'grass', 0.2, 0.5, 1.1, '#efe9df')
 table_round(*Pt(1203, 437), 0.21, h=0.45, top=CERISE, base=CERISE)   # tabouret laqué cerise
 table_round(*Pt(1237, 447), 0.45, h=0.72, top=WOOD, base=WOOD2, items=[lambda z: mug(X(1232), Y(445), z), lambda z: notebook(X(1242), Y(452), 20, z, SAGE_D), lambda z: laptop(X(1240), Y(440), 200, z)])
-suspension(X(1237), Y(447), 2.32, 1.8, 'dome', CERISE, 1.05)   # grande suspension laquée rouge
 armchair(*Pt(1226, 483), -74, '#6f7b59', 'sit_cup', ST(), 0.78, 0.74)
 
 # coins repas le long de la façade (rendu du Bistro) : banquette en tissu beige texturé, tables à
 # plateau laqué aubergine sur pied tourné en chêne (perles et bague noire), chaises coque blanches
-# à pieds noirs, rampes de trois dômes gris, rideaux ocre aux fenêtres.
+# à pieds noirs, rideaux ocre aux fenêtres.
 LIN_BANQ = '#dccbb3'; CH_CAFE = '#ebe8e3'; AUBERGINE = '#5e1f2e'; CHENE_TOURNE = '#d9b483'
 def table_bobine(a, b, c, d, h=0.74, top=AUBERGINE, items=()):
     """Table de bistrot : plateau laqué, pied central tourné en chêne (perles, bague noire), socle noir."""
@@ -847,18 +844,6 @@ def table_bobine(a, b, c, d, h=0.74, top=AUBERGINE, items=()):
         parts += G((c_[0], c_[1], h + 0.1), pr_, 0.5)
     shadow([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], op=0.06, grow=0.02)
     return add((x0, y0, x1, y1, 0, h + 0.5), parts, tag='table')
-def rampe_domes(x, ya, yb, z=1.95, col='#d6d4cf', n=3):
-    """Rampe suspendue : barre horizontale portant n dômes gris (au-dessus d'une rangée de tables)."""
-    s = L([(x, ya, z + 0.06), (x, yb, z + 0.06)], INK, 1.6) + L([(x, ya, z + 0.06), (x, yb, z + 0.06)], '#b9b6b0', 0.7)
-    for y_ in (ya + 0.1, yb - 0.1):
-        s += L([(x, y_, 2.32), (x, y_, z + 0.06)], INK, 0.5)
-    for k in range(n):
-        y_ = ya + (yb - ya) * (k + 0.5) / n
-        s += L([(x, y_, z + 0.06), (x, y_, z)], INK, 0.6)
-        s += PR(circle_pts(x, y_, 0.06, 12), z - 0.04, z, col, 0.4, smooth=True)
-        s += PR(circle_pts(x, y_, 0.17, 18), z - 0.16, z - 0.04, col, 0.45, smooth=True)
-        s += C((x, y_, z - 0.17), 2.4, 1.0, '#fff6df', None, 0)
-    return add((x - 0.18, min(ya, yb), x + 0.18, max(ya, yb), z - 0.18, 2.32), s, tag='luminaire')
 for (a, b) in ((580, 632), (632, 683)):
     sofa(*Pt(1270, a), *Pt(1293, b), back='e', col=LIN_BANQ, arms=False)
 for gy_ in (594, 618, 645, 668):
@@ -871,8 +856,6 @@ shell_chair(*Pt(1246, 594), 0, CH_CAFE, legs=CHAR)
 shell_chair(*Pt(1246, 618), 0, CH_CAFE, legs=CHAR)
 shell_chair(*Pt(1246, 645), 0, CH_CAFE, legs=CHAR)
 shell_chair(*Pt(1246, 668), 0, CH_CAFE, 'sit_type', ST(), legs=CHAR)
-for gy_ in (606, 656):   # rampes de trois dômes gris au-dessus des tables
-    rampe_domes(X(1263), Y(gy_ - 22), Y(gy_ + 22))
 for (a, b) in ((579, 589), (726, 732), (764, 774)):   # rideaux ocre aux fenêtres de la façade
     o_ = rideau((X(1298) - 0.05, Y(a)), (X(1298) - 0.05, Y(b)), 0.02, 2.3, '#c99a45', 4)
     o_['t'] = 'ecran'
@@ -897,17 +880,6 @@ table_shape(stadium_pts(X(1197), Y(801), m(85), m(42), 0, 12), h=0.74, top=WOOD,
 for (gx_, gy_, a, pose) in ((1183, 769, 90, None), (1211, 769, 90, 'sit_talk'), (1183, 834, -90, 'sit_cup'), (1211, 834, -90, None),
                             (1159, 781, 40, None), (1235, 781, 140, None), (1159, 821, -40, None), (1235, 821, -140, None)):
     shell_chair(*Pt(gx_, gy_), a, '#8a2a40', pose, ST() if pose else None, legs=NOIR_MAT)
-_lu = []   # lustre en anneau de verre au-dessus de la table ovale
-_cx, _cy = X(1197), Y(801)
-for k in range(28):
-    a_ = 2 * math.pi * k / 28
-    px_, py_ = _cx + 0.62 * math.cos(a_), _cy + 0.3 * math.sin(a_)
-    _lu += L([(px_, py_, 1.9), (px_, py_, 2.04)], '#a9c2c6', 1.1)
-_lu += L([(_cx + 0.62 * math.cos(2 * math.pi * k / 28), _cy + 0.3 * math.sin(2 * math.pi * k / 28), 2.04) for k in range(29)], INK, 0.5)
-_lu += L([(_cx + 0.62 * math.cos(2 * math.pi * k / 28), _cy + 0.3 * math.sin(2 * math.pi * k / 28), 1.9) for k in range(29)], '#8fa7ab', 0.5)
-for a_ in (0.5, 2.6, 4.7):
-    _lu += L([(_cx + 0.62 * math.cos(a_), _cy + 0.3 * math.sin(a_), 2.32), (_cx + 0.62 * math.cos(a_), _cy + 0.3 * math.sin(a_), 2.04)], INK, 0.4)
-add((_cx - 0.63, _cy - 0.31, _cx + 0.63, _cy + 0.31, 1.88, 2.32), _lu, tag='luminaire')
 
 for (a, b) in ((1118, 1170), (1170, 1243), (1243, 1295)):
     sofa(*Pt(a, 912), *Pt(b, 930), back='s', col=LIN_BANQ, arms=False)
@@ -1214,7 +1186,7 @@ plant(*Pt(1325, 735), 'grass', 0.2, 0.45, 0.85)
 # Les décors muraux sont rattachés à leur mur comme les écrans (tag 'ecran', src/maquette/rendu.ts) :
 # dessinés juste après lui, du côté de la caméra seulement, et masqués avec lui. Leur emprise touche
 # ce mur et lui seul (le rendu rattache l'objet au premier mur qui touche sa boîte, à 8 cm près).
-# Pas de plafond ni d'élément suspendu en nappe dans les salles, sauf demande explicite (seuls
+# Pas de plafond, d'élément suspendu en nappe ni de luminaire au plafond, sauf demande explicite (seuls
 # restent le plafond du noyau et celui de l'escalier nord, demandés). Les décors longs sont
 # découpés en morceaux courts : un long volume fin crée des cycles dans le tri des volumes.
 def onde(t0, t1, z, amp, per, ph=0.0, k=36):
@@ -1312,7 +1284,6 @@ mural((_xH, Y(100), _xH + 0.1, Y(100) + 0.9, 0, 0.75), _cr)
 add(*(lambda x_, y_: ((x_ - 0.22, y_ - 0.27, x_ + 0.22, y_ + 0.27, 0, 0.62), BOX(x_ - 0.22, y_ - 0.27, x_ + 0.22, y_ + 0.27, 0.06, 0.62, '#a9b48e', FINE)
        + SEGS([((x_ + 0.221, y_ - 0.25, z_), (x_ + 0.221, y_ + 0.25, z_)) for z_ in (0.25, 0.43)], INK, 0.35, n=[1, 0])))(X(1100), Y(82)), tag='meuble')
 rideau((X(1148), Y(160) - 0.05), (X(1158), Y(160) - 0.05), 0.02, 2.3, VERT_PROFOND, 5)
-suspension(X(1101), Y(140), 2.32, 1.72, 'globe')
 
 # --- ORÉE : bardage chêne, arches de feutre, soubassement terrazzo
 qO = sur_mur((X(1190), _yN), (1, 0), (0, 1)); WO = X(1266) - X(1190)
@@ -1336,7 +1307,7 @@ _xO = X(1167) + 0.004
 qOw = sur_mur((_xO, Y(72)), (0, 1), (1, 0)); WOw = Y(162) - Y(72)
 mural((_xO, Y(72), _xO + 0.02, Y(162), 1.08, 2.33), forme_mur(qOw, [(0, 1.08), (WOw, 1.08), (WOw, 2.33), (0, 2.33)], '#ebe4da', (1, 0), INK, 0.35), fond=True)
 
-# --- OCELLE : boiserie vert olive derrière l'écran, panneaux à chevrons, étagère, suspension sculpturale, rideaux
+# --- OCELLE : boiserie vert olive derrière l'écran, panneaux à chevrons, étagère, rideaux
 _yO = Y(207) + 0.004
 qOc = sur_mur((X(1164), _yO), (1, 0), (0, 1)); WOc = X(1295) - X(1164)
 f = forme_mur(qOc, [(0, 0.0), (WOc, 0.0), (WOc, 2.32), (0, 2.32)], '#868c63', nN, INK, 0.4)
@@ -1364,11 +1335,6 @@ mural((X(1195), _yOs - 0.02, X(1295), _yOs, 0.45, 2.3), f, fond=True)
 _et = BOX(X(1218), _yOs - 0.22, X(1260), _yOs, 1.86, 1.9, WOOD, FINE)
 _et += G((X(1225), _yOs - 0.1, 2.0), BOX(X(1222), _yOs - 0.18, X(1230), _yOs - 0.03, 1.9, 1.98, BEIGE_D, 0.35) + BOX(X(1222), _yOs - 0.18, X(1229), _yOs - 0.03, 1.98, 2.02, '#f1ece2', 0.35))
 add((X(1218), _yOs - 0.24, X(1260), _yOs, 1.4, 2.1), _et, margin=int(0.5 * S), tag='ecran')
-_sp = stadium_pts(X(1216), Y(290), 1.35, 0.16, 90, 8)
-_s = L([(X(1216), Y(270), 2.32), (X(1216), Y(270), 2.02)], INK, 0.45) + L([(X(1216), Y(310), 2.32), (X(1216), Y(310), 2.02)], INK, 0.45)
-_s += PR(_sp, 1.9, 2.02, '#dad8d3', 0.5, smooth=True)
-_s += SEGS([((X(1216) - 0.08, Y(290) + d_, 1.9), (X(1216) + 0.08, Y(290) + d_ + 0.05, 2.02)) for d_ in (-0.5, -0.3, -0.1, 0.1, 0.3, 0.5)], '#a9a69f', 0.5)
-add(bb2(_sp, 1.9, 2.32), _s, tag='luminaire')
 _xOe = X(1298) - 0.05
 for (a, b) in ((Y(212), Y(222)), (Y(350), Y(362))):
     o_ = rideau((_xOe, a), (_xOe, b), 0.02, 2.3, '#8d7666', 4)

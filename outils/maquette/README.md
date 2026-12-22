@@ -23,4 +23,4 @@ Le passage du repère du plan du site (624 × 625) aux mètres est dans `scene.j
 
 Règle de décor : pas de plafond dans les salles (faux plafond, baffles, nervures,
 cadres acoustiques), sauf demande explicite. Seuls existent le plafond du noyau et
-celui de l'escalier nord, demandés. Les suspensions (luminaires) restent permises.
+celui de l'escalier nord, demandés. Aucun luminaire au plafond (suspensions, lustres, rampes) non plus, sauf demande explicite.
