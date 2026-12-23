@@ -1097,11 +1097,9 @@ def bac(a, b, c, d, seed, h=0.5):
     shadow([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 0.08)
     return add((x0, y0, x1, y1, 0, h + 0.9), s, margin=int(0.75 * S), tag='plante')
 
-# bacs : garde-corps nord, puis est jusqu'à la jardinière
-# (allégée : un bac sur deux, pour une terrasse moins chargée)
+# bac planté le long du garde-corps nord
+# (allégée : un seul bac, au nord, pour une terrasse moins chargée)
 bac(1366, 511, 1408, 529, 21)
-for i, (b0, b1) in ((0, (566, 608)), (2, (676, 718))):
-    bac(1437, b0, 1457, b1, 30 + i)
 # mini potager à la place de la jardinière et de l'arbre : quatre carrés en bois autour d'une
 # allée de gravier (salades, tomates sur tuteurs, carottes, fraisiers et aromates), un arrosoir
 TERREAU = '#8a6a50'; GRAVIER = '#e6ddd0'
