@@ -317,9 +317,9 @@ def green_wall(x, y0, y1, z0, z1, seed=4):
 # lampes champignon noires, fauteuils maille blanche ; au mur, panneaux de feutre en arches sur
 # bardage chêne et soubassement en terrazzo (voir « DÉCORS DES SALLES »).
 PIERRE = '#efeae3'; FEUTRE_GRIS = '#d6d3ce'
-def lampe_champi(x, y, z, h=0.38):
+def lampe_champi(x, y, z, h=0.38, rc=0.13):
     s = C((x, y, z + 0.005), 2.0, 1.1, '#2f2d2c', INK, 0.35) + L([(x, y, z), (x, y, z + h)], '#2f2d2c', 0.9)
-    s += PR(circle_pts(x, y, 0.13, 14), z + h - 0.02, z + h + 0.03, '#2f2d2c', 0.4, smooth=True)
+    s += PR(circle_pts(x, y, rc, 14), z + h - 0.02, z + h + 0.03, '#2f2d2c', 0.4, smooth=True)
     return s
 def separateur(x, y, z, ang, w=0.55, h=0.32):
     return PR(rrect_pts(x, y, 0.025, w, 0.012, ang), z, z + h, FEUTRE_GRIS, 0.4)
@@ -615,9 +615,9 @@ def pilastre(gx, gy, larg=0.2, prof=0.09, h=2.33):
     s += SEGS([((x1 - prof * 0.75, yc + larg * t_, 0.04), (x1 - prof * 0.75, yc + larg * t_, h - 0.04)) for t_ in (-0.24, 0.0, 0.24)], '#b89169', 0.35)
     return add(bb2(pts, 0, h), s, tag='meuble')
 def tabouret_oscillant(x, y, h=0.66, col='#2b2a29'):
-    s = G((x, y, 0.02), PR(circle_pts(x, y, 0.17, 18), 0, 0.05, col, FINE, smooth=True))
-    s += G((x, y, h / 2), L([(x, y, 0.05), (x, y, h - 0.06)], INK, 3.4) + L([(x, y, 0.05), (x, y, h - 0.06)], col, 2.4))
-    s += G((x, y, h), PR(circle_pts(x, y, 0.16, 18), h - 0.07, h, col, FINE, smooth=True)
+    s = G((x, y, 0.02), PR(circle_pts(x, y, 0.13, 18), 0, 0.03, col, FINE, smooth=True))
+    s += G((x, y, h / 2), L([(x, y, 0.03), (x, y, h - 0.06)], INK, 3.4) + L([(x, y, 0.03), (x, y, h - 0.06)], '#4a4744', 2.4))
+    s += G((x, y, h), PR(circle_pts(x, y, 0.16, 18), h - 0.07, h, '#45423f', FINE, smooth=True)
            + L([(x + 0.12, y + 0.11, h - 0.06), (x + 0.13, y + 0.12, h - 0.2)], '#c0392b', 0.9))
     shadow(circle_pts(x, y, 0.18, 14), op=0.07, grow=0.0)
     return add((x - 0.18, y - 0.18, x + 0.18, y + 0.18, 0, h), s, tag='siege')
@@ -663,11 +663,12 @@ add(bb2(_col, 0, 2.33), PR(_col, 0, 2.33, CHENE, FINE, smooth=True)
              (X(805) - 0.007 - 0.12 * math.cos(math.radians(a)), Y(232) + 0.15 + 0.15 * math.sin(math.radians(a)), 2.29)) for a in (-50, -20, 10, 40)],
            '#b89169', 0.35), tag='meuble')   # colonne arrondie habillée de chêne
 tablette_fond(258, 289, 0.42, 0.95,
-              items=[lambda z: laptop(X(858) - 0.22, Y(277), 0, z), lambda z: lampe_champi(X(858) - 0.16, Y(262), z, 0.3),
+              items=[lambda z: laptop(X(858) - 0.22, Y(277), 0, z), lambda z: lampe_champi(X(858) - 0.12, Y(262), z, 0.36, 0.08),
                      lambda z: mug(X(858) - 0.3, Y(285), z, '#d8c3a5')])
-tabouret_oscillant(*Pt(829, 281))
-sac_a_dos(X(839), Y(285))
-# Box A : façade vitrée, double porte ; table haute ronde, pouf à poignée, pouf boule, banquette
+tabouret_oscillant(*Pt(836, 280))
+sac_a_dos(X(848), Y(251))
+# Box A (rendu) : façade vitrée, double porte ; table ronde en chêne sur pied noir, pouf gris bouclé
+# à poignée en cuir et ballon d'assise en cuir brun, sans banquette
 W(805, 289, 808, 420, H_CUT, z0=2.1)                                  # imposte blanche des box A et B
 vitrage(806.5, 289, 313)
 D(806.5, 313, 12, 90, 'glass', 2.1); D(806.5, 337, 12, -90, 'glass', 2.1); T(803, 313, 810, 337)
@@ -676,21 +677,35 @@ W(808, 289, 858, 292, H_CUT); W(808, 347, 858, 350, H_CUT); W(808, 417, 858, 420
 for gy in (290.5, 348.5, 418.5):
     pilastre(805, gy)
 chevrons(808, 292, 858, 347)
-sofa(*Pt(832, 294), *Pt(856, 345), back='e', col='#c6bfb5', arms=False, pillows=2, pcol=[VIEUX_ROSE], persons=[(0.5, 'sit_phone')])
-table_round(X(821), Y(320), 0.22, 0.74, CHENE, items=[lambda z: mug(X(819), Y(318), z, '#d8c3a5')])
-_pf = pouf(*Pt(816, 300), 0.19, 0.42, '#bdb8b1')
-_pf['p'] += L([(X(816) + 0.12 * math.cos(math.radians(a)), Y(300), 0.42 + 0.11 * math.sin(math.radians(a))) for a in range(0, 181, 20)], '#8a6f55', 1.3)
-_pf['b'][5] = round(0.42 + 0.12, 4)
-pouf(*Pt(817, 338), 0.18, 0.4, '#c9a6a0')
+table_round(X(834), Y(320), 0.3, 0.74, CHENE, base='#2f2d2c', items=[lambda z: mug(X(831), Y(316), z, '#d8c3a5')])
+_pf = pouf(*Pt(830, 303), 0.2, 0.44, '#bdb8b1')
+_pf['p'] += L([(X(830) + 0.12 * math.cos(math.radians(a)), Y(303), 0.44 + 0.11 * math.sin(math.radians(a))) for a in range(0, 181, 20)], '#8a6f55', 1.3)
+_pf['b'][5] = round(0.44 + 0.12, 4)
+def ballon(x, y, R_=0.3, col='#7b4a36'):
+    """Ballon d'assise en cuir : sphère en tranches, coutures claires."""
+    s = []
+    n_ = 9
+    for k in range(n_):
+        z0, z1 = 2 * R_ * k / n_, 2 * R_ * (k + 1) / n_
+        zm = (z0 + z1) / 2
+        rr_ = math.sqrt(max(0.0004, R_ * R_ - (zm - R_) ** 2))
+        s += PR(circle_pts(x, y, rr_, 18), z0, z1, shade(col, 0.9 + 0.2 * k / n_), 0.0, smooth=True, stroke=col)
+    s += L([(x + R_ * math.cos(math.radians(a)) * 1.01, y, R_ + R_ * math.sin(math.radians(a)) * 1.01) for a in range(-90, 91, 15)], '#c9a688', 0.6)
+    s += L([(x, y + R_ * math.cos(math.radians(a)) * 1.01, R_ + R_ * math.sin(math.radians(a)) * 1.01) for a in range(-90, 91, 15)], '#c9a688', 0.6)
+    s += C((x, y, 2 * R_ - 0.01), 3.0, 1.5, '#9a6a52', None, 0)
+    shadow(circle_pts(x, y, R_, 14), op=0.08, grow=0.0)
+    return add((x - R_, y - R_, x + R_, y + R_, 0, 2 * R_), s, tag='siege')
+ballon(X(840), Y(337), 0.3)
 applique_laiton(858, 306)
-# Box B : façade vitrée à bande dépolie, porte vitrée ; banquettes vieux rose face à face
+# Box B (rendu) : façade vitrée à bande dépolie, porte vitrée ; banquette vieux rose contre le mur du
+# fond, table en chêne devant (écran et ordinateur)
 vitrage(806.5, 348.5, 372)
 D(806.5, 372, 24, 90, 'glass', 2.1); T(803, 372, 810, 396)
 vitrage(806.5, 396, 420, depoli=True)
 chevrons(808, 350, 858, 417)
-sofa(*Pt(814, 354), *Pt(852, 368), back='n', col=VIEUX_ROSE, arms=False, modules=2, persons=[(0.5, 'sit_talk')])
-sofa(*Pt(814, 399), *Pt(852, 413), back='s', col=VIEUX_ROSE, arms=False, modules=2)
-desk(*Pt(832, 373), *Pt(851, 394), h=0.74, top=CHENE, leg=CHAR, items=[lambda z: laptop(X(841), Y(378), 90, z)])
+sofa(*Pt(838, 356), *Pt(856, 412), back='e', col=VIEUX_ROSE, arms=False, modules=2, persons=[(0.35, 'sit_type')])
+desk(*Pt(818, 364), *Pt(831, 404), h=0.74, top=CHENE, leg=CHAR,
+     items=[lambda z: laptop(X(826), Y(374), 180, z), lambda z: monitor(X(821), Y(392), 180, z)])
 applique_laiton(858, 384)
 lockers(*Pt(806, 420), *Pt(856, 437), 1.35, 4, 3, WOOD)
 casque_velo(X(846), Y(428), 1.35)
