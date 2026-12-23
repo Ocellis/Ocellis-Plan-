@@ -1098,8 +1098,9 @@ def bac(a, b, c, d, seed, h=0.5):
     return add((x0, y0, x1, y1, 0, h + 0.9), s, margin=int(0.75 * S), tag='plante')
 
 # bacs : garde-corps nord, puis est jusqu'à la jardinière
-bac(1345, 511, 1387, 529, 21); bac(1389, 511, 1429, 529, 22)
-for i, (b0, b1) in enumerate(((544, 586), (588, 630), (632, 674), (676, 718), (720, 760))):
+# (allégée : un bac sur deux, pour une terrasse moins chargée)
+bac(1366, 511, 1408, 529, 21)
+for i, (b0, b1) in ((0, (566, 608)), (2, (676, 718))):
     bac(1437, b0, 1457, b1, 30 + i)
 # mini potager à la place de la jardinière et de l'arbre : quatre carrés en bois autour d'une
 # allée de gravier (salades, tomates sur tuteurs, carottes, fraisiers et aromates), un arrosoir
@@ -1176,9 +1177,6 @@ add((ax_ - 0.12, ay_ - 0.12, ax_ + 0.32, ay_ + 0.12, 0, 0.34), s, tag='meuble')
 plant(*Pt(1325, 530), 'olive', 0.26, 0.5, 0.95)
 plant(*Pt(1441, 530), 'olive', 0.27, 0.55, 1.0)
 plant(*Pt(1441, 805), 'leafy', 0.25, 0.5, 1.15)
-plant(*Pt(1441, 905), 'grass', 0.24, 0.48, 1.0)
-plant(*Pt(1440, 857), 'leafy', 0.22, 0.45, 0.95)
-plant(*Pt(1325, 735), 'grass', 0.2, 0.45, 0.85)
 
 
 # ====================================================================== DÉCORS DES SALLES (rendus des futurs espaces)
